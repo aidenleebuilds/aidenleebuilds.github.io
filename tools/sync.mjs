@@ -1,6 +1,5 @@
 // Generates index.html from content.js. Run `npm run sync` after any content edit.
-// The Phase 1 page is deliberately plain: semantic HTML in a readable column.
-// Visual design lands in Phase 2 and replaces the baseline style block below.
+// Phase 2 styled the hero and proof strip; Phase 3 the selected work.
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -34,19 +33,25 @@ export function renderPage(c = content) {
             <span class="proof-caption">${field(p.label)}${p.note ? ` <span class="proof-note">(${esc(p.note)})</span>` : ''}</span>
           </li>`).join('');
 
-  const workHtml = work.map((w) => `
-      <article id="${esc(w.id)}">
-        <h3>${esc(w.title)}</h3>
-        <p class="meta">${esc(w.context)} · ${esc(w.dates)}</p>
-        <p><strong>${field(w.answer)}</strong></p>
-        <dl>
-          <dt>Problem</dt><dd>${field(w.problem)}</dd>
-          <dt>Approach</dt><dd>${field(w.approach)}</dd>
-          <dt>How I thought about it</dt><dd>${field(w.thinking)}</dd>
-          <dt>Impact</dt><dd>${field(w.impact)}</dd>
-        </dl>
-        ${w.link ? `<p><a href="${esc(w.link.href)}">${esc(w.link.label)}</a></p>` : ''}
-      </article>`).join('');
+  /** One ledger entry: identity in the rail, the argument in the body.
+   *  Answer first, then the consultant structure under labels. */
+  const caseRow = (label, value) => `
+            <div class="case-row"><dt>${esc(label)}</dt><dd>${field(value)}</dd></div>`;
+
+  const workHtml = work.map((w, i) => `
+        <li class="case" id="${esc(w.id)}">
+          <div class="case-head">
+            <p class="case-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>
+            <h3 class="case-title">${esc(w.title)}</h3>
+            <p class="case-meta"><span>${esc(w.context)}</span><span>${esc(w.dates)}</span></p>
+          </div>
+          <div class="case-body">
+            <p class="case-answer">${field(w.answer)}</p>
+            <dl class="case-detail">${caseRow('Problem', w.problem)}${caseRow('Approach', w.approach)}${caseRow('How I thought about it', w.thinking)}${caseRow('Impact', w.impact)}
+            </dl>${w.link ? `
+            <a class="case-link" href="${esc(w.link.href)}" target="_blank" rel="noopener noreferrer"><span class="case-link-label">${esc(w.link.label)}</span><span class="sr-only"> (opens in a new tab)</span></a>` : ''}
+          </div>
+        </li>`).join('');
 
   const experienceHtml = experience.map((e) => `
         <div>
@@ -65,7 +70,7 @@ export function renderPage(c = content) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(meta.name)} — business, built with AI</title>
+  <title>${esc(meta.name)} — ${esc(meta.tagline)}</title>
   <meta name="description" content="${esc(hero.headline)}">
   <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -99,9 +104,11 @@ export function renderPage(c = content) {
       </div>
     </section>
 
-    <section aria-labelledby="work">
+    <section class="work" aria-labelledby="work">
       <div class="wrap">
-        <h2 id="work">Selected work</h2>${workHtml}
+        <h2 id="work">Selected work</h2>
+        <ol class="cases">${workHtml}
+        </ol>
       </div>
     </section>
 

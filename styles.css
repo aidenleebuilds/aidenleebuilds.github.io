@@ -1,5 +1,5 @@
 /* Aiden Lee — "Ledger"
-   Neutral paper, one accent, one self-hosted serif. All boldness in the headline;
+   Warm paper, blue ink accent, one self-hosted display face. All boldness in the headline;
    everything else stays quiet. Hand-written: this file is not generated. */
 
 @font-face {
@@ -13,7 +13,7 @@
   --ink:    #171510;
   --muted:  #6E6A5E;
   --rule:   #E2DED3;
-  --accent: #9C3B1B;
+  --accent: #1B4F9C;
 
   --display: 'Bricolage Grotesque', ui-sans-serif, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -134,7 +134,92 @@ h1 .accent { color: var(--accent); }
 }
 .proof-note { color: var(--muted); }
 
-/* ---- Everything below is Phase 2 baseline; composed in Phases 3 and 4. --- */
+/* ---- Selected work: three ledger entries -------------------------------
+   Identity in the left rail, the argument in the body. The answer is set as a
+   lede so a skimming reader gets the result before any of the reasoning. */
+.cases { list-style: none; margin: 0; padding: 0; }
+
+.case {
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(2.25rem, 4vw, 3.25rem);
+}
+/* The h2 already draws a rule above the first entry. */
+.case:first-child { border-top: 0; padding-top: 0; }
+.case:last-child { padding-bottom: 0; }
+
+.case-index {
+  margin: 0 0 0.9rem;
+  font-family: var(--display); font-weight: 800;
+  font-size: 0.78rem; letter-spacing: 0.1em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.case-title {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(1.3125rem, 1.8vw, 1.5rem);
+  line-height: 1.1; letter-spacing: -0.03em;
+  margin: 0 0 0.4rem;
+  text-wrap: balance;
+}
+.case-meta {
+  margin: 0;
+  font-size: 0.8125rem; line-height: 1.45; color: var(--muted);
+  max-width: 30ch;
+}
+/* Context and dates get a line each, so a date never breaks across one. */
+.case-meta span { display: block; }
+
+.case-answer {
+  margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 0;
+  font-size: clamp(1.1875rem, 1.5vw, 1.4375rem);
+  line-height: 1.38; letter-spacing: -0.015em;
+  max-width: 42ch;
+  text-wrap: pretty;
+}
+
+.case-detail { margin: clamp(1.5rem, 3vw, 2rem) 0 0; }
+.case-row + .case-row { margin-top: 1.15rem; }
+.case-row dt {
+  font-size: 0.72rem; font-weight: 600; line-height: 1.4;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--muted);
+}
+.case-row dd { margin: 0.3rem 0 0; max-width: 56ch; }
+
+/* The anchor keeps a 44px touch target; the rule hugs the words inside it. */
+.case-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  margin-top: 1rem;
+  color: var(--ink); text-decoration: none; font-size: 0.9375rem;
+}
+.case-link-label { box-shadow: inset 0 -1px 0 0 currentColor; padding-bottom: 2px; }
+
+/* Labels move beside their text as soon as there is room for both. */
+@media (min-width: 46rem) {
+  .case-body { --label-col: 10rem; --label-gap: 1.5rem; }
+  .case-row {
+    display: grid;
+    grid-template-columns: var(--label-col) minmax(0, 1fr);
+    column-gap: var(--label-gap);
+  }
+  .case-row dt { padding-top: 0.3rem; }   /* optical align to the first body line */
+  .case-row dd { margin-top: 0; }
+  /* The link is content, not a label: it lines up with the text, not the rail. */
+  .case-link { margin-left: calc(var(--label-col) + var(--label-gap)); }
+}
+
+/* The rail only appears once it can hold a title without crowding the body. */
+@media (min-width: 64rem) {
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .case-answer { margin-top: 0; }
+}
+
+/* ---- Everything below is Phase 2 baseline; composed in Phase 4. --------- */
 main section + section { margin-top: clamp(3.5rem, 7vw, 6rem); }
 
 h2 {
@@ -149,10 +234,9 @@ h3 { font-size: 1.0625rem; margin: 0 0 0.25rem; letter-spacing: -0.01em; }
 p { max-width: var(--measure); }
 dt { font-weight: 600; }
 dd { margin: 0 0 1rem; }
-article { margin-bottom: 2.5rem; max-width: var(--measure); }
 .meta { color: var(--muted); font-size: 0.875rem; }
 
-main a:not(.btn):not(.link-alt) { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+main a:not(.btn):not(.link-alt):not(.case-link) { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 .portrait {
   margin-top: clamp(2rem, 4vw, 3rem);
@@ -183,6 +267,8 @@ footer li a {
   .btn, .link-alt, main a { transition: color 180ms ease, background-color 180ms ease, opacity 180ms ease; }
   .btn:hover { opacity: 0.86; }
   .link-alt:hover { color: var(--ink); }
+  .case-link { transition: color 180ms ease; }
+  .case-link:hover { color: var(--accent); }
 
   @keyframes hero-rise {
     from { opacity: 0; transform: translateY(0.6rem); }

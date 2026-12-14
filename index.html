@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aiden Lee — business, built with AI</title>
+  <title>Aiden Lee — Business, built with AI</title>
   <meta name="description" content="Servant leader. Business solutions. Real results.">
   <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -21,7 +21,7 @@
     <section class="hero">
       <div class="wrap">
         <h1><span class="h1-line">Servant leader. </span><span class="h1-line">Business solutions. </span><span class="h1-line accent">Real results.</span></h1>
-        <p class="hero-sub">First-year business student at UC Davis, class of 2030. I start companies and build them with AI.</p>
+        <p class="hero-sub">First-year business student at UC Davis, class of 2030. I find what doesn’t work, then build with AI until it does.</p>
         <div class="hero-acts">
           <a class="btn" href="mailto:aidenjl151@gmail.com">Email me</a>
           <a class="link-alt" href="https://www.linkedin.com/in/aiden-lee-2b21a9345/">LinkedIn</a>
@@ -39,11 +39,11 @@
           </li>
           <li>
             <span class="proof-figure">350+</span>
-            <span class="proof-caption">audience at his TEDx talk <span class="proof-note">(100+ views on the official TEDx account)</span></span>
+            <span class="proof-caption">audience at my TEDx talk <span class="proof-note">(100+ views on the official TEDx account)</span></span>
           </li>
           <li>
             <span class="proof-figure">21</span>
-            <span class="proof-caption">units of blood collected at a drive he organized <span class="proof-note">(4 LatinX / 3 African American)</span></span>
+            <span class="proof-caption">units of blood collected at a drive I organized <span class="proof-note">(4 LatinX / 3 African American)</span></span>
           </li>
           <li>
             <span class="proof-figure">100+</span>
@@ -53,45 +53,61 @@
       </div>
     </section>
 
-    <section aria-labelledby="work">
+    <section class="work" aria-labelledby="work">
       <div class="wrap">
         <h2 id="work">Selected work</h2>
-      <article id="spoka">
-        <h3>Spoka</h3>
-        <p class="meta">AI speech therapy startup · Jun. 2026 – present</p>
-        <p><strong>Set out to replace expensive in-person speech therapy. Shipped something better aimed: a tool that works alongside licensed therapists on the practice between sessions.</strong></p>
-        <dl>
-          <dt>Problem</dt><dd>Children struggle with at-home speech practice, which costs them retention between therapy sessions.</dd>
-          <dt>Approach</dt><dd>Built a working v1 with Lovable, Claude Code and GitHub. It generates practice words for the child and shares a session summary with their speech therapist.</dd>
-          <dt>How I thought about it</dt><dd>My starting bet was that the bottleneck was the cost of in-person sessions, so the plan was to replace them. Working with two licensed SLPs moved the target: the gap that mattered was the practice happening between appointments, not the price of the appointment. I shifted Spoka from a replacement to a companion, which is also why v1 simulates practice sessions without recording audio — capture stays gated on legal review before any child’s voice is stored.</dd>
-          <dt>Impact</dt><dd>In beta. v1 fully developed, with two licensed SLPs advising and giving feedback.</dd>
-        </dl>
-        
-      </article>
-      <article id="mr-moneys">
-        <h3>Mr. Money’s Business Academy</h3>
-        <p class="meta">YouTube series · May 2025 – present</p>
-        <p><strong>25k+ total views and 90+ subscribers, driven mostly by shorts.</strong></p>
-        <dl>
-          <dt>Problem</dt><dd>Younger audiences are not taught how business actually works in a format they will choose to watch.</dd>
-          <dt>Approach</dt><dd>A YouTube series explaining business concepts and how to start a business to younger audiences, using popular memes and engaging animations. Covers brand, marketing and more.</dd>
-          <dt>How I thought about it</dt><dd>The shorts carried the channel. They worked because the memes and audio were used while they were still trending — reach turned out to be a timing problem more than a content problem.</dd>
-          <dt>Impact</dt><dd>90+ subscribers, 25k+ total views.</dd>
-        </dl>
-        <p><a href="https://www.youtube.com/@Mr.MoneysBusinessAcademy">Watch the channel</a></p>
-      </article>
-      <article id="tedx">
-        <h3>“Dishonest Honesty is Honestly Dishonest”</h3>
-        <p class="meta">TEDx Moreau Catholic High School · Mar. 2026</p>
-        <p><strong>Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.</strong></p>
-        <dl>
-          <dt>Problem</dt><dd>Worth saying out loud because it is really about self-awareness and authenticity — learning to tell the truth even when it is uncomfortable.</dd>
-          <dt>Approach</dt><dd>Explored the most common ways people convey distorted truths.</dd>
-          <dt>How I thought about it</dt><dd>The argument: most of us are not trying to be dishonest. But we tell fabricated truths constantly — half-truths, exaggerated truths and outright false ones — and most of the time we do not recognize them as dishonesty at all.</dd>
-          <dt>Impact</dt><dd>350+ attendees. Published on the official TEDx YouTube channel, 100+ views.</dd>
-        </dl>
-        <p><a href="https://www.youtube.com/watch?v=mfNchIhXreM">Watch the talk</a></p>
-      </article>
+        <ol class="cases">
+        <li class="case" id="spoka">
+          <div class="case-head">
+            <p class="case-index" aria-hidden="true">01</p>
+            <h3 class="case-title">Spoka</h3>
+            <p class="case-meta"><span>AI speech therapy startup</span><span>Jun. 2026 – present</span></p>
+          </div>
+          <div class="case-body">
+            <p class="case-answer">Set out to replace expensive in-person speech therapy. Shipped something better aimed: a tool that works alongside licensed therapists on the practice between sessions.</p>
+            <dl class="case-detail">
+            <div class="case-row"><dt>Problem</dt><dd>Children struggle with at-home speech practice, which costs them retention between therapy sessions.</dd></div>
+            <div class="case-row"><dt>Approach</dt><dd>Built a working v1 with Lovable, Claude Code and GitHub. It generates practice words for the child and shares a session summary with their speech therapist.</dd></div>
+            <div class="case-row"><dt>How I thought about it</dt><dd>My starting bet was that the bottleneck was the cost of in-person sessions, so the plan was to replace them. Working with two licensed SLPs moved the target: the gap that mattered was the practice happening between appointments, not the price of the appointment. I shifted Spoka from a replacement to a companion, which is also why v1 simulates practice sessions without recording audio — capture stays gated on legal review before any child’s voice is stored.</dd></div>
+            <div class="case-row"><dt>Impact</dt><dd>In beta. v1 fully developed, with two licensed SLPs advising and giving feedback.</dd></div>
+            </dl>
+          </div>
+        </li>
+        <li class="case" id="mr-moneys">
+          <div class="case-head">
+            <p class="case-index" aria-hidden="true">02</p>
+            <h3 class="case-title">Mr. Money’s Business Academy</h3>
+            <p class="case-meta"><span>YouTube series</span><span>May 2025 – present</span></p>
+          </div>
+          <div class="case-body">
+            <p class="case-answer">25k+ total views and 90+ subscribers, driven mostly by shorts.</p>
+            <dl class="case-detail">
+            <div class="case-row"><dt>Problem</dt><dd>Younger audiences are not taught how business actually works in a format they will choose to watch.</dd></div>
+            <div class="case-row"><dt>Approach</dt><dd>A YouTube series explaining business concepts and how to start a business to younger audiences, using popular memes and engaging animations. Covers brand, marketing and more.</dd></div>
+            <div class="case-row"><dt>How I thought about it</dt><dd>The shorts carried the channel. They worked because the memes and audio were used while they were still trending — reach turned out to be a timing problem more than a content problem.</dd></div>
+            <div class="case-row"><dt>Impact</dt><dd>90+ subscribers, 25k+ total views.</dd></div>
+            </dl>
+            <a class="case-link" href="https://www.youtube.com/@Mr.MoneysBusinessAcademy" target="_blank" rel="noopener noreferrer"><span class="case-link-label">Watch the channel</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </li>
+        <li class="case" id="tedx">
+          <div class="case-head">
+            <p class="case-index" aria-hidden="true">03</p>
+            <h3 class="case-title">“Dishonest Honesty is Honestly Dishonest”</h3>
+            <p class="case-meta"><span>TEDx Moreau Catholic High School</span><span>Mar. 2026</span></p>
+          </div>
+          <div class="case-body">
+            <p class="case-answer">Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.</p>
+            <dl class="case-detail">
+            <div class="case-row"><dt>Problem</dt><dd>The argument: Most of us are not trying to be dishonest. But we tell fabricated truths constantly — half-truths, exaggerated truths and outright false ones — and most of the time we do not recognize them as dishonesty at all.</dd></div>
+            <div class="case-row"><dt>Approach</dt><dd>Explored the most common ways people convey distorted truths.</dd></div>
+            <div class="case-row"><dt>How I thought about it</dt><dd>In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.</dd></div>
+            <div class="case-row"><dt>Impact</dt><dd>350+ attendees. Published on the official TEDx YouTube channel, 100+ views.</dd></div>
+            </dl>
+            <a class="case-link" href="https://www.youtube.com/watch?v=mfNchIhXreM" target="_blank" rel="noopener noreferrer"><span class="case-link-label">Watch the talk</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </li>
+        </ol>
       </div>
     </section>
 

@@ -27,6 +27,8 @@ export function draftNodes(node, path = '', found = []) {
 export const content = {
   meta: {
     name: 'Aiden Lee',
+    // Browser tab and search result. Sentence case, like the rest of the page.
+    tagline: 'Business, built with AI',
     email: 'aidenjl151@gmail.com',
     education: {
       school: 'University of California, Davis',
@@ -47,14 +49,14 @@ export const content = {
     // The tail of the headline carries the accent. Must appear in `headline`.
     accent: 'Real results.',
     subline:
-      'First-year business student at UC Davis, class of 2030. I start companies and build them with AI.',
+      'First-year business student at UC Davis, class of 2030. I find what doesn’t work, then build with AI until it does.',
     cta: { label: 'Email me', href: 'mailto:aidenjl151@gmail.com' },
   },
 
   proof: [
     { value: '25k+', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
-    { value: '350+', label: 'audience at his TEDx talk', note: '100+ views on the official TEDx account' },
-    { value: '21', label: 'units of blood collected at a drive he organized', note: '4 LatinX / 3 African American' },
+    { value: '350+', label: 'audience at my TEDx talk', note: '100+ views on the official TEDx account' },
+    { value: '21', label: 'units of blood collected at a drive I organized', note: '4 LatinX / 3 African American' },
     { value: '100+', label: 'students trained as Student Ambassador', note: '' },
   ],
 
@@ -99,10 +101,10 @@ export const content = {
       answer:
         'Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.',
       problem:
-        'Worth saying out loud because it is really about self-awareness and authenticity — learning to tell the truth even when it is uncomfortable.',
+        'The argument: Most of us are not trying to be dishonest. But we tell fabricated truths constantly — half-truths, exaggerated truths and outright false ones — and most of the time we do not recognize them as dishonesty at all.',
       approach: 'Explored the most common ways people convey distorted truths.',
       thinking:
-        'The argument: most of us are not trying to be dishonest. But we tell fabricated truths constantly — half-truths, exaggerated truths and outright false ones — and most of the time we do not recognize them as dishonesty at all.',
+        'In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.',
       impact: '350+ attendees. Published on the official TEDx YouTube channel, 100+ views.',
       link: { label: 'Watch the talk', href: 'https://www.youtube.com/watch?v=mfNchIhXreM' },
     },
