@@ -67,7 +67,7 @@ export function renderPage(c = content) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(meta.name)} — business, built with AI</title>
   <meta name="description" content="${esc(hero.headline)}">
-  <link rel="preload" href="assets/fonts/newsreader-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>

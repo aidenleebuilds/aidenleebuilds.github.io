@@ -59,7 +59,7 @@ test('the headline is the one bold moment, and it is real text', async () => {
   });
   assert.equal(value.text, content.hero.headline);
   assert.ok(value.px >= 56, `headline is only ${value.px}px at 1440 — not a bold moment`);
-  assert.match(value.family, /Newsreader/);
+  assert.match(value.family, /Bricolage/);
 });
 
 test('body and muted text clear WCAG AA contrast', async () => {
