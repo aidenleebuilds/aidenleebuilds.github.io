@@ -15,30 +15,24 @@ const field = (value) => isDraft(value)
   ? `${esc(textOf(value))} <span class="draft" data-draft="true">DRAFT</span>`
   : esc(textOf(value));
 
-const BASELINE_STYLE = `
-    :root { color-scheme: light dark; }
-    body { margin: 0 auto; padding: 2rem 1.25rem 6rem; max-width: 42rem;
-      font: 1rem/1.6 system-ui, sans-serif; }
-    h1 { font-size: 1.75rem; line-height: 1.2; }
-    h2 { margin-top: 3rem; font-size: 1.25rem; }
-    h3 { margin-bottom: .25rem; font-size: 1.05rem; }
-    dt { font-weight: 600; }
-    dd { margin: 0 0 1rem; }
-    .meta { opacity: .7; font-size: .9rem; }
-    .draft { padding: .1em .4em; border-radius: .2em; background: #b00020; color: #fff;
-      font-size: .7em; font-weight: 700; letter-spacing: .05em; vertical-align: middle; }
-    article { margin-bottom: 2.5rem; }
-    footer { margin-top: 4rem; }
-`.trim();
+/** One sentence per line, with the final sentence carrying the accent.
+ *  Spans keep the original spacing, so the h1's text still reads as one string. */
+function headline(hero) {
+  const sentences = hero.headline.match(/[^.!?]+[.!?]+\s*/g) ?? [hero.headline];
+  return sentences.map((piece) => {
+    const isAccent = hero.accent && piece.trim() === hero.accent.trim();
+    return `<span class="h1-line${isAccent ? ' accent' : ''}">${esc(piece)}</span>`;
+  }).join('');
+}
 
 export function renderPage(c = content) {
   const { meta, hero, proof, work, experience, alsoBuilding, about, contact } = c;
 
   const proofHtml = proof.map((p) => `
-        <div>
-          <dt>${esc(p.value)}</dt>
-          <dd>${field(p.label)}${p.note ? ` <span class="meta">(${esc(p.note)})</span>` : ''}</dd>
-        </div>`).join('');
+          <li>
+            <span class="proof-figure">${esc(p.value)}</span>
+            <span class="proof-caption">${field(p.label)}${p.note ? ` <span class="proof-note">(${esc(p.note)})</span>` : ''}</span>
+          </li>`).join('');
 
   const workHtml = work.map((w) => `
       <article id="${esc(w.id)}">
@@ -73,50 +67,71 @@ export function renderPage(c = content) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(meta.name)} — business, built with AI</title>
   <meta name="description" content="${esc(hero.headline)}">
-  <style>
-${BASELINE_STYLE}
-  </style>
+  <link rel="preload" href="assets/fonts/newsreader-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <header>
-      <h1>${esc(hero.headline)}</h1>
-      <p>${field(hero.subline)}</p>
-      <p><a href="${esc(hero.cta.href)}">${esc(hero.cta.label)}</a></p>
-      <img src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}"
-           width="${meta.photo.width}" height="${meta.photo.height}">
-    </header>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap site-bar">
+      <span class="site-name">${esc(meta.name)}</span>
+      <span class="site-where">${esc(meta.education.school.replace('University of California, ', 'UC '))} · Class of ${esc(meta.education.classOf)}</span>
+    </div>
+  </header>
 
-    <section aria-labelledby="proof">
-      <h2 id="proof">Proof</h2>
-      <dl>${proofHtml}
-      </dl>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <h1>${headline(hero)}</h1>
+        <p class="hero-sub">${field(hero.subline)}</p>
+        <div class="hero-acts">
+          <a class="btn" href="${esc(hero.cta.href)}">${esc(hero.cta.label)}</a>
+          ${contact.links.map((l) => `<a class="link-alt" href="${esc(l.href)}">${esc(l.label)}</a>`).join('\n          ')}
+        </div>
+      </div>
+    </section>
+
+    <section class="proof" aria-labelledby="proof-h">
+      <div class="wrap">
+        <h2 class="sr-only" id="proof-h">Proof</h2>
+        <ul class="proof-grid">${proofHtml}
+        </ul>
+      </div>
     </section>
 
     <section aria-labelledby="work">
-      <h2 id="work">Selected work</h2>${workHtml}
+      <div class="wrap">
+        <h2 id="work">Selected work</h2>${workHtml}
+      </div>
     </section>
 
     <section aria-labelledby="experience">
-      <h2 id="experience">Experience</h2>
+      <div class="wrap">
+        <h2 id="experience">Experience</h2>
       <dl>${experienceHtml}
       </dl>
       <h3>Also building</h3>
       <ul>${alsoHtml}
       </ul>
+      </div>
     </section>
 
     <section aria-labelledby="about">
-      <h2 id="about">About</h2>
+      <div class="wrap">
+        <h2 id="about">About</h2>
       <p>${field(about.paragraph)}</p>
       <p class="meta">${esc(meta.education.school)} · ${esc(meta.education.degree)} · Class of ${esc(meta.education.classOf)}</p>
+      <img class="portrait" src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}" width="${meta.photo.width}" height="${meta.photo.height}" loading="lazy" decoding="async">
+      </div>
     </section>
 
     <footer aria-labelledby="contact">
-      <h2 id="contact">Contact</h2>
+      <div class="wrap">
+        <h2 id="contact">Contact</h2>
       <p><a href="mailto:${esc(contact.email)}">Email me</a></p>
       <ul>${linksHtml}
       </ul>
+      </div>
     </footer>
   </main>
 </body>

@@ -5,56 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aiden Lee — business, built with AI</title>
   <meta name="description" content="Servant leader. Business solutions. Real results.">
-  <style>
-:root { color-scheme: light dark; }
-    body { margin: 0 auto; padding: 2rem 1.25rem 6rem; max-width: 42rem;
-      font: 1rem/1.6 system-ui, sans-serif; }
-    h1 { font-size: 1.75rem; line-height: 1.2; }
-    h2 { margin-top: 3rem; font-size: 1.25rem; }
-    h3 { margin-bottom: .25rem; font-size: 1.05rem; }
-    dt { font-weight: 600; }
-    dd { margin: 0 0 1rem; }
-    .meta { opacity: .7; font-size: .9rem; }
-    .draft { padding: .1em .4em; border-radius: .2em; background: #b00020; color: #fff;
-      font-size: .7em; font-weight: 700; letter-spacing: .05em; vertical-align: middle; }
-    article { margin-bottom: 2.5rem; }
-    footer { margin-top: 4rem; }
-  </style>
+  <link rel="preload" href="assets/fonts/newsreader-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Servant leader. Business solutions. Real results.</h1>
-      <p>First-year business student at UC Davis, class of 2030. I start companies and build them with AI.</p>
-      <p><a href="mailto:aidenjl151@gmail.com">Email me</a></p>
-      <img src="assets/aiden-tedx.jpg" alt="Aiden Lee speaking on stage at TEDx Moreau Catholic High School, mid-gesture beside a slide reading “tbh — to be honest”."
-           width="1438" height="1132">
-    </header>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap site-bar">
+      <span class="site-name">Aiden Lee</span>
+      <span class="site-where">UC Davis · Class of 2030</span>
+    </div>
+  </header>
 
-    <section aria-labelledby="proof">
-      <h2 id="proof">Proof</h2>
-      <dl>
-        <div>
-          <dt>25k+</dt>
-          <dd>total views on Mr. Money’s Business Academy <span class="meta">(90+ subscribers)</span></dd>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <h1><span class="h1-line">Servant leader. </span><span class="h1-line">Business solutions. </span><span class="h1-line accent">Real results.</span></h1>
+        <p class="hero-sub">First-year business student at UC Davis, class of 2030. I start companies and build them with AI.</p>
+        <div class="hero-acts">
+          <a class="btn" href="mailto:aidenjl151@gmail.com">Email me</a>
+          <a class="link-alt" href="https://www.linkedin.com/in/aiden-lee-2b21a9345/">LinkedIn</a>
         </div>
-        <div>
-          <dt>350+</dt>
-          <dd>audience at his TEDx talk <span class="meta">(100+ views on the official TEDx account)</span></dd>
-        </div>
-        <div>
-          <dt>21</dt>
-          <dd>units of blood collected at a drive he organized <span class="meta">(4 LatinX / 3 African American)</span></dd>
-        </div>
-        <div>
-          <dt>100+</dt>
-          <dd>students trained as Student Ambassador</dd>
-        </div>
-      </dl>
+      </div>
+    </section>
+
+    <section class="proof" aria-labelledby="proof-h">
+      <div class="wrap">
+        <h2 class="sr-only" id="proof-h">Proof</h2>
+        <ul class="proof-grid">
+          <li>
+            <span class="proof-figure">25k+</span>
+            <span class="proof-caption">total views on Mr. Money’s Business Academy <span class="proof-note">(90+ subscribers)</span></span>
+          </li>
+          <li>
+            <span class="proof-figure">350+</span>
+            <span class="proof-caption">audience at his TEDx talk <span class="proof-note">(100+ views on the official TEDx account)</span></span>
+          </li>
+          <li>
+            <span class="proof-figure">21</span>
+            <span class="proof-caption">units of blood collected at a drive he organized <span class="proof-note">(4 LatinX / 3 African American)</span></span>
+          </li>
+          <li>
+            <span class="proof-figure">100+</span>
+            <span class="proof-caption">students trained as Student Ambassador</span>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <section aria-labelledby="work">
-      <h2 id="work">Selected work</h2>
+      <div class="wrap">
+        <h2 id="work">Selected work</h2>
       <article id="spoka">
         <h3>Spoka</h3>
         <p class="meta">AI speech therapy startup · Jun. 2026 – present</p>
@@ -91,10 +92,12 @@
         </dl>
         <p><a href="https://www.youtube.com/watch?v=mfNchIhXreM">Watch the talk</a></p>
       </article>
+      </div>
     </section>
 
     <section aria-labelledby="experience">
-      <h2 id="experience">Experience</h2>
+      <div class="wrap">
+        <h2 id="experience">Experience</h2>
       <dl>
         <div>
           <dt>Co-founder, Wildlife Protection Startup</dt>
@@ -130,20 +133,26 @@
         <li><strong>Comedicate</strong> — An app helping patients communicate with doctors in 10+ languages.</li>
         <li><strong>Investing SmartLee</strong> — An investing blog with a stock market simulator.</li>
       </ul>
+      </div>
     </section>
 
     <section aria-labelledby="about">
-      <h2 id="about">About</h2>
+      <div class="wrap">
+        <h2 id="about">About</h2>
       <p>I am a first-year business student at UC Davis, class of 2030. Most of what I do starts the same way: I find something that does not work for the people stuck with it, then build until it does. Right now that means Spoka, an AI speech practice tool built alongside licensed therapists, and a wildlife protection service with a former VP of Marketing at Instagram. I work fast, I show up on time, and I would rather ship a real v1 than describe a perfect one.</p>
       <p class="meta">University of California, Davis · Business · Class of 2030</p>
+      <img class="portrait" src="assets/aiden-tedx.jpg" alt="Aiden Lee speaking on stage at TEDx Moreau Catholic High School, mid-gesture beside a slide reading “tbh — to be honest”." width="1438" height="1132" loading="lazy" decoding="async">
+      </div>
     </section>
 
     <footer aria-labelledby="contact">
-      <h2 id="contact">Contact</h2>
+      <div class="wrap">
+        <h2 id="contact">Contact</h2>
       <p><a href="mailto:aidenjl151@gmail.com">Email me</a></p>
       <ul>
         <li><a href="https://www.linkedin.com/in/aiden-lee-2b21a9345/">LinkedIn</a></li>
       </ul>
+      </div>
     </footer>
   </main>
 </body>

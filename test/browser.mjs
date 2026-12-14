@@ -90,7 +90,8 @@ async function launch() {
  * @param {{js?: boolean, width?: number, height?: number, screenshot?: string}} opts
  */
 export async function render(url, opts = {}) {
-  const { js = true, width = 1440, height = 900, screenshot } = opts;
+  const { js = true, width = 1440, height = 900, screenshot, fullPage = true,
+          media = [], script, deviceScaleFactor = 1 } = opts;
   const chrome = await launch();
   try {
     const browser = await open(chrome.wsUrl);
@@ -100,7 +101,10 @@ export async function render(url, opts = {}) {
     await page.send('Page.enable');
     await page.send('DOM.enable');
     await page.send('Emulation.setDeviceMetricsOverride',
-      { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+      { width, height, deviceScaleFactor, mobile: width < 600 });
+    if (media.length) {
+      await page.send('Emulation.setEmulatedMedia', { features: media });
+    }
     if (!js) await page.send('Emulation.setScriptExecutionDisabled', { value: true });
 
     const loaded = page.once('Page.loadEventFired');
@@ -111,15 +115,25 @@ export async function render(url, opts = {}) {
     const { root } = await page.send('DOM.getDocument', { depth: -1 });
     const { outerHTML } = await page.send('DOM.getOuterHTML', { nodeId: root.nodeId });
 
+    let value;
+    if (script) {
+      const res = await page.send('Runtime.evaluate',
+        { expression: script, returnByValue: true, awaitPromise: true });
+      if (res.exceptionDetails) {
+        throw new Error(`page script failed: ${res.exceptionDetails.text}`);
+      }
+      value = res.result.value;
+    }
+
     let shot;
     if (screenshot) {
       const { data } = await page.send('Page.captureScreenshot',
-        { format: 'png', captureBeyondViewport: true });
+        { format: 'png', captureBeyondViewport: fullPage });
       const { writeFile } = await import('node:fs/promises');
       await writeFile(screenshot, Buffer.from(data, 'base64'));
       shot = screenshot;
     }
-    return { html: outerHTML, screenshot: shot };
+    return { html: outerHTML, screenshot: shot, value };
   } finally {
     await chrome.close();
   }

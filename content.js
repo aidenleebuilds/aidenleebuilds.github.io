@@ -44,6 +44,8 @@ export const content = {
   hero: {
     // Aiden's own words, approved.
     headline: 'Servant leader. Business solutions. Real results.',
+    // The tail of the headline carries the accent. Must appear in `headline`.
+    accent: 'Real results.',
     subline:
       'First-year business student at UC Davis, class of 2030. I start companies and build them with AI.',
     cta: { label: 'Email me', href: 'mailto:aidenjl151@gmail.com' },
