@@ -1,0 +1,11 @@
+{
+  "name": "aiden-lee-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "sync": "node tools/sync.mjs",
+    "test": "node --test test/*.test.mjs",
+    "gate": "node tools/gate.mjs"
+  }
+}

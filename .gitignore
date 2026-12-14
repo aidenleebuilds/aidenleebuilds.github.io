@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+# Full-resolution originals: kept locally, not committed.
+assets/source/
