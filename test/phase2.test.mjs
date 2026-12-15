@@ -117,10 +117,13 @@ test('every control is a 44px touch target on a phone', async () => {
     script: `[...document.querySelectorAll('a, button')].map((el) => {
       const r = el.getBoundingClientRect();
       return { text: el.textContent.trim().slice(0, 30), h: Math.round(r.height),
-               inline: !!el.closest('p') };
+               inline: !!el.closest('p'),
+               // Not rendered at this width — nothing to tap. Controls that are
+               // hidden on a phone are proved separately, where they are shown.
+               hidden: r.width === 0 && r.height === 0 };
     })`,
   });
-  const controls = value.filter((c) => !c.inline);
+  const controls = value.filter((c) => !c.inline && !c.hidden);
   assert.ok(controls.length > 0, 'no controls found');
   for (const c of controls) {
     assert.ok(c.h >= 44, `"${c.text}" is only ${c.h}px tall, needs 44px`);

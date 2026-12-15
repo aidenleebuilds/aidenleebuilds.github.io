@@ -2,6 +2,7 @@
 // structure, and hold their shape on a phone as well as on a desktop.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -192,4 +193,96 @@ test('no case study is wider than the screen it is read on', async () => {
       assert.ok(c.right <= width + 1, `${c.id} reaches ${c.right}px in a ${width}px viewport`);
     }
   }
+});
+
+test('every case shows a picture of the work, or says it is missing', async () => {
+  const { value } = await page({
+    script: `[...document.querySelectorAll('.case')].map((el) => {
+      const m = el.querySelector('.case-media');
+      return { id: el.id, has: !!m, img: m?.tagName === 'IMG',
+               draft: !!m?.querySelector('[data-draft]'),
+               shown: m ? m.getBoundingClientRect().width > 0 : false };
+    })`,
+  });
+  assert.equal(value.length, content.work.length);
+  for (const c of value) {
+    assert.ok(c.has, `${c.id}: no picture and no placeholder`);
+    assert.ok(c.shown, `${c.id}: the picture slot is invisible`);
+    assert.ok(c.img || c.draft,
+      `${c.id}: a missing picture must carry a visible DRAFT mark`);
+  }
+});
+
+test('the pictures that exist are sharp, sized up front, and lazy', async () => {
+  const { value } = await page({
+    script: `(async () => {
+      const imgs = [...document.querySelectorAll('img.case-media')];
+      const out = [];
+      for (const img of imgs) {
+        const loading = img.getAttribute('loading');
+        img.loading = 'eager';
+        await img.decode().catch(() => {});
+        out.push({ id: img.closest('.case').id, loading,
+                   alt: img.getAttribute('alt'),
+                   w: img.getAttribute('width'), h: img.getAttribute('height'),
+                   natural: img.naturalWidth,
+                   shown: Math.round(img.getBoundingClientRect().width) });
+      }
+      return out;
+    })()`,
+  });
+  const expected = content.work.filter((w) => w.media && !w.media.draft).length;
+  assert.equal(value.length, expected, 'a supplied picture is not rendering');
+  for (const img of value) {
+    assert.ok(img.alt && img.alt.length > 20, `${img.id}: picture needs a real alt`);
+    assert.ok(img.w && img.h, `${img.id}: width/height missing — the page will shift`);
+    assert.equal(img.loading, 'lazy', `${img.id}: picture should load lazily`);
+    assert.ok(img.natural >= img.shown,
+      `${img.id}: ${img.natural}px source shown at ${img.shown}px — it will look soft`);
+  }
+});
+
+test('on a phone the answer still comes before the picture', async () => {
+  const { value } = await page({
+    width: 390,
+    script: `[...document.querySelectorAll('.case')].map((el) => ({
+      id: el.id,
+      answer: el.querySelector('.case-answer').getBoundingClientRect().top,
+      media: el.querySelector('.case-media').getBoundingClientRect().top,
+    }))`,
+  });
+  assert.equal(value.length, content.work.length);
+  for (const c of value) {
+    assert.ok(c.answer < c.media, `${c.id}: the picture pushes the answer down a phone screen`);
+  }
+});
+
+test('on a desktop the picture sits in the rail, beside the argument', async () => {
+  const { value } = await page({
+    width: 1440,
+    script: `[...document.querySelectorAll('.case')].map((el) => ({
+      id: el.id,
+      mediaRight: el.querySelector('.case-media').getBoundingClientRect().right,
+      bodyLeft: el.querySelector('.case-body').getBoundingClientRect().left,
+      headLeft: el.querySelector('.case-head').getBoundingClientRect().left,
+      mediaLeft: el.querySelector('.case-media').getBoundingClientRect().left,
+    }))`,
+  });
+  for (const c of value) {
+    assert.ok(c.mediaRight <= c.bodyLeft + 1, `${c.id}: the picture runs into the argument`);
+    assert.ok(Math.abs(c.mediaLeft - c.headLeft) <= 1,
+      `${c.id}: the picture is off the rail's left edge`);
+  }
+});
+
+test('case pictures are compressed enough to stay fast', async () => {
+  let total = 0;
+  for (const w of content.work) {
+    if (!w.media || w.media.draft) continue;
+    const { size } = await stat(join(ROOT, w.media.src));
+    assert.ok(size < 300_000,
+      `${w.id}: ${Math.round(size / 1024)}KB, budget is 300KB each`);
+    total += size;
+  }
+  assert.ok(total < 700_000, `case pictures total ${Math.round(total / 1024)}KB, budget is 700KB`);
 });

@@ -43,6 +43,14 @@ export const content = {
     },
   },
 
+  // Signposts, not pages: every link jumps down this same scroll.
+  nav: [
+    { label: 'Work', href: '#work' },
+    { label: 'Experience', href: '#experience' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
+  ],
+
   hero: {
     // Aiden's own words, approved.
     headline: 'Servant leader. Business solutions. Real results.',
@@ -76,6 +84,7 @@ export const content = {
         'My starting bet was that the bottleneck was the cost of in-person sessions, so the plan was to replace them. Working with two licensed SLPs moved the target: the gap that mattered was the practice happening between appointments, not the price of the appointment. I shifted Spoka from a replacement to a companion, which is also why v1 simulates practice sessions without recording audio — capture stays gated on legal review before any child’s voice is stored.',
       impact:
         'In beta. v1 fully developed, with two licensed SLPs advising and giving feedback.',
+      media: draft('Screenshot of Spoka v1 generating practice words — Aiden is sending this.'),
       link: null,
     },
     {
@@ -91,6 +100,15 @@ export const content = {
       thinking:
         'The shorts carried the channel. They worked because the memes and audio were used while they were still trending — reach turned out to be a timing problem more than a content problem.',
       impact: '90+ subscribers, 25k+ total views.',
+      media: {
+        src: 'assets/mr-money.png',
+        alt: 'Mr. Money, the series’ mascot: a smiling gold coin wearing a navy baseball cap with a yellow M.',
+        width: 600,
+        height: 622,
+        // Flat artwork on a white field, not a photograph: drop it onto the
+        // paper without a frame instead of printing a white square.
+        cutout: true,
+      },
       link: { label: 'Watch the channel', href: 'https://www.youtube.com/@Mr.MoneysBusinessAcademy' },
     },
     {
@@ -106,6 +124,7 @@ export const content = {
       thinking:
         'In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.',
       impact: '350+ attendees. Published on the official TEDx YouTube channel, 100+ views.',
+      media: draft('Still from the talk — Aiden sent one, but macOS cleared the temporary file before it could be saved.'),
       link: { label: 'Watch the talk', href: 'https://www.youtube.com/watch?v=mfNchIhXreM' },
     },
   ],

@@ -21,6 +21,11 @@
 
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --measure: 62ch;
+
+  /* The page's spine. Case numbers, role dates and the portrait share one
+     left edge; the argument, the role titles and the about text share another. */
+  --rail: 16rem;
+  --rail-gap: clamp(2rem, 4vw, 4rem);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -56,12 +61,14 @@ img { max-width: 100%; height: auto; display: block; }
   position: absolute; left: var(--gutter); top: 0;
   transform: translateY(-120%);
   background: var(--paper); color: var(--ink);
-  padding: 0.75rem 1rem; z-index: 10; text-decoration: none;
+  padding: 0.75rem 1rem; z-index: 30; text-decoration: none;
   border: 1px solid var(--rule);
 }
 .skip:focus { transform: translateY(0.5rem); }
 
-/* ---- Header ------------------------------------------------------------- */
+/* ---- Header -------------------------------------------------------------
+   One bar. On a phone it says where he studies and scrolls away; from tablet
+   up that line gives way to the section nav, which pins itself on a desktop. */
 .site-bar {
   display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
   justify-content: space-between; align-items: baseline;
@@ -71,6 +78,31 @@ img { max-width: 100%; height: auto; display: block; }
 .site-where {
   font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--muted);
+}
+
+.site-nav { display: none; }
+.site-nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--muted); text-decoration: none;
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.site-nav a:hover { color: var(--ink); }
+
+@media (min-width: 46rem) {
+  .site-bar { align-items: center; }
+  .site-where { display: none; }        /* the hero subline already says it */
+  .site-nav { display: flex; gap: clamp(1.25rem, 2.5vw, 2.25rem); }
+}
+
+@media (min-width: 64rem) {
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+  .site-bar { padding-block: 0.25rem; }
+  /* Land a jump below the pinned bar, not behind it. */
+  h2[id], .case[id] { scroll-margin-top: 5.5rem; }
 }
 
 /* ---- Hero: the one bold moment ------------------------------------------ */
@@ -208,18 +240,116 @@ h1 .accent { color: var(--accent); }
   .case-link { margin-left: calc(var(--label-col) + var(--label-gap)); }
 }
 
-/* The rail only appears once it can hold a title without crowding the body. */
-@media (min-width: 64rem) {
-  .case {
-    display: grid;
-    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-    column-gap: clamp(2rem, 4vw, 4rem);
-    align-items: start;
-  }
-  .case-answer { margin-top: 0; }
+/* A picture of the work. It sits last in the markup so a phone reads the
+   answer before it; on a desktop the grid lifts it into the rail. */
+.case-media {
+  display: block; width: 100%; height: auto;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+  border: 1px solid var(--rule);
+}
+/* Artwork, not a photograph: multiply drops its white field onto the paper. */
+.case-media-cutout { border: 0; mix-blend-mode: multiply; }
+
+.case-media-draft {
+  max-width: none;
+  padding: 1.25rem;
+  border: 1px dashed var(--rule);
+  font-size: 0.8125rem; line-height: 1.5; color: var(--muted);
 }
 
-/* ---- Everything below is Phase 2 baseline; composed in Phase 4. --------- */
+/* The rail only appears once it can hold a title without crowding the body;
+   see the shared spine rule below, which the roles and About share with it. */
+@media (min-width: 64rem) {
+  .case-answer { margin-top: 0; }
+  /* Pin the rail's first row to the title block, so the picture follows it
+     instead of floating on height borrowed from the argument beside it. */
+  .case { grid-template-rows: auto 1fr; }
+  .case-head  { grid-column: 1; grid-row: 1; }
+  .case-media { grid-column: 1; grid-row: 2; align-self: start; }
+  .case-body  { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* ---- Experience: the same spine, dated ---------------------------------
+   Subordinate to selected work on purpose: ink titles, muted detail. */
+.roles { list-style: none; margin: 0; padding: 0; }
+
+.role {
+  border-top: 1px solid var(--rule);
+  padding-block: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+.role:first-child { border-top: 0; padding-top: 0; }
+
+.role-dates {
+  margin: 0; max-width: none;
+  font-size: 0.8125rem; line-height: 1.5; color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.role-title {
+  margin: 0;
+  font-size: 1.0625rem; font-weight: 600; line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.role-detail {
+  margin: 0.3rem 0 0; max-width: 56ch;
+  color: var(--muted); font-size: 0.9375rem;
+}
+
+/* ---- Also building ------------------------------------------------------ */
+.also { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.also-head {
+  margin: 0 0 1.25rem;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted);
+}
+.also-list {
+  list-style: none; margin: 0; padding: 0; max-width: 54rem;
+  display: grid; gap: 1.5rem 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+.also-name { display: block; font-weight: 600; }
+.also-detail {
+  display: block; margin-top: 0.15rem;
+  color: var(--muted); font-size: 0.9375rem;
+}
+
+/* ---- About: he goes in the rail, like everything else ------------------- */
+.about-text { margin: 0; font-size: 1.0625rem; line-height: 1.6; max-width: 56ch; }
+.about-edu {
+  margin: 1.5rem 0 0;
+  font-size: 0.8125rem; color: var(--muted);
+}
+.portrait {
+  margin: 0 0 1.75rem;
+  width: 100%;
+  border: 1px solid var(--rule);
+}
+
+@media (min-width: 64rem) {
+  .about-grid > h2 { grid-column: 1 / -1; }
+  .portrait { margin-bottom: 0; }
+}
+
+/* ---- The shared spine --------------------------------------------------- */
+@media (min-width: 64rem) {
+  .case, .role, .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
+    column-gap: var(--rail-gap);
+    align-items: start;
+  }
+  .role-dates { padding-top: 0.15rem; }   /* optical align to the role title */
+}
+
+/* ---- Contact: the same door, one last time ------------------------------ */
+.contact { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
+.contact-acts {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+.contact-email { margin: 1.5rem 0 0; font-size: 0.9375rem; color: var(--muted); }
+.contact-email a { color: var(--ink); }
+
+/* ---- Shared type and utilities ---------------------------------------- */
 main section + section { margin-top: clamp(3.5rem, 7vw, 6rem); }
 
 h2 {
@@ -230,25 +360,11 @@ h2 {
   padding-top: clamp(1.5rem, 3vw, 2rem);
   border-top: 1px solid var(--rule);
 }
-h3 { font-size: 1.0625rem; margin: 0 0 0.25rem; letter-spacing: -0.01em; }
 p { max-width: var(--measure); }
-dt { font-weight: 600; }
-dd { margin: 0 0 1rem; }
-.meta { color: var(--muted); font-size: 0.875rem; }
 
 main a:not(.btn):not(.link-alt):not(.case-link) { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
-.portrait {
-  margin-top: clamp(2rem, 4vw, 3rem);
-  max-width: 34rem;
-  border: 1px solid var(--rule);
-}
 
-footer { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
-footer ul { list-style: none; margin: 0; padding: 0; }
-footer li a {
-  display: inline-flex; align-items: center; min-height: 44px; color: var(--muted);
-}
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -264,6 +380,8 @@ footer li a {
 
 /* ---- Motion: one entrance, and only when motion is welcome. -------------- */
 @media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }     /* a nav jump glides rather than cuts */
+  .site-nav a { transition: color 180ms ease; }
   .btn, .link-alt, main a { transition: color 180ms ease, background-color 180ms ease, opacity 180ms ease; }
   .btn:hover { opacity: 0.86; }
   .link-alt:hover { color: var(--ink); }

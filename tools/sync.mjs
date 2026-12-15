@@ -25,7 +25,7 @@ function headline(hero) {
 }
 
 export function renderPage(c = content) {
-  const { meta, hero, proof, work, experience, alsoBuilding, about, contact } = c;
+  const { meta, nav, hero, proof, work, experience, alsoBuilding, about, contact } = c;
 
   const proofHtml = proof.map((p) => `
           <li>
@@ -37,6 +37,13 @@ export function renderPage(c = content) {
    *  Answer first, then the consultant structure under labels. */
   const caseRow = (label, value) => `
             <div class="case-row"><dt>${esc(label)}</dt><dd>${field(value)}</dd></div>`;
+
+  /** A case's picture of the work, or a visible placeholder until it arrives. */
+  const caseMedia = (m) => isDraft(m)
+    ? `
+          <p class="case-media case-media-draft">${field(m)}</p>`
+    : `
+          <img class="case-media${m.cutout ? ' case-media-cutout' : ''}" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
 
   const workHtml = work.map((w, i) => `
         <li class="case" id="${esc(w.id)}">
@@ -50,20 +57,26 @@ export function renderPage(c = content) {
             <dl class="case-detail">${caseRow('Problem', w.problem)}${caseRow('Approach', w.approach)}${caseRow('How I thought about it', w.thinking)}${caseRow('Impact', w.impact)}
             </dl>${w.link ? `
             <a class="case-link" href="${esc(w.link.href)}" target="_blank" rel="noopener noreferrer"><span class="case-link-label">${esc(w.link.label)}</span><span class="sr-only"> (opens in a new tab)</span></a>` : ''}
-          </div>
+          </div>${caseMedia(w.media)}
         </li>`).join('');
 
   const experienceHtml = experience.map((e) => `
-        <div>
-          <dt>${esc(e.role === e.org ? e.org : `${e.role}, ${e.org}`)}</dt>
-          <dd><span class="meta">${esc(e.dates)}</span><br>${field(e.detail)}</dd>
-        </div>`).join('');
+          <li class="role">
+            <p class="role-dates">${esc(e.dates)}</p>
+            <div class="role-body">
+              <h3 class="role-title">${esc(e.role === e.org ? e.org : `${e.role}, ${e.org}`)}</h3>
+              <p class="role-detail">${field(e.detail)}</p>
+            </div>
+          </li>`).join('');
 
   const alsoHtml = alsoBuilding.map((b) => `
-        <li><strong>${esc(b.name)}</strong> — ${field(b.detail)}</li>`).join('');
+            <li>
+              <span class="also-name">${esc(b.name)}</span>
+              <span class="also-detail">${field(b.detail)}</span>
+            </li>`).join('');
 
   const linksHtml = contact.links.map((l) => `
-        <li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join('');
+          <a class="link-alt" href="${esc(l.href)}">${esc(l.label)}</a>`).join('');
 
   return `<!doctype html>
 <html lang="en">
@@ -81,6 +94,9 @@ export function renderPage(c = content) {
     <div class="wrap site-bar">
       <span class="site-name">${esc(meta.name)}</span>
       <span class="site-where">${esc(meta.education.school.replace('University of California, ', 'UC '))} · Class of ${esc(meta.education.classOf)}</span>
+      <nav class="site-nav" aria-label="Sections">${nav.map((n) => `
+        <a href="${esc(n.href)}">${esc(n.label)}</a>`).join('')}
+      </nav>
     </div>
   </header>
 
@@ -112,32 +128,40 @@ export function renderPage(c = content) {
       </div>
     </section>
 
-    <section aria-labelledby="experience">
+    <section class="experience" aria-labelledby="experience">
       <div class="wrap">
         <h2 id="experience">Experience</h2>
-      <dl>${experienceHtml}
-      </dl>
-      <h3>Also building</h3>
-      <ul>${alsoHtml}
-      </ul>
+        <ul class="roles">${experienceHtml}
+        </ul>
+
+        <div class="also">
+          <h3 class="also-head">Also building</h3>
+          <ul class="also-list">${alsoHtml}
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="about">
-      <div class="wrap">
+    <section class="about" aria-labelledby="about">
+      <div class="wrap about-grid">
         <h2 id="about">About</h2>
-      <p>${field(about.paragraph)}</p>
-      <p class="meta">${esc(meta.education.school)} · ${esc(meta.education.degree)} · Class of ${esc(meta.education.classOf)}</p>
-      <img class="portrait" src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}" width="${meta.photo.width}" height="${meta.photo.height}" loading="lazy" decoding="async">
+        <div class="about-rail">
+          <img class="portrait" src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}" width="${meta.photo.width}" height="${meta.photo.height}" loading="lazy" decoding="async">
+        </div>
+        <div class="about-body">
+          <p class="about-text">${field(about.paragraph)}</p>
+          <p class="about-edu">${esc(meta.education.school)} · ${esc(meta.education.degree)} · Class of ${esc(meta.education.classOf)}</p>
+        </div>
       </div>
     </section>
 
-    <footer aria-labelledby="contact">
+    <footer class="contact" aria-labelledby="contact">
       <div class="wrap">
         <h2 id="contact">Contact</h2>
-      <p><a href="mailto:${esc(contact.email)}">Email me</a></p>
-      <ul>${linksHtml}
-      </ul>
+        <div class="contact-acts">
+          <a class="btn" href="mailto:${esc(contact.email)}">${esc(hero.cta.label)}</a>${linksHtml}
+        </div>
+        <p class="contact-email"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p>
       </div>
     </footer>
   </main>
