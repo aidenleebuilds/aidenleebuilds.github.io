@@ -84,7 +84,12 @@ export const content = {
         'My starting bet was that the bottleneck was the cost of in-person sessions, so the plan was to replace them. Working with two licensed SLPs moved the target: the gap that mattered was the practice happening between appointments, not the price of the appointment. I shifted Spoka from a replacement to a companion, which is also why v1 simulates practice sessions without recording audio — capture stays gated on legal review before any child’s voice is stored.',
       impact:
         'In beta. v1 fully developed, with two licensed SLPs advising and giving feedback.',
-      media: draft('Screenshot of Spoka v1 generating practice words — Aiden is sending this.'),
+      media: {
+        src: 'assets/spoka-v1.png',
+        alt: 'Spoka v1 on a phone: a practice card reading “A bird hid in the bush.” with a “Hear it again” button, and below it a self-rating prompt — “How did that go?” — offering Got it, Close, and Not yet.',
+        width: 720,
+        height: 1288,
+      },
       link: null,
     },
     {
@@ -124,7 +129,12 @@ export const content = {
       thinking:
         'In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.',
       impact: '350+ attendees. Published on the official TEDx YouTube channel, 100+ views.',
-      media: draft('Still from the talk — Aiden sent one, but macOS cleared the temporary file before it could be saved.'),
+      media: {
+        src: 'assets/tedx-still.jpg',
+        alt: 'Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”.',
+        width: 700,
+        height: 521,
+      },
       link: { label: 'Watch the talk', href: 'https://www.youtube.com/watch?v=mfNchIhXreM' },
     },
   ],
