@@ -151,7 +151,9 @@ h1 .accent { color: var(--accent); }
 .proof-grid {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: clamp(1.75rem, 3vw, 2.5rem);
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  /* min() keeps the track from insisting on 13rem it cannot have: at 200% text
+     on a phone the floor becomes the column itself and the figures stack. */
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
 }
 .proof-figure {
   display: block;
@@ -304,7 +306,7 @@ h1 .accent { color: var(--accent); }
 .also-list {
   list-style: none; margin: 0; padding: 0; max-width: 54rem;
   display: grid; gap: 1.5rem 3rem;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
 }
 .also-name { display: block; font-weight: 600; }
 .also-detail {

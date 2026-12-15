@@ -27,8 +27,13 @@ export function draftNodes(node, path = '', found = []) {
 export const content = {
   meta: {
     name: 'Aiden Lee',
-    // Browser tab and search result. Sentence case, like the rest of the page.
+    // Browser tab. Sentence case, like the rest of the page.
     tagline: 'Business, built with AI',
+    // The search result underneath it. Assembled from approved words only — his
+    // name, his education, and the hero subline he wrote.
+    description:
+      'Aiden Lee \u2014 first-year business student at UC Davis, class of 2030. '
+      + 'I find what doesn\u2019t work, then build with AI until it does.',
     email: 'aidenjl151@gmail.com',
     education: {
       school: 'University of California, Davis',
@@ -63,8 +68,8 @@ export const content = {
 
   proof: [
     { value: '25k+', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
-    { value: '350+', label: 'audience at my TEDx talk', note: '100+ views on the official TEDx account' },
-    { value: '21', label: 'units of blood collected at a drive I organized', note: '4 LatinX / 3 African American' },
+    { value: '350+', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
+    { value: '21', label: 'units of blood collected at a drive I organized', note: '4 LatinX, 3 African American' },
     { value: '100+', label: 'students trained as Student Ambassador', note: '' },
   ],
 

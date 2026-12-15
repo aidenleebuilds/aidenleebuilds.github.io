@@ -91,7 +91,8 @@ async function launch() {
  */
 export async function render(url, opts = {}) {
   const { js = true, width = 1440, height = 900, screenshot, fullPage = true,
-          media = [], script, deviceScaleFactor = 1 } = opts;
+          media = [], script, deviceScaleFactor = 1, fontSize, tab = 0,
+          probe } = opts;
   const chrome = await launch();
   try {
     const browser = await open(chrome.wsUrl);
@@ -106,10 +107,36 @@ export async function render(url, opts = {}) {
       await page.send('Emulation.setEmulatedMedia', { features: media });
     }
     if (!js) await page.send('Emulation.setScriptExecutionDisabled', { value: true });
+    // The browser's own text-size setting, not a zoom: this is what a reader who
+    // sets their font size to Very Large actually gets, and it scales rem units
+    // and rem media queries the same way their browser would.
+    if (fontSize) {
+      await page.send('Page.setFontSizes',
+        { fontSizes: { standard: fontSize, fixed: fontSize } });
+    }
 
     const loaded = page.once('Page.loadEventFired');
     await page.send('Page.navigate', { url });
     await loaded;
+
+    // Real Tab presses, so :focus-visible matches the way it does for a keyboard
+    // user and the browser scrolls focus into view on its own. With `probe`, every
+    // stop along the way is recorded, not just where the walk ended up.
+    const trace = [];
+    for (let i = 0; i < tab; i++) {
+      const key = { windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9,
+                    key: 'Tab', code: 'Tab' };
+      await page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key });
+      await page.send('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
+      if (probe) {
+        const res = await page.send('Runtime.evaluate',
+          { expression: probe, returnByValue: true, awaitPromise: true });
+        if (res.exceptionDetails) {
+          throw new Error(`tab probe failed: ${res.exceptionDetails.text}`);
+        }
+        trace.push(res.result.value);
+      }
+    }
 
     // DOM.* works with script execution disabled; Runtime.evaluate does not.
     const { root } = await page.send('DOM.getDocument', { depth: -1 });
@@ -133,7 +160,7 @@ export async function render(url, opts = {}) {
       await writeFile(screenshot, Buffer.from(data, 'base64'));
       shot = screenshot;
     }
-    return { html: outerHTML, screenshot: shot, value };
+    return { html: outerHTML, screenshot: shot, value, trace };
   } finally {
     await chrome.close();
   }

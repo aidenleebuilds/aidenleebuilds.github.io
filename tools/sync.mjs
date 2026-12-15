@@ -84,7 +84,8 @@ export function renderPage(c = content) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(meta.name)} — ${esc(meta.tagline)}</title>
-  <meta name="description" content="${esc(hero.headline)}">
+  <meta name="description" content="${esc(meta.description)}">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
