@@ -88,7 +88,7 @@ function plate(p) {
 }
 
 export function renderPage(c = content) {
-  const { meta, nav, hero, proof, work, experience, alsoBuilding, about, contact } = c;
+  const { meta, nav, headings, hero, proof, work, experience, alsoBuilding, about, contact } = c;
 
   const proofHtml = proof.map(plate).join('');
 
@@ -170,7 +170,7 @@ export function renderPage(c = content) {
         </div>
 
         <section class="plates" aria-labelledby="proof-h">
-          <h2 class="plates-head" id="proof-h">What it added up to</h2>
+          <h2 class="plates-head" id="proof-h">${esc(headings.plates)}</h2>
           <ul class="plate-list" data-stagger>${proofHtml}
           </ul>
         </section>
@@ -179,7 +179,7 @@ export function renderPage(c = content) {
 
     <section class="work" aria-labelledby="work" data-reveal>
       <div class="wrap">
-        <h2 id="work">Selected work</h2>
+        <h2 id="work">${esc(headings.work)}</h2>
         <ol class="cases" data-stagger>${workHtml}
         </ol>
       </div>
@@ -187,12 +187,12 @@ export function renderPage(c = content) {
 
     <section class="experience" aria-labelledby="experience" data-reveal>
       <div class="wrap">
-        <h2 id="experience">Experience</h2>
+        <h2 id="experience">${esc(headings.experience)}</h2>
         <ul class="roles" data-stagger>${experienceHtml}
         </ul>
 
         <div class="also">
-          <h3 class="also-head">Also building</h3>
+          <h3 class="also-head">${esc(headings.also)}</h3>
           <ul class="also-list" data-stagger>${alsoHtml}
           </ul>
         </div>
@@ -201,7 +201,7 @@ export function renderPage(c = content) {
 
     <section class="about" aria-labelledby="about" data-reveal>
       <div class="wrap about-grid">
-        <h2 id="about">About</h2>
+        <h2 id="about">${esc(headings.about)}</h2>
         <div class="about-rail">
           <img class="portrait" src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}" width="${meta.photo.width}" height="${meta.photo.height}" loading="lazy" decoding="async">
         </div>
@@ -214,7 +214,7 @@ export function renderPage(c = content) {
 
     <footer class="contact" aria-labelledby="contact" data-reveal>
       <div class="wrap">
-        <h2 id="contact">Contact</h2>
+        <h2 id="contact">${esc(headings.contact)}</h2>
         <div class="contact-acts">
           <a class="btn" href="mailto:${esc(contact.email)}">${esc(hero.cta.label)}</a>${linksHtml}
         </div>

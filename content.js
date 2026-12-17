@@ -48,6 +48,18 @@ export const content = {
     },
   },
 
+  // Every heading on the page. These used to be hardcoded in sync.mjs, which
+  // broke the rule that all words live here — renaming a section is a content
+  // decision, not a code change.
+  headings: {
+    plates: 'What it added up to',
+    work: 'What I’ve worked on',
+    experience: 'Experience',
+    also: 'Also building',
+    about: 'About',
+    contact: 'Contact',
+  },
+
   // Signposts, not pages: every link jumps down this same scroll.
   nav: [
     { label: 'Work', href: '#work' },
@@ -172,20 +184,6 @@ export const content = {
       detail: 'Promoted by the Hayward City government.',
     },
     {
-      role: 'President',
-      org: 'Business Club',
-      dates: 'Oct. 2024 – May 2026',
-      detail:
-        'Ran an investing competition that led to registering the school for the Wharton Investment Challenge.',
-    },
-    {
-      role: 'Founder',
-      org: 'Volunteers of the World',
-      dates: 'Oct. 2023 – Jan. 2026',
-      detail:
-        'Nonprofit connecting people to volunteer opportunities. Received its federal EIN.',
-    },
-    {
       role: 'Private Tutor',
       org: 'Private Tutor',
       dates: 'Mar. 2025 – present',
@@ -195,7 +193,6 @@ export const content = {
 
   alsoBuilding: [
     { name: 'Comedicate', detail: 'An app helping patients communicate with doctors in 10+ languages.' },
-    { name: 'Investing SmartLee', detail: 'An investing blog with a stock market simulator.' },
   ],
 
   about: {
