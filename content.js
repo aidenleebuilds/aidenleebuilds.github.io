@@ -69,7 +69,7 @@ export const content = {
   proof: [
     { value: '25k+', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
     { value: '350+', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
-    { value: '21', label: 'units of blood collected at a drive I organized', note: '4 LatinX, 3 African American' },
+    { value: '21', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
     { value: '100+', label: 'students trained as Student Ambassador', note: '' },
   ],
 

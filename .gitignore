@@ -3,3 +3,5 @@ node_modules/
 # Full-resolution originals: kept locally, not committed.
 assets/source/
 .comps/
+# Impeccable working material: craft-bar references downloaded per session.
+.impeccable/reference/

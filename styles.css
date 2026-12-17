@@ -1,402 +1,377 @@
-/* Aiden Lee — "Ledger"
-   Warm paper, blue ink accent, one self-hosted display face. All boldness in the headline;
-   everything else stays quiet. Hand-written: this file is not generated. */
+/* Aiden Lee — "Data Portraits"
+   Chalk board, ink black, one structural blue. Every counted figure is drawn as
+   flat squares that state their own key. Direction contract:
+   .impeccable/surfaces/index-html.md. Hand-written: this file is not generated. */
 
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('assets/fonts/bricolage-800.woff2') format('woff2');
-  font-weight: 800; font-style: normal; font-display: swap;
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('assets/fonts/big-shoulders-display-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('assets/fonts/big-shoulders-display-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+                 U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
-  --paper:  #FBFAF6;
-  --ink:    #171510;
-  --muted:  #6E6A5E;
-  --rule:   #E2DED3;
-  --accent: #1B4F9C;
+  --board:  #F2F4F1;   /* chalk, deliberately cool — the cream it replaces was #FBFAF6 */
+  --ink:    #14161A;
+  --blue:   #163CA8;
+  --mute:   #565C66;
+  --rule:   #C9CFC9;
+  --sq-off: #D3D9D3;
 
-  --display: 'Bricolage Grotesque', ui-sans-serif, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Big Shoulders Display', 'Arial Narrow', ui-sans-serif, sans-serif;
   --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI',
           'Helvetica Neue', Arial, sans-serif;
 
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --measure: 62ch;
-
-  /* The page's spine. Case numbers, role dates and the portrait share one
-     left edge; the argument, the role titles and the about text share another. */
-  --rail: 16rem;
-  --rail-gap: clamp(2rem, 4vw, 4rem);
+  --sq: 10px;
+  --sq-gap: 3px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--board);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.6;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 img { max-width: 100%; height: auto; display: block; }
 
-::selection { background: var(--accent); color: var(--paper); }
+::selection { background: var(--blue); color: var(--board); }
+html { caret-color: var(--blue); accent-color: var(--blue); }
 
-.wrap { max-width: 74rem; margin: 0 auto; padding-inline: var(--gutter); }
+.wrap { max-width: 76rem; margin: 0 auto; padding-inline: var(--gutter); }
 
-/* ---- Focus. Visible for keyboard, invisible for a mouse click, never removed. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---- Focus: visible for a keyboard, invisible for a mouse, never removed. */
 :where(a, button, [tabindex]):focus {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
-  border-radius: 1px;
 }
 :where(a, button, [tabindex]):focus:not(:focus-visible) { outline-color: transparent; }
 
 .skip {
   position: absolute; left: var(--gutter); top: 0;
   transform: translateY(-120%);
-  background: var(--paper); color: var(--ink);
+  background: var(--board); color: var(--ink);
   padding: 0.75rem 1rem; z-index: 30; text-decoration: none;
-  border: 1px solid var(--rule);
+  border: 2px solid var(--ink);
 }
 .skip:focus { transform: translateY(0.5rem); }
 
-/* ---- Header -------------------------------------------------------------
-   One bar. On a phone it says where he studies and scrolls away; from tablet
-   up that line gives way to the section nav, which pins itself on a desktop. */
-.site-bar {
-  display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+.draft {
+  background: var(--ink); color: var(--board);
+  font-size: 0.7em; padding: 0.1em 0.4em; margin-inline-start: 0.3em;
+}
+
+/* ---- Legend -------------------------------------------------------------
+   The board's own header: who, where, and the way in. Sentence case through-
+   out; the tracked uppercase eyebrows this redesign replaced are gone. */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem;
   justify-content: space-between; align-items: baseline;
-  padding-block: 2rem 0;
+  padding-block: 1.6rem 0.9rem;
 }
-.site-name { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
-.site-where {
-  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--muted);
+.legend::after {
+  content: ""; flex: 1 0 100%;
+  height: 3px; background: var(--ink); margin-top: 0.9rem;
 }
-
-.site-nav { display: none; }
-.site-nav a {
+.legend-name { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; }
+.legend-where { font-size: 0.9rem; color: var(--mute); }
+.legend-nav { display: none; gap: 1.4rem; }
+.legend-nav a {
   display: inline-flex; align-items: center; min-height: 44px;
-  color: var(--muted); text-decoration: none;
-  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none; font-size: 0.9rem;
+  box-shadow: inset 0 -2px 0 0 transparent;
 }
-.site-nav a:hover { color: var(--ink); }
+.legend-nav a:hover { box-shadow: inset 0 -2px 0 0 var(--blue); }
+@media (min-width: 52rem) { .legend-nav { display: flex; } }
 
-@media (min-width: 46rem) {
-  .site-bar { align-items: center; }
-  .site-where { display: none; }        /* the hero subline already says it */
-  .site-nav { display: flex; gap: clamp(1.25rem, 2.5vw, 2.25rem); }
-}
-
+/* ---- Hero ---------------------------------------------------------------- */
+.hero { padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2.5rem, 6vw, 4.5rem); }
+.hero-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); }
 @media (min-width: 64rem) {
-  header {
-    position: sticky; top: 0; z-index: 20;
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-  }
-  .site-bar { padding-block: 0.25rem; }
-  /* Land a jump below the pinned bar, not behind it. */
-  h2[id], .case[id] { scroll-margin-top: 5.5rem; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; }
 }
-
-/* ---- Hero: the one bold moment ------------------------------------------ */
-.hero { padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4rem); }
 
 h1 {
+  margin: 0;
   font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(2.25rem, 5.4vw, 4.75rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  margin: 0;
-  text-wrap: balance;
+  /* The rem floor doubles at 200% text; min() caps it against the screen. */
+  font-size: min(clamp(3rem, 7.4vw, 5.75rem), 13vw);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  max-width: 13ch;
 }
 .h1-line { display: block; }
-h1 .accent { color: var(--accent); }
+.h1-line.accent { color: var(--blue); }
+
+.hero-say > h1 + .hero-sub { margin-top: 1.5rem; }
+.hero-say h1 { padding-bottom: 1.1rem; border-bottom: 6px solid var(--blue); }
 
 .hero-sub {
-  margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
-  font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
-  line-height: 1.55;
-  color: var(--muted);
-  max-width: 46ch;
+  margin: 0; font-size: 1.125rem; line-height: 1.55;
+  max-width: 48ch; color: var(--ink);
 }
 
-.hero-acts {
-  display: flex; flex-wrap: wrap; align-items: center;
-  gap: 0.75rem 1.75rem;
-  margin-top: clamp(2rem, 3.5vw, 2.75rem);
-}
+.hero-acts { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; margin-top: 1.75rem; }
 
+/* The one filled thing on the page. Nothing else gets a background. */
 .btn {
-  display: inline-flex; align-items: center; min-height: 44px;
-  background: var(--ink); color: var(--paper);
-  text-decoration: none; font-size: 0.95rem; font-weight: 500;
-  padding: 0.5rem 1.75rem; border-radius: 2px;
+  display: inline-block;
+  background: var(--blue); color: var(--board);
+  font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.005em;
+  padding: 0.9rem 1.75rem; text-decoration: none;
 }
+.btn { transition: background 160ms cubic-bezier(.16, 1, .3, 1); }
+.btn:hover { background: var(--ink); }
 .link-alt {
   display: inline-flex; align-items: center; min-height: 44px;
-  color: var(--muted); text-decoration: none; font-size: 0.95rem;
-  box-shadow: inset 0 -1px 0 0 var(--rule);
+  color: var(--ink); text-decoration: none; font-size: 1rem;
+  box-shadow: inset 0 -2px 0 0 var(--blue);
 }
+.link-alt:hover { color: var(--blue); }
 
-/* ---- Proof strip: the headline's payoff --------------------------------- */
-.proof { border-top: 1px solid var(--rule); padding-block: clamp(2rem, 4vw, 2.75rem) 0; }
-.proof-grid {
+/* ---- Plates --------------------------------------------------------------
+   Four counted facts, four drawings, knocked out of one flat blue field so the
+   structural colour owns real area. Every square is a real counted unit — none
+   of them are "empty" — so they are all inked. Squares are comparable only
+   inside one plate, which is why each plate prints its own key. */
+.plates {
+  background: var(--blue);
+  color: var(--board);
+  padding: clamp(1.5rem, 3vw, 2rem) clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.75rem, 3vw, 2.25rem);
+}
+.plates-head {
+  margin: 0 0 1.4rem;
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: 1.125rem; letter-spacing: 0.01em; line-height: 1;
+  padding-bottom: 0.7rem; border-bottom: 2px solid rgba(242, 244, 241, 0.45);
+}
+.plate-list {
   list-style: none; margin: 0; padding: 0;
-  display: grid; gap: clamp(1.75rem, 3vw, 2.5rem);
-  /* min() keeps the track from insisting on 13rem it cannot have: at 200% text
-     on a phone the floor becomes the column itself and the figures stack. */
-  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  display: grid; gap: 1.6rem 1.4rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.proof-figure {
-  display: block;
-  font-family: var(--display); font-weight: 800;
-  font-size: clamp(2rem, 3vw, 2.75rem);
-  line-height: 1; letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums lining-nums;
+.fig { margin: 0; }
+.plate-mark {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 10), var(--sq));
+  gap: var(--sq-gap);
+  margin-bottom: 0.75rem;
 }
-.proof-caption {
-  display: block; margin-top: 0.7rem;
-  font-size: 0.845rem; line-height: 1.45; color: var(--muted); max-width: 24ch;
-}
-.proof-note { color: var(--muted); }
+.sq { width: var(--sq); height: var(--sq); background: var(--board); }
+.sq.is-a { background: var(--ink); }
+.sq.is-b { background: transparent; border: 2px solid var(--board); }
 
-/* ---- Selected work: three ledger entries -------------------------------
-   Identity in the left rail, the argument in the body. The answer is set as a
-   lede so a skimming reader gets the result before any of the reasoning. */
+.fig-value {
+  margin: 0; font-family: var(--display); font-weight: 800;
+  font-size: 2.5rem; line-height: 0.85; letter-spacing: -0.015em;
+  color: var(--board);
+}
+.fig-label { margin: 0.4rem 0 0; font-size: 0.875rem; line-height: 1.35; }
+.fig-key {
+  margin: 0.35rem 0 0; font-size: 0.75rem; line-height: 1.35;
+  color: rgba(242, 244, 241, 0.92);
+}
+
+/* ---- Shared section furniture -------------------------------------------- */
+.work, .experience, .about { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.work h2, .experience h2, .about h2, .contact h2 {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem); line-height: 1;
+  letter-spacing: -0.01em;
+  padding-bottom: 0.6rem; position: relative;
+}
+.work h2::after, .experience h2::after, .about h2::after, .contact h2::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 3px; background: var(--ink); transform-origin: left center;
+}
+
+/* ---- Selected work ------------------------------------------------------- */
 .cases { list-style: none; margin: 0; padding: 0; }
-
 .case {
+  padding-block: clamp(1.75rem, 4vw, 2.75rem);
   border-top: 1px solid var(--rule);
-  padding-block: clamp(2.25rem, 4vw, 3.25rem);
+  display: grid; gap: 1.25rem;
 }
-/* The h2 already draws a rule above the first entry. */
 .case:first-child { border-top: 0; padding-top: 0; }
-.case:last-child { padding-bottom: 0; }
-
-.case-index {
-  margin: 0 0 0.9rem;
-  font-family: var(--display); font-weight: 800;
-  font-size: 0.78rem; letter-spacing: 0.1em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums lining-nums;
+@media (min-width: 64rem) {
+  .case { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); column-gap: 3rem; }
+  .case-head { grid-column: 1 / -1; }
+  .case-media { grid-row: 2; grid-column: 2; align-self: start; }
 }
 .case-title {
-  font-family: var(--display); font-weight: 800;
-  font-size: clamp(1.3125rem, 1.8vw, 1.5rem);
-  line-height: 1.1; letter-spacing: -0.03em;
-  margin: 0 0 0.4rem;
-  text-wrap: balance;
-}
-.case-meta {
-  margin: 0;
-  font-size: 0.8125rem; line-height: 1.45; color: var(--muted);
-  max-width: 30ch;
-}
-/* Context and dates get a line each, so a date never breaks across one. */
-.case-meta span { display: block; }
-
-.case-answer {
-  margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 0;
-  font-size: clamp(1.1875rem, 1.5vw, 1.4375rem);
-  line-height: 1.38; letter-spacing: -0.015em;
-  max-width: 42ch;
-  text-wrap: pretty;
-}
-
-.case-detail { margin: clamp(1.5rem, 3vw, 2rem) 0 0; }
-.case-row + .case-row { margin-top: 1.15rem; }
-.case-row dt {
-  font-size: 0.72rem; font-weight: 600; line-height: 1.4;
-  letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--muted);
-}
-.case-row dd { margin: 0.3rem 0 0; max-width: 56ch; }
-
-/* The anchor keeps a 44px touch target; the rule hugs the words inside it. */
-.case-link {
-  display: inline-flex; align-items: center; min-height: 44px;
-  margin-top: 1rem;
-  color: var(--ink); text-decoration: none; font-size: 0.9375rem;
-}
-.case-link-label { box-shadow: inset 0 -1px 0 0 currentColor; padding-bottom: 2px; }
-
-/* Labels move beside their text as soon as there is room for both. */
-@media (min-width: 46rem) {
-  .case-body { --label-col: 10rem; --label-gap: 1.5rem; }
-  .case-row {
-    display: grid;
-    grid-template-columns: var(--label-col) minmax(0, 1fr);
-    column-gap: var(--label-gap);
-  }
-  .case-row dt { padding-top: 0.3rem; }   /* optical align to the first body line */
-  .case-row dd { margin-top: 0; }
-  /* The link is content, not a label: it lines up with the text, not the rail. */
-  .case-link { margin-left: calc(var(--label-col) + var(--label-gap)); }
-}
-
-/* A picture of the work. It sits last in the markup so a phone reads the
-   answer before it; on a desktop the grid lifts it into the rail. */
-.case-media {
-  display: block; width: 100%; height: auto;
-  margin-top: clamp(1.5rem, 3vw, 2rem);
-  border: 1px solid var(--rule);
-}
-/* Artwork, not a photograph: multiply drops its white field onto the paper. */
-.case-media-cutout { border: 0; mix-blend-mode: multiply; }
-
-.case-media-draft {
-  max-width: none;
-  padding: 1.25rem;
-  border: 1px dashed var(--rule);
-  font-size: 0.8125rem; line-height: 1.5; color: var(--muted);
-}
-
-/* The rail only appears once it can hold a title without crowding the body;
-   see the shared spine rule below, which the roles and About share with it. */
-@media (min-width: 64rem) {
-  .case-answer { margin-top: 0; }
-  /* Pin the rail's first row to the title block, so the picture follows it
-     instead of floating on height borrowed from the argument beside it. */
-  .case { grid-template-rows: auto 1fr; }
-  .case-head  { grid-column: 1; grid-row: 1; }
-  .case-media { grid-column: 1; grid-row: 2; align-self: start; }
-  .case-body  { grid-column: 2; grid-row: 1 / span 2; }
-}
-
-/* ---- Experience: the same spine, dated ---------------------------------
-   Subordinate to selected work on purpose: ink titles, muted detail. */
-.roles { list-style: none; margin: 0; padding: 0; }
-
-.role {
-  border-top: 1px solid var(--rule);
-  padding-block: clamp(1.25rem, 2.5vw, 1.75rem);
-}
-.role:first-child { border-top: 0; padding-top: 0; }
-
-.role-dates {
-  margin: 0; max-width: none;
-  font-size: 0.8125rem; line-height: 1.5; color: var(--muted);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.role-title {
-  margin: 0;
-  font-size: 1.0625rem; font-weight: 600; line-height: 1.35;
+  margin: 0; font-family: var(--display); font-weight: 800;
+  font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1; text-transform: uppercase;
   letter-spacing: -0.01em;
 }
-.role-detail {
-  margin: 0.3rem 0 0; max-width: 56ch;
-  color: var(--muted); font-size: 0.9375rem;
+.case-meta { margin: 0.4rem 0 0; color: var(--mute); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; }
+.case-answer { margin: 0; font-size: 1.0625rem; line-height: 1.55; max-width: 62ch; }
+.case-detail { margin: 1.25rem 0 0; }
+.case-row + .case-row { margin-top: 1rem; }
+.case-row dt { font-size: 0.875rem; font-weight: 700; color: var(--blue); }
+.case-row dd { margin: 0.25rem 0 0; max-width: 62ch; }
+.case-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  margin-top: 1rem; color: var(--ink); text-decoration: none;
 }
+.case-link-label { border-bottom: 2px solid var(--blue); padding-bottom: 2px; }
+.case-media { border: 1px solid var(--rule); }
+.case-media-cutout { border: 0; mix-blend-mode: multiply; }
+.case-media-draft { border: 2px dashed var(--ink); padding: 1rem; }
 
-/* ---- Also building ------------------------------------------------------ */
-.also { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+/* ---- Experience ---------------------------------------------------------- */
+.roles { list-style: none; margin: 0; padding: 0; }
+.role {
+  padding-block: 1.1rem; border-top: 1px solid var(--rule);
+  display: grid; gap: 0.2rem 2rem;
+}
+.role:first-child { border-top: 0; }
+@media (min-width: 46rem) { .role { grid-template-columns: 13rem minmax(0, 1fr); } }
+.role-dates { margin: 0; color: var(--mute); font-size: 0.9rem; }
+.role-title { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.role-detail { margin: 0.2rem 0 0; max-width: 62ch; }
+
+.also { margin-top: clamp(2rem, 4vw, 3rem); }
 .also-head {
-  margin: 0 0 1.25rem;
-  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--muted);
+  margin: 0 0 0.9rem; font-family: var(--display); font-weight: 800;
+  font-size: 1.5rem; text-transform: uppercase; letter-spacing: -0.01em;
 }
-.also-list {
-  list-style: none; margin: 0; padding: 0; max-width: 54rem;
-  display: grid; gap: 1.5rem 3rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-}
-.also-name { display: block; font-weight: 600; }
-.also-detail {
-  display: block; margin-top: 0.15rem;
-  color: var(--muted); font-size: 0.9375rem;
-}
+.also-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+@media (min-width: 46rem) { .also-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; } }
+.also-name { display: block; font-weight: 700; }
+.also-detail { color: var(--mute); }
 
-/* ---- About: he goes in the rail, like everything else ------------------- */
-.about-text { margin: 0; font-size: 1.0625rem; line-height: 1.6; max-width: 56ch; }
-.about-edu {
-  margin: 1.5rem 0 0;
-  font-size: 0.8125rem; color: var(--muted);
-}
-.portrait {
-  margin: 0 0 1.75rem;
-  width: 100%;
-  border: 1px solid var(--rule);
-}
-
+/* ---- About --------------------------------------------------------------- */
+.about-grid { display: grid; gap: 1.5rem 3rem; }
 @media (min-width: 64rem) {
-  .about-grid > h2 { grid-column: 1 / -1; }
-  .portrait { margin-bottom: 0; }
+  .about-grid { grid-template-columns: 17rem minmax(0, 1fr); }
+  .about-grid h2 { grid-column: 1 / -1; }
 }
+.portrait { border: 1px solid var(--rule); }
+.about-text { margin: 0; font-size: 1.0625rem; line-height: 1.6; max-width: 62ch; }
+.about-edu { margin: 1rem 0 0; color: var(--mute); font-size: 0.9rem; }
 
-/* ---- The shared spine --------------------------------------------------- */
-@media (min-width: 64rem) {
-  .case, .role, .about-grid {
-    display: grid;
-    grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
-    column-gap: var(--rail-gap);
-    align-items: start;
+/* ---- Contact ------------------------------------------------------------- */
+.contact { padding-block: clamp(2.5rem, 6vw, 4rem) clamp(3.5rem, 8vw, 6rem); }
+.contact-acts { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; }
+.contact-email { margin: 1.25rem 0 0; }
+.contact-email a { color: var(--mute); }
+
+/* ---- Motion --------------------------------------------------------------
+   One authored entrance: the hero arrives as a single piece, the headline
+   leading and the subline and actions following it in. Each part owns its own
+   @keyframes name, because those names are global. Nothing starts hidden in the
+   base rules, so when the animation cannot run the hero is simply there. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(0.3em); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hero-rise-sub {
+  from { opacity: 0; transform: translateY(0.7rem); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hero-rise-acts {
+  /* opacity 0 still takes clicks, so the actions stay untouchable until they land. */
+  from { opacity: 0; transform: translateY(0.7rem); pointer-events: none; }
+  to   { opacity: 1; transform: none; pointer-events: auto; }
+}
+h1         { animation: hero-rise 700ms cubic-bezier(.16, 1, .3, 1) both; }
+.hero-sub  { animation: hero-rise-sub 700ms cubic-bezier(.16, 1, .3, 1) 110ms both; }
+.hero-acts { animation: hero-rise-acts 700ms cubic-bezier(.16, 1, .3, 1) 200ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
   }
-  .role-dates { padding-top: 0.15rem; }   /* optical align to the role title */
 }
 
-/* ---- Contact: the same door, one last time ------------------------------ */
-.contact { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
-.contact-acts {
-  display: flex; flex-wrap: wrap; align-items: center;
-  gap: 0.75rem 1.75rem;
+/* ---- Section reveals -----------------------------------------------------
+   Added by reveal.js only, and only for a reader who welcomes motion. Nothing
+   here applies without the .js-reveal class, so JS off means the page is just
+   there. The motion is the world's own: ink landing, rules drawing, squares
+   stamping column by column — not one fade repeated four times. */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  pointer-events: none;      /* invisible must never mean clickable */
 }
-.contact-email { margin: 1.5rem 0 0; font-size: 0.9375rem; color: var(--muted); }
-.contact-email a { color: var(--ink); }
-
-/* ---- Shared type and utilities ---------------------------------------- */
-main section + section { margin-top: clamp(3.5rem, 7vw, 6rem); }
-
-h2 {
-  font-family: var(--display); font-weight: 800;
-  font-size: clamp(1.375rem, 2vw, 1.75rem);
-  letter-spacing: -0.03em; line-height: 1.15;
-  margin: 0 0 1.5rem;
-  padding-top: clamp(1.5rem, 3vw, 2rem);
-  border-top: 1px solid var(--rule);
-}
-p { max-width: var(--measure); }
-
-main a:not(.btn):not(.link-alt):not(.case-link) { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-
-
-
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+.js-reveal [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 560ms cubic-bezier(.16, 1, .3, 1),
+              transform 560ms cubic-bezier(.16, 1, .3, 1);
 }
 
-.draft {
-  display: inline-block; padding: 0.1em 0.45em; border-radius: 2px;
-  background: var(--accent); color: var(--paper);
-  font-family: var(--sans); font-size: 0.65em; font-weight: 700;
-  letter-spacing: 0.08em; vertical-align: middle;
+/* The heading's rule draws across once the section has arrived. */
+.js-reveal [data-reveal] h2::after { transform: scaleX(0); }
+.js-reveal [data-reveal].is-in h2::after {
+  transform: scaleX(1);
+  transition: transform 720ms cubic-bezier(.16, 1, .3, 1) 140ms;
 }
 
-/* ---- Motion: one entrance, and only when motion is welcome. -------------- */
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }     /* a nav jump glides rather than cuts */
-  .site-nav a { transition: color 180ms ease; }
-  .btn, .link-alt, main a { transition: color 180ms ease, background-color 180ms ease, opacity 180ms ease; }
-  .btn:hover { opacity: 0.86; }
-  .link-alt:hover { color: var(--ink); }
-  .case-link { transition: color 180ms ease; }
-  .case-link:hover { color: var(--accent); }
+/* Rows land one after another instead of as a slab. */
+.js-reveal [data-reveal] [data-stagger] > * {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+.js-reveal [data-reveal].is-in [data-stagger] > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 520ms cubic-bezier(.16, 1, .3, 1) calc(160ms + var(--i, 0) * 70ms),
+              transform 520ms cubic-bezier(.16, 1, .3, 1) calc(160ms + var(--i, 0) * 70ms);
+}
 
-  @keyframes hero-rise {
-    from { opacity: 0; transform: translateY(0.6rem); }
-    to   { opacity: 1; transform: none; }
+/* The plates ink in column by column, the way a hand would lay them down. */
+.js-reveal .plate-mark .sq {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.js-reveal .hero .plate-mark .sq,
+.js-reveal [data-reveal].is-in .plate-mark .sq {
+  opacity: 1;
+  transform: none;
+  transition: opacity 320ms cubic-bezier(.16, 1, .3, 1) calc(360ms + var(--i, 0) * 26ms),
+              transform 320ms cubic-bezier(.16, 1, .3, 1) calc(360ms + var(--i, 0) * 26ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal],
+  .js-reveal [data-reveal] [data-stagger] > *,
+  .js-reveal .plate-mark .sq {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
   }
-  .hero h1, .hero-sub, .hero-acts {
-    animation: hero-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .hero-sub  { animation-delay: 90ms; }
-  .hero-acts { animation-delay: 160ms; }
 }

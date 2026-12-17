@@ -1,5 +1,7 @@
 // Generates index.html from content.js. Run `npm run sync` after any content edit.
-// Phase 2 styled the hero and proof strip; Phase 3 the selected work.
+// Round 2 world: Data Portraits — every counted figure is drawn as a flat
+// stepped-square plate that states its own key, so no two plates imply a shared
+// axis. See .impeccable/surfaces/index-html.md for the direction contract.
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -14,8 +16,7 @@ const field = (value) => isDraft(value)
   ? `${esc(textOf(value))} <span class="draft" data-draft="true">DRAFT</span>`
   : esc(textOf(value));
 
-/** One sentence per line, with the final sentence carrying the accent.
- *  Spans keep the original spacing, so the h1's text still reads as one string. */
+/** One sentence per line; the final sentence carries the accent. */
 function headline(hero) {
   const sentences = hero.headline.match(/[^.!?]+[.!?]+\s*/g) ?? [hero.headline];
   return sentences.map((piece) => {
@@ -24,31 +25,85 @@ function headline(hero) {
   }).join('');
 }
 
+// ---------------------------------------------------------------------------
+// The plates.
+//
+// Each counted fact is drawn as squares. The squares are only comparable WITHIN
+// a plate, so every plate prints its own key ("1 square = 250 views"). Four
+// different units on one axis would be a lie, and this page is partly about a
+// talk on telling them.
+// ---------------------------------------------------------------------------
+
+/** How each approved figure is drawn. Keyed by the label it carries in content.js. */
+const PLATES = {
+  'total views on Mr. Money’s Business Academy': {
+    unit: 'views', per: 250, squares: 100, cols: 10,
+    key: '1 square = 250 views',
+  },
+  'people in the audience at my TEDx talk': {
+    unit: 'people in the room', per: 10, squares: 35, cols: 7,
+    key: '1 square = 10 people',
+  },
+  'units of blood collected at a drive I organized': {
+    unit: 'units of blood', per: 1, squares: 21, cols: 7,
+    key: '1 square = 1 unit',
+    // The only plate with real parts: 4 of the 21 units came from LatinX donors,
+    // 3 from African American donors. Both approved by Aiden on 2026-12-16.
+    parts: [{ n: 4, cls: 'is-a', what: 'from LatinX donors' },
+            { n: 3, cls: 'is-b', what: 'from African American donors' }],
+  },
+  'students trained as Student Ambassador': {
+    unit: 'students trained', per: 1, squares: 100, cols: 10,
+    key: '1 square = 1 student',
+  },
+};
+
+function plateMark(spec) {
+  const parts = spec.parts ?? [];
+  let cursor = 0;
+  const assigned = [];
+  for (const p of parts) {
+    for (let i = 0; i < p.n; i++) assigned[cursor++] = p.cls;
+  }
+  const cells = [];
+  for (let i = 0; i < spec.squares; i++) {
+    const cls = assigned[i] ? ` ${assigned[i]}` : '';
+    cells.push(`<i class="sq${cls}"></i>`);
+  }
+  return `<span class="plate-mark" aria-hidden="true" style="--cols:${spec.cols}">${cells.join('')}</span>`;
+}
+
+function plate(p) {
+  const spec = PLATES[textOf(p.label)];
+  if (!spec) return '';
+  const partsNote = (spec.parts ?? [])
+    .map((x) => `${x.n} ${x.what}`).join(', ');
+  return `
+          <li class="fig" data-figure="${esc(p.value)}" data-unit="${esc(spec.unit)}">
+            ${plateMark(spec)}
+            <p class="fig-value">${esc(p.value)}</p>
+            <p class="fig-label">${field(p.label)}</p>
+            <p class="fig-key">${esc(spec.key)}${partsNote ? ` · ${esc(partsNote)}` : ''}</p>
+          </li>`;
+}
+
 export function renderPage(c = content) {
   const { meta, nav, hero, proof, work, experience, alsoBuilding, about, contact } = c;
 
-  const proofHtml = proof.map((p) => `
-          <li>
-            <span class="proof-figure">${esc(p.value)}</span>
-            <span class="proof-caption">${field(p.label)}${p.note ? ` <span class="proof-note">(${esc(p.note)})</span>` : ''}</span>
-          </li>`).join('');
+  const proofHtml = proof.map(plate).join('');
 
-  /** One ledger entry: identity in the rail, the argument in the body.
-   *  Answer first, then the consultant structure under labels. */
   const caseRow = (label, value) => `
             <div class="case-row"><dt>${esc(label)}</dt><dd>${field(value)}</dd></div>`;
 
-  /** A case's picture of the work, or a visible placeholder until it arrives. */
   const caseMedia = (m) => isDraft(m)
     ? `
           <p class="case-media case-media-draft">${field(m)}</p>`
     : `
           <img class="case-media${m.cutout ? ' case-media-cutout' : ''}" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
 
-  const workHtml = work.map((w, i) => `
+  const workHtml = work.map((w) => `
         <li class="case" id="${esc(w.id)}">
           <div class="case-head">
-            <p class="case-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</p>
             <h3 class="case-title">${esc(w.title)}</h3>
             <p class="case-meta"><span>${esc(w.context)}</span><span>${esc(w.dates)}</span></p>
           </div>
@@ -86,16 +141,17 @@ export function renderPage(c = content) {
   <title>${esc(meta.name)} — ${esc(meta.tagline)}</title>
   <meta name="description" content="${esc(meta.description)}">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script src="reveal.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header>
-    <div class="wrap site-bar">
-      <span class="site-name">${esc(meta.name)}</span>
-      <span class="site-where">${esc(meta.education.school.replace('University of California, ', 'UC '))} · Class of ${esc(meta.education.classOf)}</span>
-      <nav class="site-nav" aria-label="Sections">${nav.map((n) => `
+    <div class="wrap legend">
+      <span class="legend-name">${esc(meta.name)}</span>
+      <span class="legend-where">${esc(meta.education.school.replace('University of California, ', 'UC '))}, Business, class of ${esc(meta.education.classOf)}</span>
+      <nav class="legend-nav" aria-label="Sections">${nav.map((n) => `
         <a href="${esc(n.href)}">${esc(n.label)}</a>`).join('')}
       </nav>
     </div>
@@ -103,47 +159,47 @@ export function renderPage(c = content) {
 
   <main id="main">
     <section class="hero">
-      <div class="wrap">
-        <h1>${headline(hero)}</h1>
-        <p class="hero-sub">${field(hero.subline)}</p>
-        <div class="hero-acts">
-          <a class="btn" href="${esc(hero.cta.href)}">${esc(hero.cta.label)}</a>
-          ${contact.links.map((l) => `<a class="link-alt" href="${esc(l.href)}">${esc(l.label)}</a>`).join('\n          ')}
+      <div class="wrap hero-grid">
+        <div class="hero-say">
+          <h1>${headline(hero)}</h1>
+          <p class="hero-sub">${field(hero.subline)}</p>
+          <div class="hero-acts">
+            <a class="btn" href="${esc(hero.cta.href)}">${esc(hero.cta.label)}</a>
+            ${contact.links.map((l) => `<a class="link-alt" href="${esc(l.href)}">${esc(l.label)}</a>`).join('\n            ')}
+          </div>
         </div>
+
+        <section class="plates" aria-labelledby="proof-h">
+          <h2 class="plates-head" id="proof-h">What it added up to</h2>
+          <ul class="plate-list" data-stagger>${proofHtml}
+          </ul>
+        </section>
       </div>
     </section>
 
-    <section class="proof" aria-labelledby="proof-h">
-      <div class="wrap">
-        <h2 class="sr-only" id="proof-h">Proof</h2>
-        <ul class="proof-grid">${proofHtml}
-        </ul>
-      </div>
-    </section>
-
-    <section class="work" aria-labelledby="work">
+    <section class="work" aria-labelledby="work" data-reveal>
       <div class="wrap">
         <h2 id="work">Selected work</h2>
-        <ol class="cases">${workHtml}
+        <ol class="cases" data-stagger>${workHtml}
         </ol>
       </div>
     </section>
 
-    <section class="experience" aria-labelledby="experience">
+    <section class="experience" aria-labelledby="experience" data-reveal>
       <div class="wrap">
         <h2 id="experience">Experience</h2>
-        <ul class="roles">${experienceHtml}
+        <ul class="roles" data-stagger>${experienceHtml}
         </ul>
 
         <div class="also">
           <h3 class="also-head">Also building</h3>
-          <ul class="also-list">${alsoHtml}
+          <ul class="also-list" data-stagger>${alsoHtml}
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="about" aria-labelledby="about">
+    <section class="about" aria-labelledby="about" data-reveal>
       <div class="wrap about-grid">
         <h2 id="about">About</h2>
         <div class="about-rail">
@@ -151,12 +207,12 @@ export function renderPage(c = content) {
         </div>
         <div class="about-body">
           <p class="about-text">${field(about.paragraph)}</p>
-          <p class="about-edu">${esc(meta.education.school)} · ${esc(meta.education.degree)} · Class of ${esc(meta.education.classOf)}</p>
+          <p class="about-edu">${esc(meta.education.school)}, ${esc(meta.education.degree)}, class of ${esc(meta.education.classOf)}</p>
         </div>
       </div>
     </section>
 
-    <footer class="contact" aria-labelledby="contact">
+    <footer class="contact" aria-labelledby="contact" data-reveal>
       <div class="wrap">
         <h2 id="contact">Contact</h2>
         <div class="contact-acts">
