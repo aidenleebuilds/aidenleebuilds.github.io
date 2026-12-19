@@ -1,0 +1,266 @@
+// Round 3, Phases B–C proof: the rooms behind the doors.
+//
+// Aiden's rules for them, on 2026-12-18: "new icons, each indicative of each of
+// the content on the current one", "have charts to show most of the stuff and
+// maybe only have like one or two sentences describing what it is", and hobbies
+// left blank but still reachable.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { stat } from 'node:fs/promises';
+
+import { content } from '../content.js';
+import { serve } from '../tools/serve.mjs';
+import { render } from './browser.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+let server;
+before(async () => { server = await serve(0, ROOT); });
+after(() => server?.close());
+const room = (page, opts) => render(`${server.origin}/${page}`, opts);
+
+const sentences = (s) => s.split(/[.!?](?=\s|$)/).map((x) => x.trim()).filter(Boolean).length;
+
+test('projects: one icon per project, named, with a real mark', async () => {
+  const { value } = await room('projects.html', {
+    script: `(() => [...document.querySelectorAll('.pick')].map((a) => ({
+      name: a.querySelector('.pick-name').textContent.trim(),
+      href: a.getAttribute('href'),
+      icon: !!a.querySelector('svg'),
+      tag: a.tagName,
+    })))()`,
+  });
+  assert.equal(value.length, content.work.length,
+    `${value.length} picks for ${content.work.length} projects`);
+  for (const [i, w] of content.work.entries()) {
+    assert.ok(value[i].icon, `“${w.title}” has no icon`);
+    assert.equal(value[i].href, `#${w.id}`, `“${w.title}” does not point at its own panel`);
+    assert.equal(value[i].name, w.shortTitle ?? w.title,
+      `pick reads “${value[i].name}” for “${w.title}”`);
+  }
+});
+
+test('projects: picking one shows that one and only that one', async () => {
+  const { value } = await room('projects.html', {
+    script: `(async () => {
+      const picks = [...document.querySelectorAll('.pick')];
+      const shown = () => [...document.querySelectorAll('.panel')]
+        .filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id);
+      const first = shown();
+      picks[2].click();
+      await new Promise((r) => setTimeout(r, 420));
+      const after = shown();
+      return { first, after, hash: location.hash,
+               selected: picks.map((p) => p.getAttribute('aria-selected')) };
+    })()`,
+  });
+  assert.equal(value.first.length, 1, `${value.first.length} panels open on arrival, not one`);
+  assert.deepEqual(value.after, [content.work[2].id],
+    `picking the third project showed ${JSON.stringify(value.after)}`);
+  assert.equal(value.hash, `#${content.work[2].id}`, 'the open panel is not linkable');
+  assert.deepEqual(value.selected, ['false', 'false', 'true'],
+    'the picks do not say which one is open');
+});
+
+test('projects: a link straight to one panel opens that panel', async () => {
+  const { value } = await render(`${server.origin}/projects.html#tedx`, {
+    script: `(async () => {
+      await new Promise((r) => setTimeout(r, 200));
+      return [...document.querySelectorAll('.panel')]
+        .filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id);
+    })()`,
+  });
+  assert.deepEqual(value, ['tedx'], `#tedx opened ${JSON.stringify(value)}`);
+});
+
+test('projects: with JS off every panel is simply there', async () => {
+  const { value } = await render(`${server.origin}/projects.html?nojs=1`, {
+    script: `(() => ({
+      open: [...document.querySelectorAll('.panel')]
+        .filter((p) => getComputedStyle(p).display !== 'none').length,
+      total: document.querySelectorAll('.panel').length,
+    }))()`,
+  });
+  assert.equal(value.open, value.total,
+    `${value.total - value.open} of ${value.total} panels are hidden behind a script that never ran`);
+});
+
+test('the prose is one or two sentences per thing, not a wall', async () => {
+  for (const page of ['projects.html', 'experience.html', 'about.html']) {
+    const { value } = await room(page, {
+      script: `(() => [...document.querySelectorAll('.panel')].map((p) => ({
+        id: p.id,
+        say: (p.querySelector('.panel-say')?.textContent ?? '').trim(),
+        all: p.textContent.replace(/\\s+/g, ' ').trim().length,
+      })))()`,
+    });
+    assert.ok(value.length > 0, `${page} has no panels`);
+    for (const p of value) {
+      assert.ok(sentences(p.say) <= 2,
+        `${page} “${p.id}” says ${sentences(p.say)} sentences: ${p.say}`);
+      assert.ok(p.all <= 520,
+        `${page} “${p.id}” carries ${p.all} characters — that is a wall again`);
+    }
+  }
+});
+
+test('the Spoka panel draws the pivot: the bet it dropped beside what shipped', async () => {
+  const { value } = await room('projects.html', {
+    script: `(() => {
+      const fig = document.querySelector('#spoka .pivot');
+      if (!fig) return { missing: true };
+      return {
+        steps: [...fig.querySelectorAll('.pivot-step')].map((s) => ({
+          head: s.querySelector('.pivot-head').textContent.trim(),
+          text: s.querySelector('.pivot-text').textContent.trim(),
+          colour: getComputedStyle(s.querySelector('.pivot-text')).color,
+        })),
+      };
+    })()`,
+  });
+  assert.ok(!value.missing, 'Spoka has no pivot — the one bold moment is not on the page');
+  assert.equal(value.steps.length, 2, 'the pivot is not two states');
+  assert.match(value.steps[0].text, /[Rr]eplace/, 'the abandoned bet is not stated');
+  assert.match(value.steps[1].text, /companion|between sessions/,
+    'what actually shipped is not stated');
+  assert.notEqual(value.steps[0].colour, value.steps[1].colour,
+    'the bet and the result are drawn the same — nothing moved');
+});
+
+test('every counted figure is drawn, and its squares really count', async () => {
+  const seen = new Set();
+  for (const page of ['projects.html', 'experience.html']) {
+    const { value } = await room(page, {
+      script: `(() => [...document.querySelectorAll('.fig')].map((f) => ({
+        value: f.dataset.figure,
+        squares: f.querySelectorAll('.sq').length,
+        key: f.querySelector('.fig-key').textContent.trim(),
+        label: f.querySelector('.fig-label').textContent.trim(),
+      })))()`,
+    });
+    for (const f of value) {
+      const fact = content.proof.find((p) => p.label === f.label);
+      assert.ok(fact, `a figure labelled “${f.label}” is not one of the approved four`);
+      assert.equal(f.value, fact.value, `“${f.label}” is drawn as ${f.value}, not ${fact.value}`);
+      const per = Number(f.key.match(/= ([\d,]+)/)[1].replace(/,/g, ''));
+      const stated = Number(String(fact.value).replace(/[k+,]/g, ''))
+        * (String(fact.value).includes('k') ? 1000 : 1);
+      assert.equal(f.squares * per, stated,
+        `“${f.label}”: ${f.squares} squares x ${per} is ${f.squares * per}, but it claims ${fact.value}`);
+      seen.add(fact.id);
+    }
+  }
+  assert.deepEqual([...seen].sort(), content.proof.map((p) => p.id).sort(),
+    'not every approved figure made it onto a page');
+});
+
+test('the blood plate still shows whose 21 units those were', async () => {
+  const { value } = await room('experience.html', {
+    script: `(() => {
+      const fig = [...document.querySelectorAll('.fig')]
+        .find((f) => f.dataset.figure === '21');
+      return { a: fig.querySelectorAll('.sq.is-a').length,
+               b: fig.querySelectorAll('.sq.is-b').length,
+               key: fig.querySelector('.fig-key').textContent };
+    })()`,
+  });
+  assert.equal(value.a, 4, 'the 4 LatinX units are not drawn apart');
+  assert.equal(value.b, 3, 'the 3 African American units are not drawn apart');
+  assert.match(value.key, /LatinX/);
+  assert.match(value.key, /African American/);
+});
+
+test('experience: the timeline draws every role, in proportion, with its own dates', async () => {
+  const { value } = await room('experience.html', {
+    script: `(() => {
+      const rows = [...document.querySelectorAll('.tl-row')].map((r) => ({
+        id: r.dataset.role,
+        dates: r.querySelector('.tl-dates').textContent.trim(),
+        left: parseFloat(r.querySelector('.tl-bar').style.left),
+        width: parseFloat(r.querySelector('.tl-bar').style.width),
+      }));
+      const ticks = [...document.querySelectorAll('.tl-tick')].map((t) => t.textContent.trim());
+      return { rows, ticks };
+    })()`,
+  });
+  assert.equal(value.rows.length, content.experience.length, 'a role is missing from the timeline');
+  for (const [i, r] of value.rows.entries()) {
+    const role = content.experience[i];
+    assert.equal(r.id, role.id);
+    assert.equal(r.dates, role.dates, `the timeline relabels “${role.org}”`);
+    assert.ok(r.width > 0 && r.left >= 0 && r.left + r.width <= 100.5,
+      `“${role.org}” is drawn off the axis (left ${r.left}, width ${r.width})`);
+  }
+  // The longest-running role must draw the longest bar; otherwise the chart lies.
+  const longest = value.rows.reduce((a, b) => (b.width > a.width ? b : a));
+  assert.equal(longest.id, 'tutor',
+    `the longest bar is “${longest.id}”, but the longest-running role is the tutoring`);
+  assert.ok(value.ticks.length >= 2, 'the timeline has no axis labels');
+});
+
+test('about: two sentences, the portrait, the school, and the three words', async () => {
+  const { value } = await room('about.html', {
+    script: `(() => ({
+      say: document.querySelector('.about-say').textContent.trim(),
+      portrait: (() => { const i = document.querySelector('.portrait');
+        return i && { alt: i.alt, w: i.naturalWidth || i.width }; })(),
+      edu: document.querySelector('.about-edu')?.textContent.trim(),
+      words: [...document.querySelectorAll('.word')].map((w) => ({
+        word: w.querySelector('.word-name').textContent.trim(), icon: !!w.querySelector('svg') })),
+    }))()`,
+  });
+  assert.ok(sentences(value.say) <= 2, `about says ${sentences(value.say)} sentences`);
+  assert.ok(value.portrait, 'there is no portrait');
+  assert.ok(value.portrait.alt.length > 20, 'the portrait has no real alt text');
+  assert.match(value.edu, /Davis/);
+  assert.match(value.edu, /2030/);
+  assert.deepEqual(value.words.map((w) => w.word), content.about.guiding.map((g) => g.word));
+  assert.ok(value.words.every((w) => w.icon), 'a guiding word has no icon');
+});
+
+test('hobbies: the door opens, and the room says plainly that it is empty', async () => {
+  const { value } = await room('hobbies.html', {
+    script: `(() => ({
+      title: document.querySelector('h1').textContent.trim(),
+      lead: document.querySelector('.place-lead').textContent.trim(),
+      back: !!document.querySelector('.home-link'),
+      reach: document.querySelectorAll('.reach a').length,
+      fake: document.body.textContent.includes('Lorem')
+        || /coming soon/i.test(document.body.textContent),
+    }))()`,
+  });
+  assert.match(value.title, /Hobbies/i);
+  assert.ok(value.lead.length > 10, 'the empty room says nothing at all');
+  assert.ok(!value.fake, 'the empty room is filled with placeholder');
+  assert.ok(value.back, 'no way back from hobbies');
+  assert.equal(value.reach, 2, 'hobbies loses the envelope and the LinkedIn mark');
+});
+
+test('every picture carries real alt text and stays inside its budget', async () => {
+  for (const page of ['projects.html', 'about.html']) {
+    const { value } = await room(page, {
+      script: `(() => [...document.images].map((i) => ({
+        src: new URL(i.src).pathname.slice(1), alt: i.alt })))()`,
+    });
+    for (const img of value) {
+      assert.ok(img.alt && img.alt.length > 20, `${img.src} has no real alt text`);
+      const { size } = await stat(join(ROOT, img.src));
+      assert.ok(size <= 300 * 1024, `${img.src} is ${Math.round(size / 1024)}KB, over the 300KB budget`);
+    }
+  }
+});
+
+test('a plate inside a panel is drawn on arrival, not left waiting for a scroll', async () => {
+  const { value } = await room('projects.html#mr-moneys', {
+    script: `(async () => {
+      await new Promise((r) => setTimeout(r, 900));
+      const squares = [...document.querySelectorAll('#mr-moneys .sq')];
+      const lit = squares.filter((s) => Number(getComputedStyle(s).opacity) > 0.9).length;
+      return { total: squares.length, lit };
+    })()`,
+  });
+  assert.ok(value.total > 0, 'the panel has no plate at all');
+  assert.equal(value.lit, value.total,
+    `${value.total - value.lit} of ${value.total} squares are still invisible`);
+});

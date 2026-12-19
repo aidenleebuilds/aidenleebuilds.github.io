@@ -225,8 +225,25 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .h1-line.accent, .accent { color: var(--blue); }
 
 /* ---- The four doors ------------------------------------------------------ */
+/* One quiet line of proof, so a reader who opens no door still leaves with the
+   numbers. The drawings of these four live inside the rooms. */
+.front-proof {
+  margin: clamp(1.5rem, 4vh, 2.25rem) auto 0;
+  max-width: 44rem;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.8125rem; line-height: 1.3;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--mute);
+}
+.chip { display: inline-flex; align-items: center; gap: 0.9rem; }
+.chip + .chip::before {
+  content: ""; width: 3px; height: 3px; background: currentColor;
+  display: inline-block; flex: none;
+}
+
 .doors {
-  margin: clamp(2.5rem, 7vh, 5rem) auto 0;
+  margin: clamp(2rem, 5vh, 3.5rem) auto 0;
   max-width: 58rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -358,7 +375,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 }
 
 .front-name { animation: name-rise 760ms var(--ease) both; }
-.front-says { animation: says-rise 760ms var(--ease) both 120ms; }
+.front-says  { animation: says-rise 760ms var(--ease) both 120ms; }
+.front-proof { animation: says-rise 700ms var(--ease) both 220ms; }
 .door       { animation: door-rise 620ms var(--ease) both calc(260ms + var(--n) * 90ms); }
 .page-home .reach { animation: reach-rise 700ms var(--ease) both 700ms; }
 
@@ -371,6 +389,7 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    than having quietly played out behind it. */
 .js-intro .front-name,
 .js-intro .front-says,
+.js-intro .front-proof,
 .js-intro .door,
 .js-intro .reach { animation: none; opacity: 0; }
 .js-intro .door { pointer-events: none; }
@@ -386,4 +405,254 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   }
   .intro { display: none !important; }
   @view-transition { navigation: none; }
+}
+
+/* ---- The picks -----------------------------------------------------------
+   The icons inside a room, one per thing in it. Same geometry as the doors,
+   smaller, and laid in a row rather than a grid. Without JS they are anchors
+   down to panels that are all already open; with JS they become a tablist. */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  margin-top: clamp(2rem, 5vh, 3rem);
+}
+.pick {
+  display: grid; justify-items: center; align-content: start; gap: 0.7rem;
+  padding: clamp(0.9rem, 2.5vw, 1.4rem) 0.75rem clamp(0.8rem, 2vw, 1.1rem);
+  color: var(--ink); text-decoration: none;
+  border: 1px solid var(--rule);
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.pick-icon {
+  width: clamp(2rem, 4.5vw, 2.5rem);
+  color: var(--mute);
+  transition: color 200ms var(--ease), transform 260ms var(--ease);
+}
+.pick-name {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(0.9375rem, 1.5vw, 1.125rem); line-height: 1.05;
+  letter-spacing: 0.03em; text-align: center; text-wrap: balance;
+}
+.pick-note { font-size: 0.75rem; color: var(--mute); text-align: center; }
+.pick:hover { border-color: var(--blue); background-color: rgba(92, 140, 255, 0.07); }
+.pick:hover .pick-icon { color: var(--blue); transform: translateY(-2px); }
+.pick.is-on { border-color: var(--blue); background-color: rgba(92, 140, 255, 0.1); }
+.pick.is-on .pick-icon { color: var(--blue); }
+.pick.is-on .pick-name { color: var(--ink); }
+
+/* ---- The panels ---------------------------------------------------------- */
+.panels { margin-top: clamp(1.75rem, 4vh, 2.5rem); }
+.panel { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.panel[hidden] { display: none; }
+.panel + .panel { margin-top: clamp(2.5rem, 6vh, 4rem); }
+@media (min-width: 60rem) {
+  .panel:has(.panel-media) { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); }
+}
+.panel-title {
+  margin: 0;
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem); line-height: 1; letter-spacing: -0.005em;
+}
+.panel-meta {
+  margin: 0.5rem 0 0; color: var(--mute); font-size: 0.9rem;
+  display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem;
+}
+.panel-say { margin: 1rem 0 0; font-size: 1.0625rem; line-height: 1.55; max-width: 56ch; }
+.panel-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  margin-top: 1.25rem; color: var(--ink); text-decoration: none;
+}
+.panel-link-label { border-bottom: 2px solid var(--blue); padding-bottom: 2px; }
+.panel-link:hover { color: var(--blue); }
+.panel-media { border: 1px solid var(--rule); justify-self: start; }
+/* A real cutout, keyed by tools/cutout.mjs — no frame, nothing behind it. */
+.panel-media.is-cutout { border: 0; }
+.panel-fig { margin-top: clamp(1.5rem, 3vw, 2rem); }
+
+/* ---- The pivot: the one bold moment -------------------------------------- */
+.pivot {
+  margin: clamp(1.5rem, 3vw, 2rem) 0 0;
+  display: grid; gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+}
+.pivot-step { border: 1px solid var(--rule); padding: 1rem 1.1rem; }
+.pivot-step.is-now { border-color: var(--blue); background: rgba(92, 140, 255, 0.08); }
+.pivot-head {
+  margin: 0 0 0.45rem;
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: 0.875rem; letter-spacing: 0.08em; color: var(--mute);
+}
+.pivot-step.is-now .pivot-head { color: var(--blue); }
+.pivot-text { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--mute); }
+.pivot-step.is-now .pivot-text { color: var(--ink); }
+.pivot-arrow {
+  margin: 0; align-self: center; color: var(--blue);
+  font-size: 1.5rem; line-height: 1;
+}
+.pivot-note {
+  grid-column: 1 / -1; margin: 0.4rem 0 0;
+  font-size: 0.875rem; line-height: 1.45; color: var(--mute); max-width: 62ch;
+}
+@media (max-width: 40rem) {
+  .pivot { grid-template-columns: minmax(0, 1fr); }
+  .pivot-arrow { transform: rotate(90deg); justify-self: center; }
+}
+
+/* ---- The multiple: two bars, one of them twice the other ----------------- */
+.multiple { margin: clamp(1.5rem, 3vw, 2rem) 0 0; }
+.mult-rows { display: grid; gap: 0.5rem; }
+.mult-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.mult-bar {
+  display: block; height: 1.25rem; background: var(--blue-d);
+  transform-origin: left center;
+}
+.mult-row[data-now] .mult-bar { background: var(--blue); }
+.mult-label { font-size: 0.8125rem; color: var(--mute); }
+.mult-note { margin: 0.6rem 0 0; font-size: 0.875rem; color: var(--mute); }
+
+/* ---- The timeline -------------------------------------------------------- */
+.tl { margin: clamp(2rem, 5vh, 3rem) 0 0; }
+.tl-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.tl-row {
+  display: grid; gap: 0.2rem 1rem; align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 52rem) {
+  .tl-row { grid-template-columns: 16rem minmax(0, 1fr) 11rem; }
+}
+.tl-name { font-size: 0.9375rem; line-height: 1.3; }
+.tl-track { position: relative; display: block; height: 1.1rem; background: #15171B; }
+.tl-bar {
+  position: absolute; top: 0; bottom: 0; background: var(--blue);
+  transform-origin: left center;
+}
+.tl-dates { font-size: 0.8125rem; color: var(--mute); }
+.tl-axis {
+  position: relative; display: block; height: 1.5rem;
+  margin-top: 0.5rem; border-top: 1px solid var(--rule);
+}
+@media (min-width: 52rem) {
+  .tl-axis { margin-inline: 17rem 12rem; }
+}
+.tl-tick {
+  position: absolute; top: 0.35rem; left: var(--at);
+  font-size: 0.75rem; color: var(--mute); white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tl-tick:first-child { transform: none; }
+.tl-tick:last-child { transform: translateX(-100%); }
+
+/* ---- Figures and also ---------------------------------------------------- */
+.figures, .also, .words-block { margin-top: clamp(2.5rem, 6vh, 4rem); }
+.figures-head, .also-head {
+  margin: 0 0 clamp(1.25rem, 3vw, 1.75rem);
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem); line-height: 1; letter-spacing: 0.01em;
+  padding-bottom: 0.6rem; position: relative;
+}
+.figures-head::after, .also-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 2px; background: var(--rule); transform-origin: left center;
+}
+.figures-row {
+  display: grid; gap: clamp(1.5rem, 4vw, 2.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+.also-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.also-name { font-weight: 700; }
+.also-detail { color: var(--mute); }
+
+/* ---- About --------------------------------------------------------------- */
+.panel.is-about .panel-say-col { max-width: 56ch; }
+.about-say { margin: 0; font-size: clamp(1.0625rem, 1.5vw, 1.1875rem); line-height: 1.6; }
+.about-closing { margin: 1rem 0 0; font-size: 1.0625rem; line-height: 1.6; color: var(--mute); }
+.about-edu { margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--mute); }
+.portrait { width: 100%; }
+
+.words {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: clamp(1rem, 3vw, 1.75rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  max-width: 44rem;
+}
+.word {
+  display: grid; justify-items: center; gap: 0.75rem;
+  padding: clamp(1rem, 2.5vw, 1.4rem) 0.5rem;
+  border: 1px solid var(--rule);
+}
+.word-icon { width: clamp(1.75rem, 4vw, 2.25rem); color: var(--blue); }
+.word-name {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1rem, 2vw, 1.25rem); letter-spacing: 0.04em; line-height: 1;
+}
+
+/* An empty room still has to look built, not broken. */
+.place-empty .place-lead { color: var(--mute); }
+
+/* ---- Room motion --------------------------------------------------------
+   A panel arrives when it is picked. display:none -> block restarts the
+   animation, so the same keyframes carry every switch without JS touching it. */
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(0.6rem); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pick-in {
+  from { opacity: 0; transform: translateY(0.75rem); pointer-events: none; }
+  to   { opacity: 1; transform: none; pointer-events: auto; }
+}
+.panel { animation: panel-in 460ms var(--ease) both; }
+.pick  { animation: pick-in 520ms var(--ease) both calc(200ms + var(--n) * 70ms); }
+
+/* The timeline bars grow from their own start month, left to right. */
+.js-reveal [data-reveal] .tl-bar,
+.js-reveal [data-reveal] .mult-bar { transform: scaleX(0); }
+.js-reveal [data-reveal].is-in .tl-bar,
+.js-reveal [data-reveal].is-in .mult-bar {
+  transform: none;
+  transition: transform 720ms var(--ease) calc(80ms + var(--i, 0) * 60ms);
+}
+
+/* Sections below the fold ink in as they are reached. */
+.js-reveal [data-reveal] {
+  opacity: 0; transform: translateY(1.25rem);
+  pointer-events: none;      /* invisible must never mean clickable */
+}
+.js-reveal [data-reveal].is-in {
+  opacity: 1; transform: none; pointer-events: auto;
+  transition: opacity 560ms var(--ease), transform 560ms var(--ease);
+}
+.js-reveal [data-reveal] [data-stagger] > * { opacity: 0; transform: translateY(0.75rem); }
+.js-reveal [data-reveal].is-in [data-stagger] > * {
+  opacity: 1; transform: none;
+  transition: opacity 520ms var(--ease) calc(160ms + var(--i, 0) * 70ms),
+              transform 520ms var(--ease) calc(160ms + var(--i, 0) * 70ms);
+}
+.js-reveal [data-reveal] h2::after { transform: scaleX(0); }
+.js-reveal [data-reveal].is-in h2::after {
+  transform: scaleX(1);
+  transition: transform 720ms var(--ease) 140ms;
+}
+/* The plates ink in column by column, the way a hand would lay them down.
+   Scoped to revealed sections only: a plate inside a panel arrives with the
+   panel that was just picked, and must never be left waiting for a scroll that
+   will not come. */
+.js-reveal [data-reveal] .plate-mark .sq { opacity: 0; transform: scale(0.6); }
+.js-reveal [data-reveal].is-in .plate-mark .sq {
+  opacity: 1; transform: none;
+  transition: opacity 320ms var(--ease) calc(360ms + var(--i, 0) * 22ms),
+              transform 320ms var(--ease) calc(360ms + var(--i, 0) * 22ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal],
+  .js-reveal [data-reveal] [data-stagger] > *,
+  .js-reveal [data-reveal] .tl-bar,
+  .js-reveal [data-reveal] .mult-bar,
+  .js-reveal [data-reveal] .plate-mark .sq {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
 }

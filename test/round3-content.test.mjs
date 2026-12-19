@@ -1,0 +1,179 @@
+// Round 3 proof: the content contract, across all five pages.
+//
+// BRIEF.md's hard rules, made falsifiable: content.js is the only source of
+// words, the committed HTML never drifts from it, only approved facts ship,
+// email is the one primary action, no phone number, and nothing is fetched
+// from anyone else's server.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+import { content, textOf, isDraft } from '../content.js';
+import { PAGES } from '../tools/sync.mjs';
+import { serve } from '../tools/serve.mjs';
+import { render } from './browser.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const FILES = Object.keys(PAGES);
+let server;
+before(async () => { server = await serve(0, ROOT); });
+after(() => server?.close());
+
+const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+  .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#8594;/g, '→')
+  .replace(/&#8592;/g, '←').replace(/&#215;/g, '×');
+
+test('every page on disk is exactly what sync.mjs generates — no drift', async () => {
+  for (const [file, render] of Object.entries(PAGES)) {
+    const onDisk = await readFile(join(ROOT, file), 'utf8');
+    assert.equal(onDisk, render(content),
+      `${file} has been hand-edited, or content.js changed without \`npm run sync\``);
+  }
+});
+
+test('every approved fact reaches a page, with scripting unavailable', async () => {
+  let all = '';
+  for (const file of FILES) {
+    const { html } = await render(`${server.origin}/${file}?nojs=1`, { js: false });
+    all += unescape(html);
+  }
+
+  const must = [
+    content.meta.name, content.meta.email, content.meta.education.school,
+    String(content.meta.education.classOf), content.meta.education.degree,
+    ...content.home.statements,
+    ...content.intro.words,
+    ...content.proof.flatMap((p) => [p.value, textOf(p.label), p.chip]),
+    ...content.work.flatMap((w) => [w.title, w.context, w.dates, textOf(w.short)]),
+    ...content.experience.flatMap((e) => [e.org, e.dates, textOf(e.detail)]),
+    ...content.alsoBuilding.flatMap((b) => [b.name, textOf(b.detail)]),
+    textOf(content.about.paragraph), textOf(content.about.closing),
+    ...content.about.guiding.map((g) => g.word),
+    ...Object.values(content.pages).map((p) => textOf(p.lead)),
+  ];
+  for (const fact of must) {
+    assert.ok(all.includes(fact),
+      `an approved fact never reaches any page: “${String(fact).slice(0, 60)}”`);
+  }
+});
+
+test('the Spoka pivot — the one bold moment — survives with no JS', async () => {
+  const { html } = await render(`${server.origin}/projects.html?nojs=1`, { js: false });
+  const page = unescape(html);
+  const c = content.work.find((w) => w.id === 'spoka').chart;
+  for (const part of [c.fromHead, c.from, c.toHead, c.to, textOf(c.moved)]) {
+    assert.ok(page.includes(part), `the pivot loses “${part.slice(0, 40)}” without JS`);
+  }
+});
+
+test('email is the only primary action, and no phone number ships anywhere', async () => {
+  for (const file of FILES) {
+    const { html } = await render(`${server.origin}/${file}?nojs=1`, { js: false });
+    const mails = [...html.matchAll(/href="mailto:([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(mails.length >= 1, `${file} offers no way to email him`);
+    for (const m of mails) {
+      assert.equal(m, content.meta.email, `${file} points at ${m}`);
+    }
+    assert.ok(!/href="tel:/.test(html), `${file} ships a phone link`);
+    const text = html.replace(/<[^>]+>/g, ' ');
+    assert.ok(!/\b\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/.test(text),
+      `${file} has what looks like a phone number in its text`);
+  }
+});
+
+test('the site links only where it was given permission to', async () => {
+  const allowed = new Set([
+    `mailto:${content.meta.email}`,
+    content.meta.linkedin,
+    ...content.work.filter((w) => w.link).map((w) => w.link.href),
+    ...content.contact.links.map((l) => l.href),
+  ]);
+  const internal = new Set([...FILES, '#main', ...content.work.map((w) => `#${w.id}`),
+    ...content.experience.map((e) => `#${e.id}`), '#who']);
+  for (const file of FILES) {
+    const { html } = await render(`${server.origin}/${file}?nojs=1`, { js: false });
+    for (const [, href] of html.matchAll(/<a[^>]+href="([^"]+)"/g)) {
+      assert.ok(allowed.has(href) || internal.has(href),
+        `${file} links somewhere nobody approved: ${href}`);
+    }
+  }
+});
+
+test('every link that leaves the site opens safely in a new tab', async () => {
+  for (const file of FILES) {
+    const { value } = await render(`${server.origin}/${file}`, {
+      script: `(() => [...document.querySelectorAll('a[href^="http"]')].map((a) => ({
+        href: a.getAttribute('href'), target: a.target, rel: a.rel,
+        name: (a.getAttribute('aria-label') || a.textContent).trim().slice(0, 30) })))()`,
+    });
+    for (const a of value) {
+      assert.equal(a.target, '_blank', `“${a.name}” on ${file} navigates away from the site`);
+      assert.match(a.rel, /noopener/, `“${a.name}” on ${file} opens without noopener`);
+    }
+  }
+});
+
+test('headings step down one level at a time on every page', async () => {
+  for (const file of FILES) {
+    const { value } = await render(`${server.origin}/${file}`, {
+      script: `(() => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+        .filter((h) => !h.closest('[hidden]'))
+        .map((h) => ({ level: Number(h.tagName[1]),
+                       text: h.textContent.replace(/\\s+/g, ' ').trim().slice(0, 40) })))()`,
+    });
+    assert.equal(value.filter((h) => h.level === 1).length, 1,
+      `${file} has ${value.filter((h) => h.level === 1).length} first-level headings`);
+    let last = 0;
+    for (const h of value) {
+      assert.ok(h.level <= last + 1,
+        `${file} jumps from h${last} to h${h.level} at “${h.text}”`);
+      last = h.level;
+    }
+  }
+});
+
+test('with no JS the site is a plain readable column, and JS adds no words', async () => {
+  for (const file of FILES) {
+    const words = (html) => unescape(html.replace(/<script[\s\S]*?<\/script>/g, ' ')
+      .replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const { html: off } = await render(`${server.origin}/${file}?nojs=1`, { js: false });
+    const { html: on } = await render(`${server.origin}/${file}`, {
+      script: `(async () => { document.querySelector('.intro-skip')?.click();
+        await new Promise((r) => setTimeout(r, 80)); })()`,
+    });
+    const extra = words(on).split(' ').filter((w) => !words(off).includes(w));
+    assert.deepEqual(extra, [], `${file}: JS put words on the page that are not in the HTML`);
+  }
+});
+
+test('nothing is fetched from anyone else’s server', async () => {
+  for (const file of FILES) {
+    const { value } = await render(`${server.origin}/${file}`, {
+      script: `(async () => { await document.fonts.ready;
+        await new Promise((r) => setTimeout(r, 300));
+        return performance.getEntriesByType('resource')
+          .map((e) => e.name).filter((n) => !n.startsWith(location.origin)); })()`,
+    });
+    assert.deepEqual(value, [], `${file} reaches out to a third party`);
+  }
+});
+
+test('the self-hosted font stays small enough to be worth it', async () => {
+  const { size } = await stat(join(ROOT, 'assets/fonts/big-shoulders-display-latin.woff2'));
+  assert.ok(size <= 40 * 1024, `the display face is ${Math.round(size / 1024)}KB`);
+});
+
+test('no page carries an unapproved draft, and every draft would be visible', async () => {
+  const drafted = [];
+  const walk = (node, path = '') => {
+    if (isDraft(node)) { drafted.push(path); return; }
+    if (Array.isArray(node)) node.forEach((v, i) => walk(v, `${path}[${i}]`));
+    else if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
+    }
+  };
+  walk(content);
+  assert.deepEqual(drafted, [], `still unapproved: ${drafted.join(', ')}`);
+});

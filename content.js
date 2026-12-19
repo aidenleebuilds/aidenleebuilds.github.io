@@ -32,7 +32,8 @@ export function draftNodes(node, path = '', found = []) {
 export const content = {
   meta: {
     name: 'Aiden Lee',
-    tagline: 'Servant leader. Business solutions. Real results.',
+    // The browser tab. Short enough that a tab does not cut it.
+    tagline: 'Business, built with AI',
     description:
       'Aiden Lee — first-year business student at UC Davis, class of 2030. '
       + 'I find what doesn’t work, then build with AI until it does.',
@@ -83,23 +84,35 @@ export const content = {
     projects: {
       title: 'Projects',
       lead: 'Three things I built, and what each one actually did.',
+      description:
+        'Spoka, an AI speech practice tool built with licensed therapists; Mr. Money\u2019s '
+        + 'Business Academy, a YouTube series with 25k+ views; and a TEDx talk given to 350+.',
       backLabel: 'Aiden Lee',
     },
     experience: {
       title: 'Experience',
       lead: 'Where I have worked, and for how long.',
+      description:
+        'Co-founder of a wildlife protection startup, international marketing at Bodit, '
+        + '180 Degrees Consulting, an American Red Cross blood drive, and private tutoring.',
       backLabel: 'Aiden Lee',
       figuresHead: 'What it added up to',
     },
     about: {
       title: 'About me',
       lead: 'First-year business student at UC Davis, class of 2030.',
+      description:
+        'Aiden Lee is a first-year business student at UC Davis, class of 2030, who finds what '
+        + 'does not work for the people stuck with it and then builds until it does.',
       backLabel: 'Aiden Lee',
     },
     hobbies: {
       title: 'Hobbies',
       // Deliberately empty: Aiden is writing this one himself.
       lead: 'This page is still being written.',
+      description:
+        'Hobbies \u2014 a page on Aiden Lee\u2019s portfolio that he is still writing himself. '
+        + 'The projects, experience and about pages are finished.',
       backLabel: 'Aiden Lee',
     },
   },
@@ -109,10 +122,10 @@ export const content = {
   // or a role, it is drawn inside that panel; `home` is false for all of them
   // now that the front page is doors rather than a proof strip.
   proof: [
-    { id: 'views', value: '25k+', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
-    { id: 'audience', value: '350+', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
-    { id: 'blood', value: '21', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
-    { id: 'students', value: '100+', label: 'students trained as Student Ambassador', note: '' },
+    { id: 'views', value: '25k+', chip: '25k+ views', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
+    { id: 'audience', value: '350+', chip: '350+ in the room', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
+    { id: 'blood', value: '21', chip: '21 units of blood', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
+    { id: 'students', value: '100+', chip: '100+ students trained', label: 'students trained as Student Ambassador', note: '' },
   ],
 
   // ---- Projects ----------------------------------------------------------
@@ -123,6 +136,7 @@ export const content = {
     {
       id: 'spoka',
       title: 'Spoka',
+      shortTitle: 'Spoka',
       context: 'AI speech therapy startup',
       dates: 'Jun. 2026 – present',
       icon: 'speech',
@@ -158,6 +172,7 @@ export const content = {
     {
       id: 'mr-moneys',
       title: 'Mr. Money’s Business Academy',
+      shortTitle: 'Mr. Money’s',
       context: 'YouTube series',
       dates: 'May 2025 – present',
       icon: 'play',
@@ -185,11 +200,12 @@ export const content = {
     {
       id: 'tedx',
       title: '“Dishonest Honesty is Honestly Dishonest”',
+      shortTitle: 'TEDx talk',
       context: 'TEDx Moreau Catholic High School',
       dates: 'Mar. 2026',
       icon: 'mic',
       short:
-        'A talk on how constantly we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognising any of it as dishonesty. Given to a 350+ person audience and published on the official TEDx channel.',
+        'A talk on how often we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognizing any of it as dishonesty. Given to a 350+ person audience and published on the official TEDx channel.',
       chart: { kind: 'figure', proof: 'audience' },
       answer:
         'Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.',

@@ -211,6 +211,10 @@ function renderHome(c = content) {
         </span>
       </h1>
 
+      <p class="front-proof">${c.proof.map((f) => `
+        <span class="chip">${esc(f.chip)}</span>`).join('')}
+      </p>
+
       <nav class="doors" aria-label="Where to go">${doors}
       </nav>
     </div>
@@ -226,14 +230,258 @@ function renderHome(c = content) {
 }
 
 // ---------------------------------------------------------------------------
-// The four places. Phase A ships them as the same black room with a way back;
-// their contents land in the phases after this one.
+// The charts.
+//
+// Three kinds, because there are three shapes of truth here: a quantity (flat
+// counted squares), a multiple (two bars, one twice the other), and a change of
+// mind (the bet beside what shipped). Nothing is drawn that is not stated in
+// content.js.
 // ---------------------------------------------------------------------------
-function renderPlace(slug, c = content) {
-  const page = c.pages[slug];
+
+/** The one bold moment: the bet Spoka dropped, next to the thing it became. */
+function pivotChart(c) {
+  return `
+            <figure class="pivot">
+              <div class="pivot-step is-was">
+                <p class="pivot-head">${esc(c.fromHead)}</p>
+                <p class="pivot-text">${esc(c.from)}</p>
+              </div>
+              <p class="pivot-arrow" aria-hidden="true">&#8594;</p>
+              <div class="pivot-step is-now">
+                <p class="pivot-head">${esc(c.toHead)}</p>
+                <p class="pivot-text">${esc(c.to)}</p>
+              </div>
+              <figcaption class="pivot-note">${field(c.moved)}</figcaption>
+            </figure>`;
+}
+
+/** Two bars, the second as many times the first as the fact says. */
+function multipleChart(c) {
+  const bars = [{ w: 100 / c.times, label: 'Before' }, { w: 100, label: 'After ' + esc(c.over) }];
+  return `
+            <figure class="multiple">
+              <div class="mult-rows">${bars.map((b, i) => `
+                <div class="mult-row"${i === 1 ? ' data-now="true"' : ''}>
+                  <span class="mult-bar" style="width:${b.w}%"></span>
+                  <span class="mult-label">${b.label}</span>
+                </div>`).join('')}
+              </div>
+              <figcaption class="mult-note">&#215;${esc(c.times)} ${esc(c.of)} over ${esc(c.over)}</figcaption>
+            </figure>`;
+}
+
+const chart = (c) => {
+  if (!c) return '';
+  if (c.kind === 'pivot') return pivotChart(c);
+  if (c.kind === 'multiple') return multipleChart(c);
+  if (c.kind === 'figure') return `
+            <div class="panel-fig">${plate(c.proof)}
+            </div>`;
+  throw new Error(`sync: no chart of kind “${c.kind}”`);
+};
+
+// ---------------------------------------------------------------------------
+// The timeline. Every role drawn against one shared month axis — the one place
+// on this site where a shared axis is honest, because the unit really is the
+// same for all five of them.
+// ---------------------------------------------------------------------------
+const MONTHS = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.',
+                'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'];
+const monthIndex = (ym) => {
+  const [y, m] = ym.split('-').map(Number);
+  return y * 12 + (m - 1);
+};
+
+function timeline(roles, now = new Date()) {
+  const end = now.getFullYear() * 12 + now.getMonth();
+  const spans = roles.map((r) => ({
+    role: r,
+    a: monthIndex(r.from),
+    b: r.to ? monthIndex(r.to) : end,
+  }));
+  const first = Math.min(...spans.map((s) => s.a));
+  const last = Math.max(end, ...spans.map((s) => s.b));
+  const total = last - first + 1;
+  const pct = (n) => Math.round((n / total) * 1000) / 10;
+
+  const rows = spans.map(({ role, a, b }) => `
+          <li class="tl-row" data-role="${esc(role.id)}">
+            <span class="tl-name">${esc(role.role === role.org ? role.org : `${role.role}, ${role.org}`)}</span>
+            <span class="tl-track">
+              <span class="tl-bar" style="left:${pct(a - first)}%;width:${pct(b - a + 1)}%"></span>
+            </span>
+            <span class="tl-dates">${esc(role.dates)}</span>
+          </li>`).join('');
+
+  // One tick per January inside the axis, plus the edges, so the reader can
+  // read a month off the chart instead of trusting it.
+  const ticks = [];
+  ticks.push({ at: 0, label: `${MONTHS[first % 12]} ${Math.floor(first / 12)}` });
+  for (let m = first + 1; m <= last; m++) {
+    if (m % 12 === 0) ticks.push({ at: pct(m - first), label: String(m / 12) });
+  }
+  ticks.push({ at: 100, label: 'Now' });
+
+  return `
+        <figure class="tl">
+          <ol class="tl-rows">${rows}
+          </ol>
+          <figcaption class="tl-axis">${ticks.map((t) => `
+            <span class="tl-tick" style="--at:${t.at}%">${esc(t.label)}</span>`).join('')}
+          </figcaption>
+        </figure>`;
+}
+
+// ---------------------------------------------------------------------------
+// The rooms behind the doors.
+//
+// Each room is the same shape: icons for the things in it, then one panel per
+// thing. With JS the panels take turns; without it they are simply all there,
+// which is why nothing is rendered hidden.
+// ---------------------------------------------------------------------------
+function picks(items, label) {
+  return `
+      <nav class="picks" aria-label="${esc(label)}">${items.map((it, i) => `
+        <a class="pick" href="#${esc(it.id)}" id="pick-${esc(it.id)}" style="--n:${i}">
+          <span class="pick-icon">${icon(it.icon)}</span>
+          <span class="pick-name">${esc(it.name)}</span>${it.note ? `
+          <span class="pick-note">${esc(it.note)}</span>` : ''}
+        </a>`).join('')}
+      </nav>`;
+}
+
+function media(m) {
+  if (!m) return '';
+  return `
+            <img class="panel-media${m.cutout ? ' is-cutout' : ''}" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
+}
+
+function renderProjects(c = content) {
+  const page = c.pages.projects;
   const body = `${topbar(page)}
 
   <main id="main" class="place">
+    <div class="wrap">
+      <h1 class="place-title">${esc(page.title)}</h1>
+      <p class="place-lead">${field(page.lead)}</p>
+${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, name: w.shortTitle ?? w.title, note: w.status })), 'Projects')}
+
+      <div class="panels">${c.work.map((w) => `
+        <article class="panel" id="${esc(w.id)}" aria-labelledby="h-${esc(w.id)}">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-${esc(w.id)}">${esc(w.title)}</h2>
+            <p class="panel-meta"><span>${esc(w.context)}</span><span>${esc(w.dates)}</span></p>
+            <p class="panel-say">${field(w.short)}</p>${chart(w.chart)}${w.link ? `
+            <a class="panel-link" href="${esc(w.link.href)}" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">${esc(w.link.label)}</span><span class="sr-only"> (opens in a new tab)</span></a>` : ''}
+          </div>${media(w.media)}
+        </article>`).join('')}
+      </div>
+    </div>
+  </main>`;
+
+  return shell({
+    slug: 'projects',
+    title: `${page.title} — ${c.meta.name}`,
+    description: page.description,
+    body,
+  });
+}
+
+function renderExperience(c = content) {
+  const page = c.pages.experience;
+  const figures = c.experienceFigures.map((id) => plate(id)).join('');
+  const body = `${topbar(page)}
+
+  <main id="main" class="place">
+    <div class="wrap">
+      <h1 class="place-title">${esc(page.title)}</h1>
+      <p class="place-lead">${field(page.lead)}</p>
+
+      <div data-reveal>${timeline(c.experience)}
+      </div>
+${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.org === e.role ? e.role : e.org })), 'Roles')}
+
+      <div class="panels">${c.experience.map((e) => `
+        <article class="panel" id="${esc(e.id)}" aria-labelledby="h-${esc(e.id)}">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-${esc(e.id)}">${esc(e.role === e.org ? e.org : `${e.role}, ${e.org}`)}</h2>
+            <p class="panel-meta"><span>${esc(e.dates)}</span></p>
+            <p class="panel-say">${field(e.detail)}</p>${chart(e.chart)}
+          </div>
+        </article>`).join('')}
+      </div>
+
+      <section class="figures" aria-labelledby="figures-h" data-reveal>
+        <h2 class="figures-head" id="figures-h">${esc(page.figuresHead)}</h2>
+        <div class="figures-row" data-stagger>${figures}
+        </div>
+      </section>
+
+      <section class="also" aria-labelledby="also-h" data-reveal>
+        <h2 class="also-head" id="also-h">${esc(c.headings?.also ?? 'Also building')}</h2>
+        <ul class="also-list">${c.alsoBuilding.map((b) => `
+          <li><span class="also-name">${esc(b.name)}</span> <span class="also-detail">${field(b.detail)}</span></li>`).join('')}
+        </ul>
+      </section>
+    </div>
+  </main>`;
+
+  return shell({
+    slug: 'experience',
+    title: `${page.title} — ${c.meta.name}`,
+    description: page.description,
+    body,
+  });
+}
+
+function renderAbout(c = content) {
+  const page = c.pages.about;
+  const { about, meta } = c;
+  const body = `${topbar(page)}
+
+  <main id="main" class="place">
+    <div class="wrap">
+      <h1 class="place-title">${esc(page.title)}</h1>
+      <p class="place-lead">${field(page.lead)}</p>
+
+      <div class="panels">
+        <article class="panel is-about" id="who">
+          <div class="panel-say-col">
+            <p class="about-say">${field(about.paragraph)}</p>
+            <p class="about-closing">${field(about.closing)}</p>
+            <p class="about-edu">${esc(meta.education.school)}, ${esc(meta.education.degree)}, class of ${esc(meta.education.classOf)}</p>
+          </div>
+          <img class="panel-media portrait" src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}" width="${meta.photo.width}" height="${meta.photo.height}" loading="lazy" decoding="async">
+        </article>
+      </div>
+
+      <section class="words-block" aria-labelledby="words-h" data-reveal>
+        <h2 class="figures-head" id="words-h">How I try to work</h2>
+        <ul class="words" data-stagger>${about.guiding.map((g) => `
+          <li class="word">
+            <span class="word-icon">${icon(g.icon)}</span>
+            <span class="word-name">${esc(g.word)}</span>
+          </li>`).join('')}
+        </ul>
+      </section>
+    </div>
+  </main>`;
+
+  return shell({
+    slug: 'about',
+    title: `${page.title} — ${c.meta.name}`,
+    description: page.description,
+    body,
+    preload: [meta.photo.src],
+  });
+}
+
+/** Hobbies: deliberately empty until Aiden writes it. The door still opens. */
+function renderHobbies(c = content) {
+  const page = c.pages.hobbies;
+  const body = `${topbar(page)}
+
+  <main id="main" class="place place-empty">
     <div class="wrap">
       <h1 class="place-title">${esc(page.title)}</h1>
       <p class="place-lead">${field(page.lead)}</p>
@@ -241,19 +489,19 @@ function renderPlace(slug, c = content) {
   </main>`;
 
   return shell({
-    slug,
+    slug: 'hobbies',
     title: `${page.title} — ${c.meta.name}`,
-    description: `${page.title} — ${c.meta.description}`,
+    description: page.description,
     body,
   });
 }
 
 export const PAGES = {
   'index.html': renderHome,
-  'projects.html': (c) => renderPlace('projects', c),
-  'experience.html': (c) => renderPlace('experience', c),
-  'about.html': (c) => renderPlace('about', c),
-  'hobbies.html': (c) => renderPlace('hobbies', c),
+  'projects.html': renderProjects,
+  'experience.html': renderExperience,
+  'about.html': renderAbout,
+  'hobbies.html': renderHobbies,
 };
 
 /** Back-compat for callers that only ever wanted the front page. */
