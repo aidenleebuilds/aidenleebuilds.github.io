@@ -292,7 +292,7 @@ export const content = {
   about: {
     // Two sentences. The long version lived here until round 3.
     paragraph:
-      'I find something that does not work for the people stuck with it, then build until it does. Right now that means Spoka, an AI speech practice tool built with licensed therapists, and a wildlife protection service with a former VP of Marketing at Instagram.',
+      'I find something that does not work for the people stuck with it, then build until it does. Right now that means Spoka, an AI speech practice tool built with licensed therapists, and many more projects to come.',
     closing: 'I work fast, I show up on time, and I would rather ship a real v1 than describe a perfect one.',
     guiding: [
       { word: 'Driven', icon: 'steps' },
