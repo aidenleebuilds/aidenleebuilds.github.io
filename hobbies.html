@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hobbies — Aiden Lee</title>
-  <meta name="description" content="Hobbies — a page on Aiden Lee’s portfolio that he is still writing himself. The projects, experience and about pages are finished.">
+  <meta name="description" content="Index funds and long-term investing, a push-pull-legs routine four days a week, Atomic Habits and One Piece, J-Pop and jazz, and a poem about the moon.">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,10 +19,77 @@
     </div>
   </header>
 
-  <main id="main" class="place place-empty">
+  <main id="main" class="place">
     <div class="wrap">
       <h1 class="place-title">Hobbies</h1>
-      <p class="place-lead">This page is still being written.</p>
+      <p class="place-lead">What I do when I am not building something.</p>
+
+      <nav class="picks" aria-label="Hobbies">
+        <a class="pick" href="#stocks" id="pick-stocks" style="--n:0">
+          <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 6v36h36"/><path d="M12 33l9-9 7 6 13-15"/><path d="M32 15h9v9"/></svg></span>
+          <span class="pick-name">Stocks</span>
+        </a>
+        <a class="pick" href="#workout" id="pick-workout" style="--n:1">
+          <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M7 18v12M13 13v22M35 13v22M41 18v12"/><path d="M13 24h22"/></svg></span>
+          <span class="pick-name">Workout</span>
+        </a>
+        <a class="pick" href="#reading" id="pick-reading" style="--n:2">
+          <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 9h13a6 6 0 0 1 6 6v26a6 6 0 0 0-6-6H5z"/><path d="M43 9H30a6 6 0 0 0-6 6v26a6 6 0 0 1 6-6h13z"/></svg></span>
+          <span class="pick-name">Reading</span>
+        </a>
+        <a class="pick" href="#music" id="pick-music" style="--n:3">
+          <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 35V11l20-5v24"/><ellipse cx="13" cy="35" rx="6.5" ry="5.5"/><ellipse cx="33" cy="30" rx="6.5" ry="5.5"/></svg></span>
+          <span class="pick-name">Music</span>
+        </a>
+        <a class="pick" href="#writing" id="pick-writing" style="--n:4">
+          <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M33 5l10 10L17 41 5 43l2-12z"/><path d="M27 11l10 10"/><path d="M7 31l10 10"/></svg></span>
+          <span class="pick-name">Writing</span>
+        </a>
+      </nav>
+
+      <div class="panels">
+        <article class="panel" id="stocks" aria-labelledby="h-stocks">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-stocks">Stocks</h2>
+            <p class="panel-say">I invest in index funds, and I strongly believe in long-term investments.</p>
+          </div>
+        </article>
+        <article class="panel" id="workout" aria-labelledby="h-workout">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-workout">Workout</h2>
+            <p class="panel-say">I recently started a push-pull-legs-all routine four days a week, and I run the track at my college campus’s gym every single day.</p>
+          </div>
+        </article>
+        <article class="panel" id="reading" aria-labelledby="h-reading">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-reading">Reading</h2>
+            <p class="panel-say">The ones I keep going back to.</p>
+            <ul class="panel-list">
+              <li><span class="list-name">Atomic Habits</span><span class="list-by">James Clear</span></li>
+              <li><span class="list-name">How to Win Friends and Influence People</span><span class="list-by">Dale Carnegie</span></li>
+              <li><span class="list-name">The 7 Habits of Highly Effective People</span><span class="list-by">Stephen R. Covey</span></li>
+              <li><span class="list-name">One Piece</span><span class="list-by">Eiichiro Oda</span></li>
+            </ul>
+          </div>
+        </article>
+        <article class="panel" id="music" aria-labelledby="h-music">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-music">Music</h2>
+            <p class="panel-say">Mostly J-Pop, with pop and jazz either side of it.</p>
+            <ul class="panel-list">
+              <li><span class="list-name">J-Pop</span><span class="list-by">YOASOBI, Ado, Hey! Say! JUMP</span></li>
+              <li><span class="list-name">Pop</span><span class="list-by">Bruno Mars</span></li>
+              <li><span class="list-name">Jazz</span><span class="list-by">Kristofer Maddigan, Frank Sinatra, Seth MacFarlane</span></li>
+            </ul>
+          </div>
+        </article>
+        <article class="panel" id="writing" aria-labelledby="h-writing">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-writing">Writing</h2>
+            <p class="panel-say">Winner of a 2024 Notable Superior Award for a poem about the moon.</p>
+          </div>
+        </article>
+      </div>
     </div>
   </main>
   <footer class="reach">

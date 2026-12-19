@@ -273,3 +273,49 @@ test('the envelope and the LinkedIn mark sit at the very bottom', async () => {
     assert.ok(m.top > value.doorsBottom, `“${m.label}” sits above the doors, not at the bottom`);
   }
 });
+
+test('the wheel has no ends: the last word flanks the first, and the first the last', async () => {
+  const { value } = await home({
+    script: `(async () => {
+      const step = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--intro-step'));
+      const centre = innerWidth / 2;
+      const read = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { text: el.textContent.trim(),
+                 opacity: Number(getComputedStyle(el).opacity),
+                 offset: Math.round((r.left + r.width / 2) - centre),
+                 onScreen: Math.round(Math.min(r.right, innerWidth) - Math.max(r.left, 0)) };
+      };
+      // Mid-hold on the FIRST word: the wheel's tail should be on its left.
+      await new Promise((r) => setTimeout(r, step * 0.6));
+      const opening = { prev: read('.intro-edge.is-prev'), first: read('.intro-word') };
+      // Mid-hold on the LAST word: the wheel's head should be on its right.
+      await new Promise((r) => setTimeout(r, step * 3));
+      const closing = { next: read('.intro-edge.is-next'),
+                        last: read('.intro-word.is-final') };
+      return { opening, closing };
+    })()`,
+  });
+  const words = content.intro.words;
+
+  const { prev, first } = value.opening;
+  assert.ok(prev, 'there is no word closing the wheel on the left');
+  assert.equal(prev.text, words.at(-1), `the word left of the first one reads “${prev.text}”`);
+  assert.ok(first.opacity > 0.9, 'the first word is not the one being read');
+  assert.ok(prev.opacity > 0.05 && prev.opacity < 0.5, `it is at opacity ${prev.opacity}`);
+  assert.ok(prev.offset < -100, `it sits at ${prev.offset}px, not off to the left`);
+  assert.ok(prev.onScreen >= 30, `only ${prev.onScreen}px of it is on screen`);
+
+  const { next, last } = value.closing;
+  assert.ok(next, 'there is no word closing the wheel on the right');
+  assert.equal(next.text, words[0], `the word right of the last one reads “${next.text}”`);
+  assert.ok(last.opacity > 0.9, 'the last word is not the one being read');
+  assert.ok(Math.abs(last.offset) <= 2,
+    `the last word has slid ${last.offset}px off centre — it must hold while the hook leaves`);
+  assert.ok(next.opacity > 0.05 && next.opacity < 0.5, `it is at opacity ${next.opacity}`);
+  assert.ok(next.offset > 100, `it sits at ${next.offset}px, not off to the right`);
+  assert.ok(next.onScreen >= 30, `only ${next.onScreen}px of it is on screen`);
+});

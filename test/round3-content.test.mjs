@@ -52,6 +52,8 @@ test('every approved fact reaches a page, with scripting unavailable', async () 
     ...content.work.flatMap((w) => [w.title, w.context, w.dates, textOf(w.short)]),
     ...content.experience.flatMap((e) => [e.org, e.dates, textOf(e.detail)]),
     ...content.alsoBuilding.flatMap((b) => [b.name, textOf(b.detail)]),
+    ...content.hobbies.flatMap((h) => [h.title, textOf(h.say),
+      ...(h.list ?? []).flatMap((x) => [x.name, x.by])]),
     textOf(content.about.paragraph), textOf(content.about.closing),
     ...content.about.guiding.map((g) => g.word),
     ...Object.values(content.pages).map((p) => textOf(p.lead)),
@@ -106,7 +108,8 @@ test('the site links only where it was given permission to', async () => {
     ...content.contact.links.map((l) => l.href),
   ]);
   const internal = new Set([...FILES, '#main', ...content.work.map((w) => `#${w.id}`),
-    ...content.experience.map((e) => `#${e.id}`), '#who']);
+    ...content.experience.map((e) => `#${e.id}`),
+    ...content.hobbies.map((h) => `#${h.id}`), '#who']);
   for (const file of FILES) {
     const { html } = await render(`${server.origin}/${file}?nojs=1`, { js: false });
     for (const [, href] of html.matchAll(/<a[^>]+href="([^"]+)"/g)) {

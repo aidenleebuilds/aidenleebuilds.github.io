@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { stat } from 'node:fs/promises';
 
-import { content } from '../content.js';
+import { content, textOf } from '../content.js';
 import { serve } from '../tools/serve.mjs';
 import { render } from './browser.mjs';
 
@@ -87,7 +87,7 @@ test('projects: with JS off every panel is simply there', async () => {
 });
 
 test('the prose is one or two sentences per thing, not a wall', async () => {
-  for (const page of ['projects.html', 'experience.html', 'about.html']) {
+  for (const page of ['projects.html', 'experience.html', 'about.html', 'hobbies.html']) {
     const { value } = await room(page, {
       script: `(() => [...document.querySelectorAll('.panel')].map((p) => ({
         id: p.id,
@@ -194,20 +194,40 @@ test('about: two sentences, the portrait, the school, and the three words', asyn
   assert.ok(value.words.every((w) => w.icon), 'a guiding word has no icon');
 });
 
-test('hobbies: the door opens, and the room says plainly that it is empty', async () => {
+test('hobbies: one icon and one panel per thing Aiden actually listed', async () => {
   const { value } = await room('hobbies.html', {
     script: `(() => ({
-      title: document.querySelector('h1').textContent.trim(),
-      lead: document.querySelector('.place-lead').textContent.trim(),
+      picks: [...document.querySelectorAll('.pick')].map((a) => ({
+        name: a.querySelector('.pick-name').textContent.trim(),
+        href: a.getAttribute('href'), icon: !!a.querySelector('svg') })),
+      panels: [...document.querySelectorAll('.panel')].map((p) => ({
+        id: p.id,
+        title: p.querySelector('.panel-title').textContent.trim(),
+        say: p.querySelector('.panel-say').textContent.trim(),
+        list: [...p.querySelectorAll('.panel-list li')].map((li) => ({
+          name: li.querySelector('.list-name').textContent.trim(),
+          by: li.querySelector('.list-by').textContent.trim() })) })),
       back: !!document.querySelector('.home-link'),
       reach: document.querySelectorAll('.reach a').length,
-      fake: document.body.textContent.includes('Lorem')
-        || /coming soon/i.test(document.body.textContent),
+      fake: /lorem|coming soon|still being written/i.test(document.body.textContent),
     }))()`,
   });
-  assert.match(value.title, /Hobbies/i);
-  assert.ok(value.lead.length > 10, 'the empty room says nothing at all');
-  assert.ok(!value.fake, 'the empty room is filled with placeholder');
+
+  assert.equal(value.picks.length, content.hobbies.length,
+    `${value.picks.length} icons for ${content.hobbies.length} hobbies`);
+  for (const [i, h] of content.hobbies.entries()) {
+    assert.equal(value.picks[i].name, h.title);
+    assert.equal(value.picks[i].href, `#${h.id}`);
+    assert.ok(value.picks[i].icon, `“${h.title}” has no icon`);
+
+    const panel = value.panels[i];
+    assert.equal(panel.id, h.id, `the panels are out of order at “${h.title}”`);
+    assert.equal(panel.title, h.title);
+    assert.equal(panel.say, textOf(h.say), `“${h.title}” does not say what Aiden wrote`);
+    assert.deepEqual(panel.list, (h.list ?? []).map((x) => ({ name: x.name, by: x.by })),
+      `“${h.title}” lost or reordered its list`);
+  }
+  assert.ok(!value.fake, 'the room still says it is unwritten');
   assert.ok(value.back, 'no way back from hobbies');
   assert.equal(value.reach, 2, 'hobbies loses the envelope and the LinkedIn mark');
 });

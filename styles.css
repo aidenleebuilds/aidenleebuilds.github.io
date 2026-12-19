@@ -52,8 +52,8 @@
      of the screen whatever that word happens to be. A fixed offset cannot do
      this — it would hold COMMUNICATION half off the screen and drop AI off it
      entirely — and the four words here are 2 to 15 letters long. */
-  --intro-gap: 32vw;
-  --intro-off: 64vw;
+  --intro-gap: 26vw;
+  --intro-off: 60vw;
   --intro-side: 0.72;
 
   --ease: cubic-bezier(.16, 1, .3, 1);
@@ -154,7 +154,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   width: 100%;
   transform-style: preserve-3d;
 }
-.intro-word {
+.intro-word,
+.intro-edge {
   grid-area: word;
   font-family: var(--display);
   font-weight: 800;
@@ -176,12 +177,31 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 /* A phone has less room beside the word being read, so the flanking words sit
    a little further out and turn down smaller. */
 @media (max-width: 48rem) {
-  :root { --intro-gap: 36vw; --intro-off: 72vw; --intro-side: 0.6; }
+  :root { --intro-gap: 31vw; --intro-off: 68vw; --intro-side: 0.6; }
 }
 
 /* The last word has nowhere to go: it holds the centre until the overlay
-   itself leaves, rather than sliding off to a page that is not there yet. */
-.intro-word:last-child { animation-name: intro-spin-last; }
+   itself leaves, rather than sliding off to a page that is not there yet.
+   Keyed off a class, not :last-child — the edge words sit after it in the
+   markup, so :last-child stopped matching anything the moment they arrived. */
+.intro-word.is-final { animation-name: intro-spin-last; }
+
+/* The two edge words close the wheel: the last word is already sitting to the
+   left of the first when the page opens, and the first is waiting to the right
+   of the last when it closes. Neither ever turns into the centre — the centre
+   is taken by the real one. They set their animation in longhand because the
+   shorthand above resolves a delay from --n, which an edge word does not have;
+   left to inherit it, the whole property is thrown away and they never run. */
+.intro-edge {
+  animation-name: none;
+  animation-duration: calc(var(--intro-step) * 4);
+  animation-delay: 0s;
+  animation-timing-function: var(--ease);
+  animation-fill-mode: both;
+}
+.intro-edge.is-prev { animation-name: intro-edge-prev; }
+.intro-edge.is-next { animation-name: intro-edge-next; }
+.intro-edge.accent { color: var(--blue); }
 /* The last word is the one the headline finishes on, so it arrives already
    wearing the accent and hands straight off to “Real results.” */
 .intro-word.accent { color: var(--blue); }
@@ -219,6 +239,22 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   75%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
   83%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
   100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
+}
+/* Sitting to the left of the first word from the very first frame, and leaving
+   on the same turn every other word leaves on. */
+@keyframes intro-edge-prev {
+  0%    { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
+  25%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
+  33%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
+  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
+}
+/* Arriving to the right of the last word on the last turn, and holding there
+   while the overlay leaves — the wheel is still going, the page just opens. */
+@keyframes intro-edge-next {
+  0%    { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
+  75%   { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
+  83%   { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
+  100%  { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
 }
 @keyframes intro-spin-last {
   0%    { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
@@ -619,8 +655,23 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   font-size: clamp(1rem, 2vw, 1.25rem); letter-spacing: 0.04em; line-height: 1;
 }
 
-/* An empty room still has to look built, not broken. */
-.place-empty .place-lead { color: var(--mute); }
+/* ---- Lists inside a panel ------------------------------------------------
+   For the things that really are a list — four books, three kinds of music —
+   rather than a sentence pretending to be one. */
+.panel-list {
+  list-style: none; margin: 1.25rem 0 0; padding: 0;
+  display: grid; gap: 0.6rem; max-width: 62ch;
+}
+.panel-list li {
+  display: grid; gap: 0.1rem 1.25rem;
+  padding-top: 0.6rem; border-top: 1px solid var(--rule);
+}
+@media (min-width: 40rem) {
+  /* The title gets the wider column; it is the longer half of every row. */
+  .panel-list li { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+.list-name { font-weight: 700; line-height: 1.35; }
+.list-by { color: var(--mute); font-size: 0.9375rem; line-height: 1.35; }
 
 /* ---- Room motion --------------------------------------------------------
    A panel arrives when it is picked. display:none -> block restarts the

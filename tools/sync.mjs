@@ -47,6 +47,11 @@ const ICONS = {
   drop: '<path d="M24 5l11 16a13 13 0 1 1-22 0z"/>',
   book: '<path d="M5 9h13a6 6 0 0 1 6 6v26a6 6 0 0 0-6-6H5z"/><path d="M43 9H30a6 6 0 0 0-6 6v26a6 6 0 0 1 6-6h13z"/>',
   people: '<circle cx="18" cy="16" r="8"/><path d="M4 42v-3a14 14 0 0 1 28 0v3"/><circle cx="36" cy="20" r="5"/><path d="M36 30a9 9 0 0 1 8 9"/>',
+  // Hobbies
+  trend: '<path d="M6 6v36h36"/><path d="M12 33l9-9 7 6 13-15"/><path d="M32 15h9v9"/>',
+  dumbbell: '<path d="M7 18v12M13 13v22M35 13v22M41 18v12"/><path d="M13 24h22"/>',
+  note: '<path d="M19 35V11l20-5v24"/><ellipse cx="13" cy="35" rx="6.5" ry="5.5"/><ellipse cx="33" cy="30" rx="6.5" ry="5.5"/>',
+  pen: '<path d="M33 5l10 10L17 41 5 43l2-12z"/><path d="M27 11l10 10"/><path d="M7 31l10 10"/>',
 };
 
 function icon(name, cls = 'icon') {
@@ -107,14 +112,23 @@ const INTRO_TOTAL = 4520;   // keep in step with --intro-total in styles.css
 
 function introMarkup() {
   const { words, accentLast, skipLabel } = content.intro;
-  const spans = words.map((w, i) => {
-    const accent = accentLast && i === words.length - 1 ? ' accent' : '';
-    return `
-      <span class="intro-word${accent}" style="--n:${i}">${esc(w)}</span>`;
-  }).join('');
+  const last = words.length - 1;
+  const accentOf = (i) => (accentLast && i === last ? ' accent' : '');
+
+  const spans = words.map((w, i) => `
+      <span class="intro-word${accentOf(i)}${i === last ? ' is-final' : ''}" style="--n:${i}">${esc(w)}</span>`).join('');
+
+  // The wheel has no ends: the last word is already sitting to the left of the
+  // first one when the page opens, and the first is waiting to the right of the
+  // last when it closes. These two are the same words again, so they are marked
+  // as the edges and never counted as part of the sequence.
+  const edges = `
+      <span class="intro-edge is-prev${accentOf(last)}">${esc(words[last])}</span>
+      <span class="intro-edge is-next${accentOf(0)}">${esc(words[0])}</span>`;
+
   return `
   <div class="intro" data-total="${INTRO_TOTAL}">
-    <p class="intro-words" aria-hidden="true">${spans}
+    <p class="intro-words" aria-hidden="true">${spans}${edges}
     </p>
     <button class="intro-skip" type="button">${esc(skipLabel)}</button>
   </div>`;
@@ -420,15 +434,27 @@ function renderAbout(c = content) {
   });
 }
 
-/** Hobbies: deliberately empty until Aiden writes it. The door still opens. */
 function renderHobbies(c = content) {
   const page = c.pages.hobbies;
   const body = `${topbar(page)}
 
-  <main id="main" class="place place-empty">
+  <main id="main" class="place">
     <div class="wrap">
       <h1 class="place-title">${esc(page.title)}</h1>
       <p class="place-lead">${field(page.lead)}</p>
+${picks(c.hobbies.map((h) => ({ id: h.id, icon: h.icon, name: h.title })), 'Hobbies')}
+
+      <div class="panels">${c.hobbies.map((h) => `
+        <article class="panel" id="${esc(h.id)}" aria-labelledby="h-${esc(h.id)}">
+          <div class="panel-say-col">
+            <h2 class="panel-title" id="h-${esc(h.id)}">${esc(h.title)}</h2>
+            <p class="panel-say">${field(h.say)}</p>${h.list ? `
+            <ul class="panel-list">${h.list.map((item) => `
+              <li><span class="list-name">${esc(item.name)}</span><span class="list-by">${esc(item.by)}</span></li>`).join('')}
+            </ul>` : ''}
+          </div>
+        </article>`).join('')}
+      </div>
     </div>
   </main>`;
 

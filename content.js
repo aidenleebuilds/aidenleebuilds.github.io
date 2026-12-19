@@ -107,11 +107,10 @@ export const content = {
     },
     hobbies: {
       title: 'Hobbies',
-      // Deliberately empty: Aiden is writing this one himself.
-      lead: 'This page is still being written.',
+      lead: 'What I do when I am not building something.',
       description:
-        'Hobbies \u2014 a page on Aiden Lee\u2019s portfolio that he is still writing himself. '
-        + 'The projects, experience and about pages are finished.',
+        'Index funds and long-term investing, a push-pull-legs routine four days a week, '
+        + 'Atomic Habits and One Piece, J-Pop and jazz, and a poem about the moon.',
       backLabel: 'Aiden Lee',
     },
   },
@@ -282,6 +281,53 @@ export const content = {
       dates: 'Mar. 2025 – present',
       icon: 'book',
       detail: 'Middle school math. Raised grades by several percentage points.',
+    },
+  ],
+
+  // ---- Hobbies -----------------------------------------------------------
+  // Aiden's own, supplied 2026-12-18. Same shape as a project or a role: an
+  // icon, one or two sentences, and a list where the thing really is a list.
+  hobbies: [
+    {
+      id: 'stocks',
+      title: 'Stocks',
+      icon: 'trend',
+      say: 'I invest in index funds, and I strongly believe in long-term investments.',
+    },
+    {
+      id: 'workout',
+      title: 'Workout',
+      icon: 'dumbbell',
+      say: 'I recently started a push-pull-legs-all routine four days a week, and I run the track at my college campus\u2019s gym every single day.',
+    },
+    {
+      id: 'reading',
+      title: 'Reading',
+      icon: 'book',
+      say: 'The ones I keep going back to.',
+      list: [
+        { name: 'Atomic Habits', by: 'James Clear' },
+        { name: 'How to Win Friends and Influence People', by: 'Dale Carnegie' },
+        { name: 'The 7 Habits of Highly Effective People', by: 'Stephen R. Covey' },
+        { name: 'One Piece', by: 'Eiichiro Oda' },
+      ],
+    },
+    {
+      id: 'music',
+      title: 'Music',
+      icon: 'note',
+      say: 'Mostly J-Pop, with pop and jazz either side of it.',
+      list: [
+        { name: 'J-Pop', by: 'YOASOBI, Ado, Hey! Say! JUMP' },
+        { name: 'Pop', by: 'Bruno Mars' },
+        { name: 'Jazz', by: 'Kristofer Maddigan, Frank Sinatra, Seth MacFarlane' },
+      ],
+    },
+    {
+      id: 'writing',
+      title: 'Writing',
+      icon: 'pen',
+      say: 'Winner of a 2024 Notable Superior Award for a poem about the moon.',
     },
   ],
 
