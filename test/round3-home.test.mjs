@@ -54,7 +54,7 @@ test('the ground is black and the type is light — no white anywhere it used to
   assert.deepEqual(value.lit, [], `still painting light panels: ${value.lit.join(' | ')}`);
 });
 
-test('the hook: four words, in Aiden’s order, each one alone on a black screen', async () => {
+test('the hook: four words, in Aiden’s order, one of them at a time', async () => {
   const { value } = await home({
     script: `(async () => {
       const intro = document.querySelector('.intro');
@@ -71,7 +71,12 @@ test('the hook: four words, in Aiden’s order, each one alone on a black screen
         samples.push(words.map((w) => Number(getComputedStyle(w).opacity)));
         await new Promise((r) => setTimeout(r, 40));
       }
-      const overlapping = samples.filter((s) => s.filter((o) => o > 0.6).length > 1).length;
+      // A carousel crossfades: mid-turn the word leaving and the word arriving
+      // both pass through the middle of the range, which is the turn itself and
+      // not two words competing. What must never happen is two words both at
+      // full strength — that would be a stack, and there would be no one word
+      // to read. The faint slots sit far below this.
+      const overlapping = samples.filter((s) => s.filter((o) => o > 0.9).length > 1).length;
       const peaks = words.map((_, i) => Math.max(...samples.map((s) => s[i] ?? 0)));
       return {
         words: words.map((w) => w.textContent.trim()),
@@ -86,12 +91,61 @@ test('the hook: four words, in Aiden’s order, each one alone on a black screen
     `the hook reads ${JSON.stringify(value.words)}`);
   assert.equal(value.cover, 'fixed', 'the hook does not cover the screen');
   assert.ok(lum(rgb(value.bg)) < 0.03, `the hook sits on ${value.bg}, not black`);
-  assert.equal(value.overlapping, 0, 'two words were lit at once — this is a stack, not a sequence');
+  assert.equal(value.overlapping, 0,
+    'two words were at full strength at once — only one may ever be the one you read');
   for (const [i, p] of value.peaks.entries()) {
     assert.ok(p > 0.9, `word ${i + 1} never fully arrived (peak opacity ${p})`);
   }
   assert.ok(value.gone, 'the hook never gets out of the way');
 });
+
+for (const [label, width] of [['a desktop', 1440], ['a phone', 390]]) {
+test(`the hook is a carousel on ${label}: the word before and the word next sit either side`, async () => {
+  const { value } = await home({
+    width,
+    script: `(async () => {
+      const intro = document.querySelector('.intro');
+      const words = [...intro.querySelectorAll('.intro-word')];
+      const step = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--intro-step'));
+      const centre = innerWidth / 2;
+      // Sample mid-hold on the third word, when all three slots are occupied
+      // and nothing is moving.
+      await new Promise((r) => setTimeout(r, step * 2 + step * 0.6));
+      return words.map((w) => {
+        const cs = getComputedStyle(w);
+        const r = w.getBoundingClientRect();
+        return { text: w.textContent.trim(), opacity: Number(cs.opacity),
+                 offset: Math.round((r.left + r.width / 2) - centre),
+                 width: Math.round(r.width),
+                 // How much of it the reader can actually see.
+                 onScreen: Math.round(Math.min(r.right, innerWidth) - Math.max(r.left, 0)) };
+      });
+    })()`,
+  });
+  const [prev, , next] = [value[1], value[2], value[3]];
+  const active = value[2];
+
+  assert.ok(active.opacity > 0.9, `the centre word is at ${active.opacity}`);
+  assert.ok(Math.abs(active.offset) <= 2,
+    `the centre word sits ${active.offset}px off centre`);
+
+  for (const [side, w] of [['before', prev], ['next', next]]) {
+    assert.ok(w.opacity > 0.05 && w.opacity < 0.5,
+      `the word ${side} is at opacity ${w.opacity} — it must be faint, not hidden and not loud`);
+    assert.ok(w.width > 0, `the word ${side} has collapsed`);
+    assert.ok(w.onScreen >= 30,
+      `only ${w.onScreen}px of the word ${side} is on screen — it is not peeking, it is gone`);
+  }
+  assert.ok(prev.offset < -100, `the previous word sits at ${prev.offset}px, not off to the left`);
+  assert.ok(next.offset > 100, `the next word sits at ${next.offset}px, not off to the right`);
+  // Faint neighbours must not sit under the word being read.
+  assert.ok(prev.offset + prev.width / 2 < active.offset - active.width / 2 + 8,
+    'the previous word overlaps the one in the centre');
+  assert.ok(next.offset - next.width / 2 > active.offset + active.width / 2 - 8,
+    'the next word overlaps the one in the centre');
+});
+}
 
 test('the hook can be skipped, and never traps a reader who cannot see it', async () => {
   const { value } = await home({

@@ -57,9 +57,13 @@ function open(url) {
 
 async function launch() {
   const profile = await mkdtemp(join(tmpdir(), 'portfolio-chrome-'));
+  // --disable-gpu makes headless deterministic, but it also drops 3D planes:
+  // anything with perspective photographs flat. CHROME_GPU=1 keeps the GPU on
+  // so a capture of the hook's carousel shows what a reader actually sees.
   const proc = spawn(CHROME, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--no-first-run', '--no-default-browser-check', '--disable-gpu',
+    '--no-first-run', '--no-default-browser-check',
+    ...(process.env.CHROME_GPU === '1' ? [] : ['--disable-gpu']),
     '--hide-scrollbars', '--force-device-scale-factor=1', 'about:blank',
   ], { stdio: ['ignore', 'pipe', 'pipe'] });
 

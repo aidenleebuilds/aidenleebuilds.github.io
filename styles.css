@@ -47,6 +47,14 @@
   --intro-step: 1000ms;
   --intro-out: 520ms;
   --intro-total: 4520ms;
+  /* The flanking words are placed by their INNER EDGE, not their centre:
+     translateX(50% + gap) puts a word's left edge at `gap` right of the middle
+     of the screen whatever that word happens to be. A fixed offset cannot do
+     this — it would hold COMMUNICATION half off the screen and drop AI off it
+     entirely — and the four words here are 2 to 15 letters long. */
+  --intro-gap: 32vw;
+  --intro-off: 64vw;
+  --intro-side: 0.72;
 
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
@@ -108,11 +116,20 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .icon { width: 100%; height: auto; display: block; color: inherit; }
 
 /* ---- The hook -----------------------------------------------------------
-   A blank black screen, then COMMUNICATION, TIME MANAGEMENT, AI, RESULTS, then
-   the front page. It is display:none until the inline boot script adds
-   .js-intro to <html>, which it only does when JS is running and the reader has
-   not asked for reduced motion — so a still reader is never shown a word of it,
-   and no reader can be stranded behind it. */
+   COMMUNICATION, TIME MANAGEMENT, AI, RESULTS — on a carousel rather than a
+   stack of fades. One word holds the centre square-on while the next waits to
+   its right and the last one leaves to its left, both of them turned away in
+   perspective and dimmed to a fifth, so you can always see where you are in
+   the sequence and where it is going.
+
+   Every word runs the SAME keyframes, three steps long, each one delayed a
+   step behind the one before it. That is what makes the carousel move as one
+   piece: nothing is choreographed per word, the offset does all of it.
+
+   It is display:none until the inline boot script adds .js-intro to <html>,
+   which it only does when JS is running and the reader has not asked for
+   reduced motion — so a still reader is never shown a word of it, and no
+   reader can be stranded behind it. */
 .intro { display: none; }
 
 .js-intro .intro {
@@ -122,6 +139,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   z-index: 50;
   place-items: center;
   background: var(--board);
+  overflow: hidden;           /* the words off to the sides are clipped, not scrolled */
+  perspective: 1400px;
   animation: intro-leave var(--intro-out) var(--ease) both
              calc(var(--intro-total) - var(--intro-out));
 }
@@ -132,24 +151,37 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   display: grid;
   grid-template-areas: "word";
   place-items: center;
-  padding-inline: var(--gutter);
+  width: 100%;
+  transform-style: preserve-3d;
 }
 .intro-word {
   grid-area: word;
   font-family: var(--display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: min(clamp(2.5rem, 9vw, 6.5rem), 15vw);
+  /* Capped against the screen so the longest word — TIME MANAGEMENT — still
+     fits on one line on a phone; the carousel cannot let a word wrap, because
+     a second line would change the height everything else is centred on. */
+  font-size: min(clamp(2rem, 8vw, 6rem), 9vw);
   line-height: 1;
   letter-spacing: 0.005em;
   text-align: center;
-  text-wrap: balance;
+  white-space: nowrap;
   opacity: 0;
-  /* Each word owns one step and never overlaps its neighbour: this is a
-     sequence of four screens, not a stack of four words. */
-  animation: intro-word var(--intro-step) var(--ease) both
-             calc(var(--n) * var(--intro-step));
+  /* Three steps long, one step apart. The first word's delay is negative, so
+     it is already waiting on deck when the page opens and turns straight in. */
+  animation: intro-spin calc(var(--intro-step) * 4) var(--ease) both
+             calc((var(--n) - 1) * var(--intro-step));
 }
+/* A phone has less room beside the word being read, so the flanking words sit
+   a little further out and turn down smaller. */
+@media (max-width: 48rem) {
+  :root { --intro-gap: 36vw; --intro-off: 72vw; --intro-side: 0.6; }
+}
+
+/* The last word has nowhere to go: it holds the centre until the overlay
+   itself leaves, rather than sliding off to a page that is not there yet. */
+.intro-word:last-child { animation-name: intro-spin-last; }
 /* The last word is the one the headline finishes on, so it arrives already
    wearing the accent and hands straight off to “Real results.” */
 .intro-word.accent { color: var(--blue); }
@@ -168,11 +200,32 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 }
 .intro-skip:hover { color: var(--ink); border-color: var(--ink); }
 
-@keyframes intro-word {
-  0%   { opacity: 0; transform: scale(0.97); letter-spacing: 0.06em; }
-  20%  { opacity: 1; transform: none; }
-  74%  { opacity: 1; transform: none; letter-spacing: 0.005em; }
-  100% { opacity: 0; transform: scale(1.02); letter-spacing: 0em; }
+/* Four steps: on deck (right), centre, just gone (left), away. Every word runs
+   this, one step apart, so each slot is occupied for a whole step and the three
+   visible words hold still together between turns. The 8% in front of each
+   boundary is the turn itself — a quarter of a step moving, three quarters
+   still, which is what makes it readable rather than restless.
+
+   25% / 50% / 75% are the step boundaries; a word must still be sitting in its
+   slot when it reaches one, or it drifts out from under the word it is meant to
+   be flanking. */
+@keyframes intro-spin {
+  0%    { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
+  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
+  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
+  33%   { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
+  50%   { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
+  58%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
+  75%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
+  83%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
+  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
+}
+@keyframes intro-spin-last {
+  0%    { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
+  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
+  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
+  33%   { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
+  100%  { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
 }
 @keyframes intro-leave {
   from { opacity: 1; }

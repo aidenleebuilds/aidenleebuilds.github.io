@@ -34,9 +34,12 @@ counted squares with their figure set at the end of the mark, never a library's 
 statements, and four doors. Behind each door the claim is drawn rather than described. The visitor
 understands him in four seconds and emails him from the bottom of whatever page they stopped on.
 
-**FIRST VIEWPORT:** A blank black screen that fades through COMMUNICATION, TIME MANAGEMENT, AI,
-RESULTS — one at a time, never two at once, the last one already wearing the accent — and hands
-off to the front page: his name in hand-inked condensed caps over a blue rule, the three
+**FIRST VIEWPORT:** A carousel of four words on black — COMMUNICATION, TIME MANAGEMENT, AI,
+RESULTS. One holds the centre square-on while the word just gone sits turned away to its left and
+the word next waits turned away to its right, both dimmed to a quarter, so a reader can always see
+where they are in the sequence and that it is going somewhere. A step is a second, a quarter of it
+moving and three quarters still. The last word is already wearing the accent, and holds the centre
+while the overlay leaves — handing off to the front page: his name in hand-inked condensed caps over a blue rule, the three
 statements under it with "Real results." in blue, four icon doors in a row, and the envelope and
 the LinkedIn mark alone at the very bottom. Nothing else is on the front page.
 
