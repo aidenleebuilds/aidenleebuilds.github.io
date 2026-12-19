@@ -64,9 +64,10 @@ test('the hook: four words, in Aiden’s order, each one alone on a black screen
                       bg: getComputedStyle(intro).backgroundColor };
       // Sample each word's opacity across the whole sequence; a real hook shows
       // exactly one at a time, so no two may be lit together.
+      const total = Number(intro.dataset.total);
       const samples = [];
       const t0 = performance.now();
-      while (performance.now() - t0 < 4000 && document.querySelector('.intro')) {
+      while (performance.now() - t0 < total + 900 && document.querySelector('.intro')) {
         samples.push(words.map((w) => Number(getComputedStyle(w).opacity)));
         await new Promise((r) => setTimeout(r, 40));
       }

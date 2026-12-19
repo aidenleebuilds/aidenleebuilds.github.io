@@ -102,7 +102,7 @@ function plate(id) {
 // The page shell. Every page is the same black room: a way back, one main, and
 // the envelope and the LinkedIn mark at the very bottom.
 // ---------------------------------------------------------------------------
-const INTRO_TOTAL = 2900;   // keep in step with --intro-total in styles.css
+const INTRO_TOTAL = 4520;   // keep in step with --intro-total in styles.css
 
 function introMarkup() {
   const { words, accentLast, skipLabel } = content.intro;
@@ -139,7 +139,7 @@ const INTRO_BOOT = `(function(){
   addEventListener('DOMContentLoaded',function(){
     var el=document.querySelector('.intro');
     if(!el){end();return;}
-    var total=Number(el.dataset.total)||2900;
+    var total=Number(el.dataset.total)||4520;
     var t=setTimeout(end,total);
     function skip(){clearTimeout(t);end();}
     el.querySelector('.intro-skip').addEventListener('click',skip);
@@ -281,58 +281,6 @@ const chart = (c) => {
 };
 
 // ---------------------------------------------------------------------------
-// The timeline. Every role drawn against one shared month axis — the one place
-// on this site where a shared axis is honest, because the unit really is the
-// same for all five of them.
-// ---------------------------------------------------------------------------
-const MONTHS = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.',
-                'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.'];
-const monthIndex = (ym) => {
-  const [y, m] = ym.split('-').map(Number);
-  return y * 12 + (m - 1);
-};
-
-function timeline(roles, now = new Date()) {
-  const end = now.getFullYear() * 12 + now.getMonth();
-  const spans = roles.map((r) => ({
-    role: r,
-    a: monthIndex(r.from),
-    b: r.to ? monthIndex(r.to) : end,
-  }));
-  const first = Math.min(...spans.map((s) => s.a));
-  const last = Math.max(end, ...spans.map((s) => s.b));
-  const total = last - first + 1;
-  const pct = (n) => Math.round((n / total) * 1000) / 10;
-
-  const rows = spans.map(({ role, a, b }) => `
-          <li class="tl-row" data-role="${esc(role.id)}">
-            <span class="tl-name">${esc(role.role === role.org ? role.org : `${role.role}, ${role.org}`)}</span>
-            <span class="tl-track">
-              <span class="tl-bar" style="left:${pct(a - first)}%;width:${pct(b - a + 1)}%"></span>
-            </span>
-            <span class="tl-dates">${esc(role.dates)}</span>
-          </li>`).join('');
-
-  // One tick per January inside the axis, plus the edges, so the reader can
-  // read a month off the chart instead of trusting it.
-  const ticks = [];
-  ticks.push({ at: 0, label: `${MONTHS[first % 12]} ${Math.floor(first / 12)}` });
-  for (let m = first + 1; m <= last; m++) {
-    if (m % 12 === 0) ticks.push({ at: pct(m - first), label: String(m / 12) });
-  }
-  ticks.push({ at: 100, label: 'Now' });
-
-  return `
-        <figure class="tl">
-          <ol class="tl-rows">${rows}
-          </ol>
-          <figcaption class="tl-axis">${ticks.map((t) => `
-            <span class="tl-tick" style="--at:${t.at}%">${esc(t.label)}</span>`).join('')}
-          </figcaption>
-        </figure>`;
-}
-
-// ---------------------------------------------------------------------------
 // The rooms behind the doors.
 //
 // Each room is the same shape: icons for the things in it, then one panel per
@@ -397,8 +345,6 @@ function renderExperience(c = content) {
       <h1 class="place-title">${esc(page.title)}</h1>
       <p class="place-lead">${field(page.lead)}</p>
 
-      <div data-reveal>${timeline(c.experience)}
-      </div>
 ${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.org === e.role ? e.role : e.org })), 'Roles')}
 
       <div class="panels">${c.experience.map((e) => `

@@ -171,34 +171,6 @@ test('the blood plate still shows whose 21 units those were', async () => {
   assert.match(value.key, /African American/);
 });
 
-test('experience: the timeline draws every role, in proportion, with its own dates', async () => {
-  const { value } = await room('experience.html', {
-    script: `(() => {
-      const rows = [...document.querySelectorAll('.tl-row')].map((r) => ({
-        id: r.dataset.role,
-        dates: r.querySelector('.tl-dates').textContent.trim(),
-        left: parseFloat(r.querySelector('.tl-bar').style.left),
-        width: parseFloat(r.querySelector('.tl-bar').style.width),
-      }));
-      const ticks = [...document.querySelectorAll('.tl-tick')].map((t) => t.textContent.trim());
-      return { rows, ticks };
-    })()`,
-  });
-  assert.equal(value.rows.length, content.experience.length, 'a role is missing from the timeline');
-  for (const [i, r] of value.rows.entries()) {
-    const role = content.experience[i];
-    assert.equal(r.id, role.id);
-    assert.equal(r.dates, role.dates, `the timeline relabels “${role.org}”`);
-    assert.ok(r.width > 0 && r.left >= 0 && r.left + r.width <= 100.5,
-      `“${role.org}” is drawn off the axis (left ${r.left}, width ${r.width})`);
-  }
-  // The longest-running role must draw the longest bar; otherwise the chart lies.
-  const longest = value.rows.reduce((a, b) => (b.width > a.width ? b : a));
-  assert.equal(longest.id, 'tutor',
-    `the longest bar is “${longest.id}”, but the longest-running role is the tutoring`);
-  assert.ok(value.ticks.length >= 2, 'the timeline has no axis labels');
-});
-
 test('about: two sentences, the portrait, the school, and the three words', async () => {
   const { value } = await room('about.html', {
     script: `(() => ({

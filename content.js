@@ -91,7 +91,7 @@ export const content = {
     },
     experience: {
       title: 'Experience',
-      lead: 'Where I have worked, and for how long.',
+      lead: 'Where I have worked, and what I did there.',
       description:
         'Co-founder of a wildlife protection startup, international marketing at Bodit, '
         + '180 Degrees Consulting, an American Red Cross blood drive, and private tutoring.',
@@ -235,7 +235,6 @@ export const content = {
       role: 'Co-founder',
       org: 'Wildlife Protection Startup',
       dates: 'Jan. 2026 – present',
-      from: '2026-01', to: null,
       icon: 'house',
       detail:
         'Partnered with a former VP of Marketing at Instagram on a service that sprays fire retardant around homes. I did the infrastructure gap analysis, the go-to-market strategy, and an AI-prototyped website with live geocoding.',
@@ -245,7 +244,6 @@ export const content = {
       role: 'International Marketing Specialist',
       org: 'Bodit',
       dates: 'Jun. 2025 – present',
-      from: '2025-06', to: null,
       icon: 'globe',
       detail:
         'Remote, with a Korea-based company making AI collars that measure cow health. Helped double LinkedIn engagement over four months.',
@@ -256,7 +254,6 @@ export const content = {
       role: 'Consultant',
       org: '180 Degrees Consulting',
       dates: 'Oct. 2026 – present',
-      from: '2026-10', to: null,
       icon: 'deck',
       detail: 'Mock consulting strategy for Duolingo to improve its math section.',
     },
@@ -265,7 +262,6 @@ export const content = {
       role: 'Organizer',
       org: 'American Red Cross Blood Drive for Minorities',
       dates: 'Sep. 20, 2025',
-      from: '2025-09', to: '2025-09',
       icon: 'drop',
       detail: 'A blood drive promoted by the Hayward City government.',
       chart: { kind: 'figure', proof: 'blood' },
@@ -275,7 +271,6 @@ export const content = {
       role: 'Private Tutor',
       org: 'Private Tutor',
       dates: 'Mar. 2025 – present',
-      from: '2025-03', to: null,
       icon: 'book',
       detail: 'Middle school math. Raised grades by several percentage points.',
     },
