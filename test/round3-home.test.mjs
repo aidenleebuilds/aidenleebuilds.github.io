@@ -1,0 +1,220 @@
+// Round 3, Phase A proof: the black world, the four-word hook, and the front door.
+// Every assertion is a rule Aiden set on 2026-12-18 ("replace all the white with
+// black"; the COMMUNICATION / TIME MANAGEMENT / AI / RESULTS fade; a big name over
+// four icon doors; envelope and LinkedIn at the very bottom), made falsifiable in
+// a real browser.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+import { content } from '../content.js';
+import { serve } from '../tools/serve.mjs';
+import { render } from './browser.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+let server;
+before(async () => { server = await serve(0, ROOT); });
+after(() => server?.close());
+const home = (opts) => render(`${server.origin}/index.html`, opts);
+
+const rgb = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+const lum = (c) => {
+  const [r, g, b] = c.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [l1, l2] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+};
+
+test('the ground is black and the type is light — no white anywhere it used to be', async () => {
+  const { value } = await home({
+    script: `(() => {
+      const cs = getComputedStyle(document.body);
+      // Every painted background on the page, so a leftover chalk panel is caught
+      // too, not just the body.
+      const lit = [...document.querySelectorAll('body *')].filter((el) => {
+        const bg = getComputedStyle(el).backgroundColor;
+        if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return false;
+        const [r, g, b] = bg.match(/\\d+/g).slice(0, 3).map(Number);
+        return (r + g + b) / 3 > 170;
+      }).map((el) => el.className + ' :: ' + getComputedStyle(el).backgroundColor);
+      return { bg: cs.backgroundColor, fg: cs.color, lit: lit.slice(0, 6) };
+    })()`,
+  });
+  const bg = rgb(value.bg);
+  assert.ok(lum(bg) < 0.03, `body ground is ${value.bg}, which is not black`);
+  assert.ok(lum(rgb(value.fg)) > 0.5, `body type is ${value.fg}, which is not light on black`);
+  assert.ok(contrast(bg, rgb(value.fg)) >= 7,
+    `body type contrast is ${contrast(bg, rgb(value.fg)).toFixed(1)}:1, under AAA`);
+  assert.deepEqual(value.lit, [], `still painting light panels: ${value.lit.join(' | ')}`);
+});
+
+test('the hook: four words, in Aiden’s order, each one alone on a black screen', async () => {
+  const { value } = await home({
+    script: `(async () => {
+      const intro = document.querySelector('.intro');
+      if (!intro) return { missing: true };
+      const words = [...intro.querySelectorAll('.intro-word')];
+      const cover = { position: getComputedStyle(intro).position,
+                      bg: getComputedStyle(intro).backgroundColor };
+      // Sample each word's opacity across the whole sequence; a real hook shows
+      // exactly one at a time, so no two may be lit together.
+      const samples = [];
+      const t0 = performance.now();
+      while (performance.now() - t0 < 4000 && document.querySelector('.intro')) {
+        samples.push(words.map((w) => Number(getComputedStyle(w).opacity)));
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      const overlapping = samples.filter((s) => s.filter((o) => o > 0.6).length > 1).length;
+      const peaks = words.map((_, i) => Math.max(...samples.map((s) => s[i] ?? 0)));
+      return {
+        words: words.map((w) => w.textContent.trim()),
+        cover: cover.position, bg: cover.bg,
+        overlapping, peaks, gone: !document.querySelector('.intro'),
+      };
+    })()`,
+  });
+  assert.ok(!value.missing, 'there is no intro overlay at all');
+  assert.deepEqual(value.words.map((w) => w.toUpperCase()),
+    ['COMMUNICATION', 'TIME MANAGEMENT', 'AI', 'RESULTS'],
+    `the hook reads ${JSON.stringify(value.words)}`);
+  assert.equal(value.cover, 'fixed', 'the hook does not cover the screen');
+  assert.ok(lum(rgb(value.bg)) < 0.03, `the hook sits on ${value.bg}, not black`);
+  assert.equal(value.overlapping, 0, 'two words were lit at once — this is a stack, not a sequence');
+  for (const [i, p] of value.peaks.entries()) {
+    assert.ok(p > 0.9, `word ${i + 1} never fully arrived (peak opacity ${p})`);
+  }
+  assert.ok(value.gone, 'the hook never gets out of the way');
+});
+
+test('the hook can be skipped, and never traps a reader who cannot see it', async () => {
+  const { value } = await home({
+    script: `(async () => {
+      const skip = document.querySelector('.intro-skip');
+      const before = !!document.querySelector('.intro');
+      skip?.click();
+      await new Promise((r) => setTimeout(r, 700));
+      return { hadSkip: !!skip, before, after: !!document.querySelector('.intro'),
+               scroll: getComputedStyle(document.documentElement).overflow };
+    })()`,
+  });
+  assert.ok(value.hadSkip, 'no way to skip the hook');
+  assert.ok(value.before, 'the hook was not running when the skip was pressed');
+  assert.ok(!value.after, 'pressing skip did not dismiss the hook');
+});
+
+test('with JS off, nothing is hidden behind a hook that can never finish', async () => {
+  const { value } = await render(`${server.origin}/index.html?nojs=1`, {
+    script: `(async () => {
+      // The page's authored entrance still runs without JS — it is pure CSS —
+      // so let it land before asking whether the doors are usable.
+      await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+      const intro = document.querySelector('.intro');
+      const h1 = document.querySelector('h1');
+      const doors = [...document.querySelectorAll('.door')];
+      return {
+        root: document.documentElement.className,
+        introDisplay: intro ? getComputedStyle(intro).display : 'absent',
+        h1: Number(getComputedStyle(h1).opacity),
+        doorsClickable: doors.every((d) => getComputedStyle(d).pointerEvents !== 'none'
+          && Number(getComputedStyle(d).opacity) > 0.9),
+      };
+    })()`,
+  });
+  assert.ok(!value.root.includes('js-intro'),
+    'the hook class is on <html> even though no script ran');
+  assert.equal(value.introDisplay, 'none', 'the hook paints over a page that can never dismiss it');
+  assert.ok(value.h1 > 0.9, 'the headline is invisible without JS');
+  assert.ok(value.doorsClickable, 'the doors are unclickable without JS');
+});
+
+test('reduced motion is never shown a word of the hook', async () => {
+  const { value } = await render(`${server.origin}/index.html`, {
+    media: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    script: `(async () => {
+      await new Promise((r) => setTimeout(r, 300));
+      const intro = document.querySelector('.intro');
+      const h1 = document.querySelector('h1');
+      return {
+        introVisible: intro ? getComputedStyle(intro).display !== 'none'
+          && Number(getComputedStyle(intro).opacity) > 0.01 : false,
+        h1Visible: Number(getComputedStyle(h1).opacity) > 0.9,
+      };
+    })()`,
+  });
+  assert.ok(!value.introVisible, 'reduced motion still gets the hook flashing words at it');
+  assert.ok(value.h1Visible, 'reduced motion cannot see the headline');
+});
+
+test('the front page is his name over the three statements', async () => {
+  const { value } = await home({
+    script: `(() => {
+      const h1 = document.querySelector('h1');
+      return { text: h1.textContent.replace(/\\s+/g, ' ').trim(),
+               size: parseFloat(getComputedStyle(h1).fontSize),
+               accent: getComputedStyle(h1.querySelector('.accent') || h1).color };
+    })()`,
+  });
+  assert.match(value.text, /Aiden Lee/, `the headline does not say his name: ${value.text}`);
+  for (const line of content.home.statements) {
+    assert.ok(value.text.includes(line), `the headline is missing “${line}”`);
+  }
+  assert.ok(value.size >= 44, `the name is only ${value.size}px — Aiden asked for big`);
+});
+
+test('four doors, labelled Aiden’s way, each one a real page', async () => {
+  const { value } = await home({
+    script: `(() => [...document.querySelectorAll('.door')].map((a) => ({
+      label: a.querySelector('.door-label').textContent.trim(),
+      href: a.getAttribute('href'),
+      icon: !!a.querySelector('svg'),
+      tag: a.tagName,
+      box: a.getBoundingClientRect().width,
+    })))()`,
+  });
+  assert.equal(value.length, 4, `there are ${value.length} doors, not four`);
+  assert.deepEqual(value.map((d) => d.label.toUpperCase()),
+    ['PROJECTS', 'EXPERIENCE', 'ABOUT ME', 'HOBBIES']);
+  for (const d of value) {
+    assert.equal(d.tag, 'A', `“${d.label}” is a ${d.tag}, not a link`);
+    assert.match(d.href, /\.html$/, `“${d.label}” points at ${d.href}, not a page`);
+    assert.ok(d.icon, `“${d.label}” has no icon`);
+    assert.ok(d.box >= 44, `“${d.label}” is only ${Math.round(d.box)}px wide`);
+  }
+});
+
+test('every door actually resolves — no dead ends', async () => {
+  for (const door of content.home.doors) {
+    const res = await fetch(`${server.origin}/${door.href}`);
+    assert.equal(res.status, 200, `${door.href} is a 404`);
+  }
+});
+
+test('the envelope and the LinkedIn mark sit at the very bottom', async () => {
+  const { value } = await home({
+    script: `(() => {
+      const marks = [...document.querySelectorAll('.reach a')].map((a) => ({
+        href: a.getAttribute('href'),
+        label: (a.getAttribute('aria-label') || a.textContent).trim(),
+        svg: !!a.querySelector('svg'),
+        top: a.getBoundingClientRect().top + scrollY,
+      }));
+      const doors = document.querySelector('.doors');
+      return { marks, doorsBottom: doors.getBoundingClientRect().bottom + scrollY };
+    })()`,
+  });
+  assert.equal(value.marks.length, 2, `expected an envelope and a LinkedIn mark, got ${value.marks.length}`);
+  const [mail, li] = value.marks;
+  assert.equal(mail.href, `mailto:${content.meta.email}`);
+  assert.match(li.href, /linkedin\.com/);
+  for (const m of value.marks) {
+    assert.ok(m.svg, `“${m.label}” is not drawn as a mark`);
+    assert.ok(m.label.length > 2, 'a bare icon link with no accessible name');
+    assert.ok(m.top > value.doorsBottom, `“${m.label}” sits above the doors, not at the bottom`);
+  }
+});

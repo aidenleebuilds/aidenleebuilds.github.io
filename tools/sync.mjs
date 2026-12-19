@@ -1,7 +1,9 @@
-// Generates index.html from content.js. Run `npm run sync` after any content edit.
-// Round 2 world: Data Portraits — every counted figure is drawn as a flat
-// stepped-square plate that states its own key, so no two plates imply a shared
-// axis. See .impeccable/surfaces/index-html.md for the direction contract.
+// Generates every page from content.js. Run `npm run sync` after any content edit.
+//
+// Round 3 world: Night Board — the chalk board of round 2 turned off. Black
+// ground, chalk type, one structural blue, and the same flat counted squares.
+// The site is five real files, not one scroll: a front page of four doors, and
+// a page behind each door. See .impeccable/surfaces/index-html.md.
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -16,219 +18,251 @@ const field = (value) => isDraft(value)
   ? `${esc(textOf(value))} <span class="draft" data-draft="true">DRAFT</span>`
   : esc(textOf(value));
 
-/** One sentence per line; the final sentence carries the accent. */
-function headline(hero) {
-  const sentences = hero.headline.match(/[^.!?]+[.!?]+\s*/g) ?? [hero.headline];
-  return sentences.map((piece) => {
-    const isAccent = hero.accent && piece.trim() === hero.accent.trim();
-    return `<span class="h1-line${isAccent ? ' accent' : ''}">${esc(piece)}</span>`;
-  }).join('');
+// ---------------------------------------------------------------------------
+// The icon set.
+//
+// Hand-authored, one geometry: a 48-unit square, 2.5-unit chalk strokes, square
+// ends, no rounded corners except where a real object has them. They are design,
+// not content, so they live here — content.js only names which one to draw.
+// ---------------------------------------------------------------------------
+const ICONS = {
+  // Front page
+  stack: '<rect x="6" y="6" width="27" height="27"/><rect x="15" y="15" width="27" height="27"/>',
+  steps: '<path d="M4 43H44"/><rect x="7" y="31" width="9" height="10"/><rect x="20" y="22" width="9" height="19"/><rect x="33" y="11" width="9" height="30"/>',
+  portrait: '<circle cx="24" cy="16" r="9"/><path d="M8 43l6-13h20l6 13"/>',
+  shapes: '<circle cx="14" cy="15" r="8"/><rect x="27" y="7" width="16" height="16"/><path d="M24 29l9 15H15z"/>',
+  clock: '<circle cx="24" cy="24" r="17"/><path d="M24 12v12h9"/>',
+  // Reach
+  envelope: '<rect x="4" y="10" width="40" height="28"/><path d="M4 12l20 16 20-16"/>',
+  linkedin: '<rect x="5" y="5" width="38" height="38"/><path d="M15 21v13M15 13.5v2.5M24 34V21"/><path d="M24 27a6 6 0 0 1 12 0v7"/>',
+  // Projects
+  speech: '<path d="M6 8h36v23H24l-9 9v-9H6z"/><path d="M16 16v7M22 13v13M28 17v5M34 15v9"/>',
+  play: '<rect x="4" y="10" width="40" height="28" rx="5"/><path d="M20 18l10 6-10 6z"/>',
+  mic: '<rect x="18" y="5" width="12" height="21" rx="6"/><path d="M11 22a13 13 0 0 0 26 0"/><path d="M24 35v8M16 43h16"/>',
+  // Experience
+  house: '<path d="M6 23L24 7l18 16"/><path d="M11 21v21h26V21"/><path d="M19 42V30h10v12"/>',
+  globe: '<circle cx="24" cy="24" r="17"/><path d="M7 24h34"/><path d="M24 7c5 5 7 11 7 17s-2 12-7 17c-5-5-7-11-7-17s2-12 7-17z"/>',
+  deck: '<rect x="5" y="7" width="38" height="26"/><path d="M14 27v-6M22 27V14M30 27v-9"/><path d="M24 33v9"/>',
+  drop: '<path d="M24 5l11 16a13 13 0 1 1-22 0z"/>',
+  book: '<path d="M5 9h13a6 6 0 0 1 6 6v26a6 6 0 0 0-6-6H5z"/><path d="M43 9H30a6 6 0 0 0-6 6v26a6 6 0 0 1 6-6h13z"/>',
+  people: '<circle cx="18" cy="16" r="8"/><path d="M4 42v-3a14 14 0 0 1 28 0v3"/><circle cx="36" cy="20" r="5"/><path d="M36 30a9 9 0 0 1 8 9"/>',
+};
+
+function icon(name, cls = 'icon') {
+  const body = ICONS[name];
+  if (!body) throw new Error(`sync: no icon named “${name}”`);
+  return `<svg class="${cls}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false">${body}</svg>`;
 }
 
 // ---------------------------------------------------------------------------
-// The plates.
-//
-// Each counted fact is drawn as squares. The squares are only comparable WITHIN
-// a plate, so every plate prints its own key ("1 square = 250 views"). Four
-// different units on one axis would be a lie, and this page is partly about a
-// talk on telling them.
+// The plates. Each counted fact is drawn as squares, and the squares are only
+// comparable WITHIN a plate, so every plate prints its own key. Four different
+// units on one axis would be a lie, and this site carries a talk about telling
+// them.
 // ---------------------------------------------------------------------------
-
-/** How each approved figure is drawn. Keyed by the label it carries in content.js. */
 const PLATES = {
-  'total views on Mr. Money’s Business Academy': {
-    unit: 'views', per: 250, squares: 100, cols: 10,
-    key: '1 square = 250 views',
-  },
-  'people in the audience at my TEDx talk': {
-    unit: 'people in the room', per: 10, squares: 35, cols: 7,
-    key: '1 square = 10 people',
-  },
-  'units of blood collected at a drive I organized': {
-    unit: 'units of blood', per: 1, squares: 21, cols: 7,
-    key: '1 square = 1 unit',
-    // The only plate with real parts: 4 of the 21 units came from LatinX donors,
-    // 3 from African American donors. Both approved by Aiden on 2026-12-16.
-    parts: [{ n: 4, cls: 'is-a', what: 'from LatinX donors' },
-            { n: 3, cls: 'is-b', what: 'from African American donors' }],
-  },
-  'students trained as Student Ambassador': {
-    unit: 'students trained', per: 1, squares: 100, cols: 10,
-    key: '1 square = 1 student',
-  },
+  views:    { per: 250, squares: 100, cols: 20, key: '1 square = 250 views' },
+  audience: { per: 10,  squares: 35,  cols: 10, key: '1 square = 10 people' },
+  blood:    { per: 1,   squares: 21,  cols: 7,  key: '1 square = 1 unit',
+              // The only plate with real parts: 4 of the 21 units came from
+              // LatinX donors, 3 from African American donors.
+              parts: [{ n: 4, cls: 'is-a', what: '4 from LatinX donors' },
+                      { n: 3, cls: 'is-b', what: '3 from African American donors' }] },
+  students: { per: 1,   squares: 100, cols: 20, key: '1 square = 1 student' },
 };
 
 function plateMark(spec) {
-  const parts = spec.parts ?? [];
-  let cursor = 0;
   const assigned = [];
-  for (const p of parts) {
-    for (let i = 0; i < p.n; i++) assigned[cursor++] = p.cls;
-  }
+  for (const p of spec.parts ?? []) for (let i = 0; i < p.n; i++) assigned.push(p.cls);
   const cells = [];
   for (let i = 0; i < spec.squares; i++) {
-    const cls = assigned[i] ? ` ${assigned[i]}` : '';
-    cells.push(`<i class="sq${cls}"></i>`);
+    cells.push(`<i class="sq${assigned[i] ? ` ${assigned[i]}` : ''}"></i>`);
   }
   return `<span class="plate-mark" aria-hidden="true" style="--cols:${spec.cols}">${cells.join('')}</span>`;
 }
 
-function plate(p) {
-  const spec = PLATES[textOf(p.label)];
-  if (!spec) return '';
-  const partsNote = (spec.parts ?? [])
-    .map((x) => `${x.n} ${x.what}`).join(', ');
+/** One counted figure, drawn. `id` is a key in content.proof. */
+function plate(id) {
+  const fig = content.proof.find((p) => p.id === id);
+  const spec = PLATES[id];
+  if (!fig || !spec) throw new Error(`sync: no plate for “${id}”`);
+  const parts = (spec.parts ?? []).map((x) => x.what).join(', ');
   return `
-          <li class="fig" data-figure="${esc(p.value)}" data-unit="${esc(spec.unit)}">
-            ${plateMark(spec)}
-            <p class="fig-value">${esc(p.value)}</p>
-            <p class="fig-label">${field(p.label)}</p>
-            <p class="fig-key">${esc(spec.key)}${partsNote ? ` · ${esc(partsNote)}` : ''}</p>
-          </li>`;
+            <figure class="fig" data-figure="${esc(fig.value)}">
+              ${plateMark(spec)}
+              <figcaption>
+                <span class="fig-value">${esc(fig.value)}</span>
+                <span class="fig-label">${field(fig.label)}</span>
+                <span class="fig-key">${esc(spec.key)}${parts ? ` · ${esc(parts)}` : ''}</span>
+              </figcaption>
+            </figure>`;
 }
 
-export function renderPage(c = content) {
-  const { meta, nav, headings, hero, proof, work, experience, alsoBuilding, about, contact } = c;
+// ---------------------------------------------------------------------------
+// The page shell. Every page is the same black room: a way back, one main, and
+// the envelope and the LinkedIn mark at the very bottom.
+// ---------------------------------------------------------------------------
+const INTRO_TOTAL = 2900;   // keep in step with --intro-total in styles.css
 
-  const proofHtml = proof.map(plate).join('');
+function introMarkup() {
+  const { words, accentLast, skipLabel } = content.intro;
+  const spans = words.map((w, i) => {
+    const accent = accentLast && i === words.length - 1 ? ' accent' : '';
+    return `
+      <span class="intro-word${accent}" style="--n:${i}">${esc(w)}</span>`;
+  }).join('');
+  return `
+  <div class="intro" data-total="${INTRO_TOTAL}">
+    <p class="intro-words" aria-hidden="true">${spans}
+    </p>
+    <button class="intro-skip" type="button">${esc(skipLabel)}</button>
+  </div>`;
+}
 
-  const caseRow = (label, value) => `
-            <div class="case-row"><dt>${esc(label)}</dt><dd>${field(value)}</dd></div>`;
+// Runs before first paint, so the hook is either there from frame one or never
+// shown at all. It lives inline — and owns its own removal — so that a reader
+// can never be left staring at an overlay because a script failed to arrive.
+const INTRO_BOOT = `(function(){
+  var r=document.documentElement;
+  try{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var back=document.referrer&&new URL(document.referrer).origin===location.origin;
+    if(back&&sessionStorage.getItem('al-intro')==='1'&&!location.search.includes('intro=1')) return;
+    sessionStorage.setItem('al-intro','1');
+  }catch(e){}
+  r.classList.add('js-intro');
+  function end(){
+    r.classList.remove('js-intro');
+    var el=document.querySelector('.intro');
+    if(el)el.remove();
+  }
+  addEventListener('DOMContentLoaded',function(){
+    var el=document.querySelector('.intro');
+    if(!el){end();return;}
+    var total=Number(el.dataset.total)||2900;
+    var t=setTimeout(end,total);
+    function skip(){clearTimeout(t);end();}
+    el.querySelector('.intro-skip').addEventListener('click',skip);
+    addEventListener('keydown',skip,{once:true});
+    addEventListener('pointerdown',skip,{once:true});
+  });
+})();`;
 
-  const caseMedia = (m) => isDraft(m)
-    ? `
-          <p class="case-media case-media-draft">${field(m)}</p>`
-    : `
-          <img class="case-media${m.cutout ? ' case-media-cutout' : ''}" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
-
-  const workHtml = work.map((w) => `
-        <li class="case" id="${esc(w.id)}">
-          <div class="case-head">
-            <h3 class="case-title">${esc(w.title)}</h3>
-            <p class="case-meta"><span>${esc(w.context)}</span><span>${esc(w.dates)}</span></p>
-          </div>
-          <div class="case-body">
-            <p class="case-answer">${field(w.answer)}</p>
-            <dl class="case-detail">${caseRow('Problem', w.problem)}${caseRow('Approach', w.approach)}${caseRow('How I thought about it', w.thinking)}${caseRow('Impact', w.impact)}
-            </dl>${w.link ? `
-            <a class="case-link" href="${esc(w.link.href)}" target="_blank" rel="noopener noreferrer"><span class="case-link-label">${esc(w.link.label)}</span><span class="sr-only"> (opens in a new tab)</span></a>` : ''}
-          </div>${caseMedia(w.media)}
-        </li>`).join('');
-
-  const experienceHtml = experience.map((e) => `
-          <li class="role">
-            <p class="role-dates">${esc(e.dates)}</p>
-            <div class="role-body">
-              <h3 class="role-title">${esc(e.role === e.org ? e.org : `${e.role}, ${e.org}`)}</h3>
-              <p class="role-detail">${field(e.detail)}</p>
-            </div>
-          </li>`).join('');
-
-  const alsoHtml = alsoBuilding.map((b) => `
-            <li>
-              <span class="also-name">${esc(b.name)}</span>
-              <span class="also-detail">${field(b.detail)}</span>
-            </li>`).join('');
-
-  const linksHtml = contact.links.map((l) => `
-          <a class="link-alt" href="${esc(l.href)}">${esc(l.label)}</a>`).join('');
-
+function shell({ slug, title, description, body, intro = false, preload = [] }) {
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(meta.name)} — ${esc(meta.tagline)}</title>
-  <meta name="description" content="${esc(meta.description)}">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script src="reveal.js" defer></script>
+  <link rel="preload" href="assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>${preload.map((p) => `
+  <link rel="preload" href="${esc(p)}" as="image">`).join('')}
+  <link rel="stylesheet" href="styles.css">${intro ? `
+  <script>${INTRO_BOOT}</script>` : ''}
+  <script src="site.js" defer></script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header>
-    <div class="wrap legend">
-      <span class="legend-name">${esc(meta.name)}</span>
-      <span class="legend-where">${esc(meta.education.school.replace('University of California, ', 'UC '))}, Business, class of ${esc(meta.education.classOf)}</span>
-      <nav class="legend-nav" aria-label="Sections">${nav.map((n) => `
-        <a href="${esc(n.href)}">${esc(n.label)}</a>`).join('')}
-      </nav>
+<body class="page-${esc(slug)}">
+  <a class="skip" href="#main">Skip to content</a>${intro ? introMarkup() : ''}
+${body}
+  <footer class="reach">
+    <div class="wrap reach-row">${content.home.reach.map((r) => `
+      <a class="reach-mark" href="${esc(r.href)}" aria-label="${esc(r.label)}"${r.kind === 'linkedin' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(r.icon, 'icon reach-icon')}</a>`).join('')}
     </div>
-  </header>
-
-  <main id="main">
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-say">
-          <h1>${headline(hero)}</h1>
-          <p class="hero-sub">${field(hero.subline)}</p>
-          <div class="hero-acts">
-            <a class="btn" href="${esc(hero.cta.href)}">${esc(hero.cta.label)}</a>
-            ${contact.links.map((l) => `<a class="link-alt" href="${esc(l.href)}">${esc(l.label)}</a>`).join('\n            ')}
-          </div>
-        </div>
-
-        <section class="plates" aria-labelledby="proof-h">
-          <h2 class="plates-head" id="proof-h">${esc(headings.plates)}</h2>
-          <ul class="plate-list" data-stagger>${proofHtml}
-          </ul>
-        </section>
-      </div>
-    </section>
-
-    <section class="work" aria-labelledby="work" data-reveal>
-      <div class="wrap">
-        <h2 id="work">${esc(headings.work)}</h2>
-        <ol class="cases" data-stagger>${workHtml}
-        </ol>
-      </div>
-    </section>
-
-    <section class="experience" aria-labelledby="experience" data-reveal>
-      <div class="wrap">
-        <h2 id="experience">${esc(headings.experience)}</h2>
-        <ul class="roles" data-stagger>${experienceHtml}
-        </ul>
-
-        <div class="also">
-          <h3 class="also-head">${esc(headings.also)}</h3>
-          <ul class="also-list" data-stagger>${alsoHtml}
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="about" aria-labelledby="about" data-reveal>
-      <div class="wrap about-grid">
-        <h2 id="about">${esc(headings.about)}</h2>
-        <div class="about-rail">
-          <img class="portrait" src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}" width="${meta.photo.width}" height="${meta.photo.height}" loading="lazy" decoding="async">
-        </div>
-        <div class="about-body">
-          <p class="about-text">${field(about.paragraph)}</p>
-          <p class="about-edu">${esc(meta.education.school)}, ${esc(meta.education.degree)}, class of ${esc(meta.education.classOf)}</p>
-        </div>
-      </div>
-    </section>
-
-    <footer class="contact" aria-labelledby="contact" data-reveal>
-      <div class="wrap">
-        <h2 id="contact">${esc(headings.contact)}</h2>
-        <div class="contact-acts">
-          <a class="btn" href="mailto:${esc(contact.email)}">${esc(hero.cta.label)}</a>${linksHtml}
-        </div>
-        <p class="contact-email"><a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></p>
-      </div>
-    </footer>
-  </main>
+  </footer>
 </body>
 </html>
 `;
 }
 
+/** The bar every page but the front one wears: a way home. */
+function topbar(page) {
+  return `  <header class="topbar">
+    <div class="wrap">
+      <a class="home-link" href="index.html"><span class="home-arrow" aria-hidden="true">&#8592;</span><span>${esc(page.backLabel)}</span></a>
+    </div>
+  </header>`;
+}
+
+// ---------------------------------------------------------------------------
+// The front page.
+// ---------------------------------------------------------------------------
+function renderHome(c = content) {
+  const { meta, home } = c;
+  const says = home.statements.map((line) => {
+    const accent = line.trim() === home.accent.trim() ? ' accent' : '';
+    return `
+          <span class="h1-line${accent}">${esc(line)}</span>`;
+  }).join('');
+
+  const doors = home.doors.map((d, i) => `
+        <a class="door" href="${esc(d.href)}" style="--n:${i}">
+          <span class="door-icon">${icon(d.icon)}</span>
+          <span class="door-label">${esc(d.label)}</span>
+        </a>`).join('');
+
+  const body = `  <main id="main" class="front">
+    <div class="wrap front-wrap">
+      <h1 class="front-h1">
+        <span class="front-name">${esc(home.name)}</span>
+        <span class="front-says">${says}
+        </span>
+      </h1>
+
+      <nav class="doors" aria-label="Where to go">${doors}
+      </nav>
+    </div>
+  </main>`;
+
+  return shell({
+    slug: 'home',
+    title: `${meta.name} — ${meta.tagline}`,
+    description: meta.description,
+    body,
+    intro: true,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// The four places. Phase A ships them as the same black room with a way back;
+// their contents land in the phases after this one.
+// ---------------------------------------------------------------------------
+function renderPlace(slug, c = content) {
+  const page = c.pages[slug];
+  const body = `${topbar(page)}
+
+  <main id="main" class="place">
+    <div class="wrap">
+      <h1 class="place-title">${esc(page.title)}</h1>
+      <p class="place-lead">${field(page.lead)}</p>
+    </div>
+  </main>`;
+
+  return shell({
+    slug,
+    title: `${page.title} — ${c.meta.name}`,
+    description: `${page.title} — ${c.meta.description}`,
+    body,
+  });
+}
+
+export const PAGES = {
+  'index.html': renderHome,
+  'projects.html': (c) => renderPlace('projects', c),
+  'experience.html': (c) => renderPlace('experience', c),
+  'about.html': (c) => renderPlace('about', c),
+  'hobbies.html': (c) => renderPlace('hobbies', c),
+};
+
+/** Back-compat for callers that only ever wanted the front page. */
+export const renderPage = renderHome;
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  await writeFile(join(root, 'index.html'), renderPage(content), 'utf8');
-  console.log('Wrote index.html from content.js');
+  for (const [file, render] of Object.entries(PAGES)) {
+    await writeFile(join(root, file), render(content), 'utf8');
+    console.log(`wrote ${file}`);
+  }
 }

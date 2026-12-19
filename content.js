@@ -1,8 +1,13 @@
 // Single source of truth for every word, link and media path on this site.
-// index.html is GENERATED from this file by tools/sync.mjs — never edit index.html.
+// The pages are GENERATED from this file by tools/sync.mjs — never edit the HTML.
 //
 // draft(...) marks a fact Aiden has not yet approved. Drafts render a visible
 // DRAFT mark and block the deploy gate (tools/gate.mjs) until they are resolved.
+//
+// Round 3 (2026-12-18, after Aiden's review with his dad): black ground, a
+// four-word hook, and a front page of four doors. The facts below did not
+// change — the long prose was cut down, because the charts now carry the
+// quantities and the sentences only have to say what the thing is.
 
 export const draft = (text) => ({ draft: true, text });
 export const textOf = (value) => (typeof value === 'string' ? value : value.text);
@@ -27,14 +32,12 @@ export function draftNodes(node, path = '', found = []) {
 export const content = {
   meta: {
     name: 'Aiden Lee',
-    // Browser tab. Sentence case, like the rest of the page.
-    tagline: 'Business, built with AI',
-    // The search result underneath it. Assembled from approved words only — his
-    // name, his education, and the hero subline he wrote.
+    tagline: 'Servant leader. Business solutions. Real results.',
     description:
-      'Aiden Lee \u2014 first-year business student at UC Davis, class of 2030. '
-      + 'I find what doesn\u2019t work, then build with AI until it does.',
+      'Aiden Lee — first-year business student at UC Davis, class of 2030. '
+      + 'I find what doesn’t work, then build with AI until it does.',
     email: 'aidenjl151@gmail.com',
+    linkedin: 'https://www.linkedin.com/in/aiden-lee-2b21a9345/',
     education: {
       school: 'University of California, Davis',
       degree: 'Business',
@@ -48,49 +51,91 @@ export const content = {
     },
   },
 
-  // Every heading on the page. These used to be hardcoded in sync.mjs, which
-  // broke the rule that all words live here — renaming a section is a content
-  // decision, not a code change.
-  headings: {
-    plates: 'What it added up to',
-    work: 'What I’ve worked on',
-    experience: 'Experience',
-    also: 'Also building',
-    about: 'About',
-    contact: 'Contact',
+  // ---- The hook ----------------------------------------------------------
+  // Four words, one at a time, on a blank black screen, then the front page.
+  // The last word is the one the headline finishes on, so it arrives already
+  // wearing the accent and hands straight off to “Real results.”
+  intro: {
+    words: ['Communication', 'Time management', 'AI', 'Results'],
+    accentLast: true,
+    skipLabel: 'Skip',
   },
 
-  // Signposts, not pages: every link jumps down this same scroll.
-  nav: [
-    { label: 'Work', href: '#work' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'About', href: '#about' },
-    { label: 'Contact', href: '#contact' },
-  ],
-
-  hero: {
-    // Aiden's own words, approved.
-    headline: 'Servant leader. Business solutions. Real results.',
-    // The tail of the headline carries the accent. Must appear in `headline`.
+  // ---- The front page ----------------------------------------------------
+  home: {
+    name: 'Aiden Lee',
+    statements: ['Servant leader.', 'Business solutions.', 'Real results.'],
     accent: 'Real results.',
-    subline:
-      'First-year business student at UC Davis, class of 2030. I find what doesn’t work, then build with AI until it does.',
-    cta: { label: 'Email me', href: 'mailto:aidenjl151@gmail.com' },
+    doors: [
+      { id: 'projects', label: 'Projects', href: 'projects.html', icon: 'stack' },
+      { id: 'experience', label: 'Experience', href: 'experience.html', icon: 'steps' },
+      { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait' },
+      { id: 'hobbies', label: 'Hobbies', href: 'hobbies.html', icon: 'shapes' },
+    ],
+    reach: [
+      { kind: 'email', icon: 'envelope', label: 'Email Aiden Lee', href: 'mailto:aidenjl151@gmail.com' },
+      { kind: 'linkedin', icon: 'linkedin', label: 'Aiden Lee on LinkedIn', href: 'https://www.linkedin.com/in/aiden-lee-2b21a9345/' },
+    ],
   },
 
+  // ---- The four places ---------------------------------------------------
+  pages: {
+    projects: {
+      title: 'Projects',
+      lead: 'Three things I built, and what each one actually did.',
+      backLabel: 'Aiden Lee',
+    },
+    experience: {
+      title: 'Experience',
+      lead: 'Where I have worked, and for how long.',
+      backLabel: 'Aiden Lee',
+      figuresHead: 'What it added up to',
+    },
+    about: {
+      title: 'About me',
+      lead: 'First-year business student at UC Davis, class of 2030.',
+      backLabel: 'Aiden Lee',
+    },
+    hobbies: {
+      title: 'Hobbies',
+      // Deliberately empty: Aiden is writing this one himself.
+      lead: 'This page is still being written.',
+      backLabel: 'Aiden Lee',
+    },
+  },
+
+  // Four counted figures. Each is drawn as squares that print their own key,
+  // so no two of them imply a shared axis. Where a figure belongs to a project
+  // or a role, it is drawn inside that panel; `home` is false for all of them
+  // now that the front page is doors rather than a proof strip.
   proof: [
-    { value: '25k+', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
-    { value: '350+', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
-    { value: '21', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
-    { value: '100+', label: 'students trained as Student Ambassador', note: '' },
+    { id: 'views', value: '25k+', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
+    { id: 'audience', value: '350+', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
+    { id: 'blood', value: '21', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
+    { id: 'students', value: '100+', label: 'students trained as Student Ambassador', note: '' },
   ],
 
+  // ---- Projects ----------------------------------------------------------
+  // `short` is what the page says; the longer consultant-style fields are kept
+  // because they are approved and true, and because the charts are drawn from
+  // them. They are not rendered — Aiden asked for fewer words.
   work: [
     {
       id: 'spoka',
       title: 'Spoka',
       context: 'AI speech therapy startup',
       dates: 'Jun. 2026 – present',
+      icon: 'speech',
+      short:
+        'An AI tool for the speech practice children do at home, built alongside two licensed therapists. The v1 generates practice words and sends a session summary to the child’s therapist.',
+      chart: {
+        kind: 'pivot',
+        fromHead: 'The bet',
+        from: 'Replace expensive in-person sessions.',
+        toHead: 'What shipped',
+        to: 'A companion for the practice between sessions.',
+        moved: 'Two licensed SLPs moved the target: the gap that mattered was the practice between appointments, not the price of the appointment.',
+      },
       answer:
         'Set out to replace expensive in-person speech therapy. Shipped something better aimed: a tool that works alongside licensed therapists on the practice between sessions.',
       problem:
@@ -101,6 +146,7 @@ export const content = {
         'My starting bet was that the bottleneck was the cost of in-person sessions, so the plan was to replace them. Working with two licensed SLPs moved the target: the gap that mattered was the practice happening between appointments, not the price of the appointment. I shifted Spoka from a replacement to a companion, which is also why v1 simulates practice sessions without recording audio — capture stays gated on legal review before any child’s voice is stored.',
       impact:
         'In beta. v1 fully developed, with two licensed SLPs advising and giving feedback.',
+      status: 'In beta',
       media: {
         src: 'assets/spoka-v1.png',
         alt: 'Spoka v1 on a phone: a practice card reading “A bird hid in the bush.” with a “Hear it again” button, and below it a self-rating prompt — “How did that go?” — offering Got it, Close, and Not yet.',
@@ -114,6 +160,10 @@ export const content = {
       title: 'Mr. Money’s Business Academy',
       context: 'YouTube series',
       dates: 'May 2025 – present',
+      icon: 'play',
+      short:
+        'A YouTube series explaining how business actually works to younger audiences, using memes and animation. The shorts carried it — reach turned out to be a timing problem more than a content problem.',
+      chart: { kind: 'figure', proof: 'views' },
       answer: '25k+ total views and 90+ subscribers, driven mostly by shorts.',
       problem:
         'Younger audiences are not taught how business actually works in a format they will choose to watch.',
@@ -122,13 +172,12 @@ export const content = {
       thinking:
         'The shorts carried the channel. They worked because the memes and audio were used while they were still trending — reach turned out to be a timing problem more than a content problem.',
       impact: '90+ subscribers, 25k+ total views.',
+      status: '25k+ views',
       media: {
         src: 'assets/mr-money.png',
         alt: 'Mr. Money, the series’ mascot: a smiling gold coin wearing a navy baseball cap with a yellow M.',
         width: 600,
         height: 622,
-        // Flat artwork on a white field, not a photograph: drop it onto the
-        // paper without a frame instead of printing a white square.
         cutout: true,
       },
       link: { label: 'Watch the channel', href: 'https://www.youtube.com/@Mr.MoneysBusinessAcademy' },
@@ -138,6 +187,10 @@ export const content = {
       title: '“Dishonest Honesty is Honestly Dishonest”',
       context: 'TEDx Moreau Catholic High School',
       dates: 'Mar. 2026',
+      icon: 'mic',
+      short:
+        'A talk on how constantly we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognising any of it as dishonesty. Given to a 350+ person audience and published on the official TEDx channel.',
+      chart: { kind: 'figure', proof: 'audience' },
       answer:
         'Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.',
       problem:
@@ -146,6 +199,7 @@ export const content = {
       thinking:
         'In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.',
       impact: '350+ attendees. Published on the official TEDx YouTube channel, 100+ views.',
+      status: '350+ in the room',
       media: {
         src: 'assets/tedx-still.jpg',
         alt: 'Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”.',
@@ -156,48 +210,78 @@ export const content = {
     },
   ],
 
+  // ---- Experience --------------------------------------------------------
+  // `from`/`to` are the same approved dates in a form the timeline can draw.
+  // `to: null` means present.
   experience: [
     {
+      id: 'wildlife',
       role: 'Co-founder',
       org: 'Wildlife Protection Startup',
       dates: 'Jan. 2026 – present',
+      from: '2026-01', to: null,
+      icon: 'house',
       detail:
-        'Partnered with a former VP of Marketing at Instagram, building a service that sprays fire retardant around homes. Infrastructure gap analysis, go-to-market strategy, and an AI-prototyped website with live geocoding.',
+        'Partnered with a former VP of Marketing at Instagram on a service that sprays fire retardant around homes. I did the infrastructure gap analysis, the go-to-market strategy, and an AI-prototyped website with live geocoding.',
     },
     {
+      id: 'bodit',
       role: 'International Marketing Specialist',
       org: 'Bodit',
       dates: 'Jun. 2025 – present',
+      from: '2025-06', to: null,
+      icon: 'globe',
       detail:
         'Remote, with a Korea-based company making AI collars that measure cow health. Helped double LinkedIn engagement over four months.',
+      chart: { kind: 'multiple', times: 2, of: 'LinkedIn engagement', over: 'four months' },
     },
     {
+      id: '180dc',
       role: 'Consultant',
       org: '180 Degrees Consulting',
       dates: 'Oct. 2026 – present',
+      from: '2026-10', to: null,
+      icon: 'deck',
       detail: 'Mock consulting strategy for Duolingo to improve its math section.',
     },
     {
+      id: 'red-cross',
       role: 'Organizer',
       org: 'American Red Cross Blood Drive for Minorities',
       dates: 'Sep. 20, 2025',
-      detail: 'Promoted by the Hayward City government.',
+      from: '2025-09', to: '2025-09',
+      icon: 'drop',
+      detail: 'A blood drive promoted by the Hayward City government.',
+      chart: { kind: 'figure', proof: 'blood' },
     },
     {
+      id: 'tutor',
       role: 'Private Tutor',
       org: 'Private Tutor',
       dates: 'Mar. 2025 – present',
+      from: '2025-03', to: null,
+      icon: 'book',
       detail: 'Middle school math. Raised grades by several percentage points.',
     },
   ],
+
+  // Figures that belong to the experience side but not to one listed role.
+  experienceFigures: ['students'],
 
   alsoBuilding: [
     { name: 'Comedicate', detail: 'An app helping patients communicate with doctors in 10+ languages.' },
   ],
 
   about: {
+    // Two sentences. The long version lived here until round 3.
     paragraph:
-      'I am a first-year business student at UC Davis, class of 2030. Most of what I do starts the same way: I find something that does not work for the people stuck with it, then build until it does. Right now that means Spoka, an AI speech practice tool built alongside licensed therapists, and a wildlife protection service with a former VP of Marketing at Instagram. I work fast, I show up on time, and I would rather ship a real v1 than describe a perfect one.',
+      'I find something that does not work for the people stuck with it, then build until it does. Right now that means Spoka, an AI speech practice tool built with licensed therapists, and a wildlife protection service with a former VP of Marketing at Instagram.',
+    closing: 'I work fast, I show up on time, and I would rather ship a real v1 than describe a perfect one.',
+    guiding: [
+      { word: 'Driven', icon: 'steps' },
+      { word: 'Punctual', icon: 'clock' },
+      { word: 'Creative', icon: 'shapes' },
+    ],
   },
 
   contact: {

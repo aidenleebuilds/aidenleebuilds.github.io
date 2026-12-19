@@ -1,10 +1,16 @@
 // Full-page screenshots at the two sizes the brief gates every phase on.
-// Waits for fonts, lazy images and the hero entrance to finish first — otherwise
-// the capture shows a half-animated page and lies about the design.
+//
+//   node tools/shot.mjs <outdir> [page.html ...]
+//
+// Waits for fonts, lazy images, the hook and the page entrance to finish first —
+// otherwise the capture photographs a half-animated page and lies about the
+// design.
 import { serve } from './serve.mjs';
 import { render } from '../test/browser.mjs';
 
-const OUT = process.argv[2] ?? '.';
+const [out = '.', ...rest] = process.argv.slice(2);
+const pages = rest.length ? rest
+  : ['index.html', 'projects.html', 'experience.html', 'about.html', 'hobbies.html'];
 const SIZES = [{ name: 'desktop-1440x900', width: 1440, height: 900 },
                { name: 'phone-390x844', width: 390, height: 844 }];
 
@@ -14,9 +20,13 @@ const SETTLE = `(async () => {
   await Promise.all([...document.images].filter((i) => !i.complete)
     .map((i) => i.decode().catch(() => {})));
 
+  // The hook owns the first three seconds of the front page. Wait it out, then
+  // let the entrance it hands off to finish.
+  const intro = document.querySelector('.intro');
+  if (intro) await new Promise((r) => setTimeout(r, Number(intro.dataset.total) + 120));
+
   // Sections reveal as they are scrolled to, so a capture taken from the top
-  // would photograph four empty boxes. Walk the whole page first to trigger
-  // every observer, then come back and let the motion finish.
+  // would photograph empty boxes. Walk the page first, then come back.
   const step = Math.round(innerHeight * 0.75);
   for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
     window.scrollTo({ top: y, behavior: 'instant' });
@@ -31,10 +41,13 @@ const SETTLE = `(async () => {
 })()`;
 
 const server = await serve(0, process.cwd());
-for (const s of SIZES) {
-  const file = `${OUT}/${s.name}.png`;
-  const { value } = await render(`${server.origin}/index.html`,
-    { ...s, screenshot: file, script: SETTLE });
-  console.log(`wrote ${file} (page height ${value}px)`);
+for (const page of pages) {
+  const slug = page.replace(/\.html$/, '');
+  for (const s of SIZES) {
+    const file = `${out}/${slug}-${s.name}.png`;
+    const { value } = await render(`${server.origin}/${page}`,
+      { ...s, screenshot: file, script: SETTLE });
+    console.log(`wrote ${file} (page height ${value}px)`);
+  }
 }
 server.close();

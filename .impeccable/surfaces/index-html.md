@@ -1,57 +1,58 @@
 ---
-version: 1
+version: 2
 slug: "index-html"
 primary_target: "index.html"
-related_targets: []
+related_targets: ["projects.html", "experience.html", "about.html", "hobbies.html"]
 ---
 
-# Surface brief — index.html
+# Surface brief — the site
 
-Scope: the whole one-page portfolio (hero, proof, selected work, experience, about, contact).
+Scope: five pages. A front page of four doors, and a room behind each door
+(projects, experience, about me, hobbies).
 Mode: Persuade. Audience: recruiters and club leads who skim, plus investors looking at Spoka.
 Job: the visitor emails him. One action, repeated, never competed with.
-Proof: four counted figures, three cases written answer-first, seven roles, two things in progress.
+Proof: four counted figures, three projects, five roles, one thing in progress.
 Constraints: static HTML/CSS/JS, no build step, GitHub Pages, content.js is the only source of
 words, JS-off must read as a plain column, reduced motion still frames, 200% text, 390px primary.
 
-## Direction contract
+## Direction contract — round 3 (2026-12-18)
 
-**THESIS:** This page argues with its own numbers instead of listing them. Every figure on it is
-drawn as a flat two-ink plate that carries the quantity in its shape, so "analytical" is
-demonstrated rather than claimed. It refuses the student-portfolio default: warm paper, a serif
-headline, a row of big numbers with small tracked labels above them.
+**THESIS:** This site argues with its own numbers instead of listing them, and it says each thing
+once. Every figure is drawn as a flat counted plate that carries the quantity in its shape, and
+the prose beside it is one or two sentences — because the drawing is already making the argument.
+It refuses the student-portfolio default: a warm paper wall of text, a serif headline, a row of
+big numbers with small tracked labels above them.
 
-**OWN-WORLD:** Chalk-white board, not cream. Ink black for type and chart marks. One structural
-blue owning large flat areas — plate fields, rules, the figures themselves — and the same blue as
-the only solid fill on the page, which is the email action. No gradients, no third hue, no
-hairline-and-eyebrow editorial furniture. Hand-inked condensed caps at display scale over a rule;
-spaced caps with tabular lining figures for captions. Charts are flat blocks, bars and stepped
-squares with their figure set at the end of the mark, never a library's default rendering.
+**OWN-WORLD:** Night Board — the chalk board of round 2 with the lights off. Black ground
+(#0A0B0D), chalk type (#F2F4F1), one structural blue (#5C8CFF) lifted to carry on black. No
+gradients, no third hue, no hairline-and-eyebrow editorial furniture. Hand-inked condensed caps at
+display scale; one hand-authored icon geometry — a 48-unit square, 2.5-unit chalk strokes, square
+ends — used for the doors, the projects, the roles and the two reach marks alike. Charts are flat
+counted squares with their figure set at the end of the mark, never a library's default rendering.
 
-**STORY:** He finds what does not work, bets on why, lets evidence move the target, and ships a
-working v1. The visitor understands that in one viewport, believes it by the time the Spoka plate
-has shown the bet it abandoned beside the one that held, and emails him.
+**STORY:** Four words on a black screen name what he is good at. Then his name, the three
+statements, and four doors. Behind each door the claim is drawn rather than described. The visitor
+understands him in four seconds and emails him from the bottom of whatever page they stopped on.
 
-**FIRST VIEWPORT:** Legend bar — name left, school right — over a full-measure rule. Headline in
-hand-inked condensed caps at roughly 72px desktop, three lines, underscored by a 6px blue rule.
-Subline at 18px to a 48ch measure beneath it. The email action as the only solid blue block,
-with LinkedIn as a quiet underlined link beside it. To the right, one authored plate of the four
-counted figures as flat blue and ink marks, each labelled with its own unit so no false shared
-axis is implied. The first four case names band the bottom edge.
+**FIRST VIEWPORT:** A blank black screen that fades through COMMUNICATION, TIME MANAGEMENT, AI,
+RESULTS — one at a time, never two at once, the last one already wearing the accent — and hands
+off to the front page: his name in hand-inked condensed caps over a blue rule, the three
+statements under it with "Real results." in blue, four icon doors in a row, and the envelope and
+the LinkedIn mark alone at the very bottom. Nothing else is on the front page.
 
-**FORM:** Challenger, chosen by Aiden over the assigned lead. The roll assigned candidate 3 of
-seven grounded directions (risograph student press) in re-roll round 1; the Du Bois data
-portraits challenger beat it on both audience identification and product clarity, and Aiden
-picked it with the steer "swap the blues and whites". Materials translated: the world's aged
-cream board becomes a chalk-white ground, and its crimson/gold/emerald palette collapses to one
-structural blue, per the brief's standing commitment to a minimal palette.
+**FORM:** Challenger, chosen by Aiden on 2026-12-18 after reviewing round 2 with his dad, a UI/UX
+designer. The hub-and-rooms structure and the four-word hook are his own steer and knowingly
+invert two lines of the original brief (nobody clicks through to reach the projects; animation
+only where it matters most). The mitigations are build-time: the hook is skippable by any click or
+key, never replays when you come back from a room, is never shown at all under reduced motion or
+with JS off, and owns its own removal from an inline script so no reader can be stranded behind it.
 SEED REFERENCE: seed:3b96edb8e9851e61
 
-**FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
+**FINISH:** "unreviewed and undocumented is unfinished; this build ends with the finish review, the
+verdict, DESIGN.md, and every shipping raster carrying its provenance"
 
 ## Open decisions
 
-- The display face is not yet chosen; it must be a hand-inked condensed with real character,
-  self-hosted as one woff2, and must not be a system display face.
-- Whether the Spoka plate's superseded bet stays visible at 390px or collapses to a two-state
-  toggle is a build-time call, decided on the phone capture.
+- Hobbies is deliberately empty until Aiden writes it. The door still opens; the room says so.
+- Whether the four counted figures also deserve a presence on the front page, now that the proof
+  strip lives one click deep inside the rooms.
