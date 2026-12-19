@@ -239,3 +239,23 @@ test('a plate inside a panel is drawn on arrival, not left waiting for a scroll'
   assert.equal(value.lit, value.total,
     `${value.total - value.lit} of ${value.total} squares are still invisible`);
 });
+
+test('about: the words run the full measure, ending where their rule ends', async () => {
+  const { value } = await room('about.html', {
+    width: 1440,
+    script: `(async () => {
+      await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+      const row = document.querySelector('.words').getBoundingClientRect();
+      const rule = document.querySelector('.words-block .figures-head').getBoundingClientRect();
+      const boxes = [...document.querySelectorAll('.word')]
+        .map((w) => Math.round(w.getBoundingClientRect().width));
+      return { rowRight: Math.round(row.right), ruleRight: Math.round(rule.right),
+               rowLeft: Math.round(row.left), ruleLeft: Math.round(rule.left), boxes };
+    })()`,
+  });
+  assert.ok(Math.abs(value.rowRight - value.ruleRight) <= 1,
+    `the words stop at ${value.rowRight}px but their rule runs to ${value.ruleRight}px`);
+  assert.equal(value.rowLeft, value.ruleLeft, 'the words do not start where their rule starts');
+  const [min, max] = [Math.min(...value.boxes), Math.max(...value.boxes)];
+  assert.ok(max - min <= 1, `the boxes are uneven: ${value.boxes.join(', ')}`);
+});

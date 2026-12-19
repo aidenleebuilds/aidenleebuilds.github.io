@@ -550,8 +550,10 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .words {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: clamp(1rem, 3vw, 1.75rem);
+  /* Full measure, so the row ends where the rule above it ends. A max-width
+     here left the last box short of the edge and made the section look
+     unfinished. */
   grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
-  max-width: 62rem;
 }
 .word {
   display: grid; justify-items: center; gap: 0.75rem;
