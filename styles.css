@@ -47,17 +47,15 @@
   --intro-step: 1000ms;
   --intro-out: 520ms;
   --intro-total: 4520ms;
-  /* The flanking words are placed by their INNER EDGE, not their centre:
-     translateX(50% + gap) puts a word's left edge at `gap` right of the middle
-     of the screen whatever that word happens to be. A fixed offset cannot do
-     this — it would hold COMMUNICATION half off the screen and drop AI off it
-     entirely — and the four words here are 2 to 15 letters long. */
-  --intro-gap: 34vw;
-  --intro-off: 78vw;
-  --intro-side: 0.88;
-  --intro-depth: -300px;
-  --intro-depth-far: -820px;
-
+  /* The four places a word can be on the ring: front, left, back, right. A
+     true cylinder would put the sides at exactly 90 degrees, where a flat word
+     is edge-on and unreadable, so the sides are turned 50 and the back is a
+     real half-turn — the same closed loop, with the two positions that matter
+     chosen rather than fallen into. */
+  --ring-gap: 30vw;
+  --ring-side-z: -280px;
+  --ring-back-z: -780px;
+  --ring-tilt: 6deg;
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
 
@@ -118,15 +116,12 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .icon { width: 100%; height: auto; display: block; color: inherit; }
 
 /* ---- The hook -----------------------------------------------------------
-   COMMUNICATION, TIME MANAGEMENT, AI, RESULTS — on a carousel rather than a
-   stack of fades. One word holds the centre square-on while the next waits to
-   its right and the last one leaves to its left, both of them turned away in
-   perspective and dimmed to a fifth, so you can always see where you are in
-   the sequence and where it is going.
-
-   Every word runs the SAME keyframes, three steps long, each one delayed a
-   step behind the one before it. That is what makes the carousel move as one
-   piece: nothing is choreographed per word, the offset does all of it.
+   COMMUNICATION, TIME MANAGEMENT, AI, RESULTS, mounted on the four faces of a
+   cylinder that turns a quarter at a time. One face is square on at the front
+   and full strength; the two at its sides are steeply foreshortened and dim;
+   the one opposite is seen THROUGH the ring from behind, mirrored and nearly
+   out. Nothing is choreographed per word — each word is simply bolted to the
+   ring at its own angle, and the ring turns.
 
    It is display:none until the inline boot script adds .js-intro to <html>,
    which it only does when JS is running and the reader has not asked for
@@ -141,8 +136,9 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   z-index: 50;
   place-items: center;
   background: var(--board);
-  overflow: hidden;           /* the words off to the sides are clipped, not scrolled */
-  /* Close enough to read as depth rather than as a flat slide. */
+  overflow: hidden;           /* the ring is clipped at the edges, not scrolled */
+  /* Close enough that the ring reads as a solid turning thing rather than as
+     four cards on a flat plane. */
   perspective: 1000px;
   animation: intro-leave var(--intro-out) var(--ease) both
              calc(var(--intro-total) - var(--intro-out));
@@ -155,63 +151,41 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   grid-template-areas: "word";
   place-items: center;
   width: 100%;
-  /* The ring the words sit on, tipped a few degrees so it reads as a band seen
-     slightly from above rather than as a row of flat cards. */
-  transform: rotateX(7deg);
+  /* The ring itself, tipped a few degrees so it reads as a band seen slightly
+     from above. It does not turn — the words travel around it. */
+  transform: rotateX(var(--ring-tilt));
   transform-style: preserve-3d;
 }
-.intro-word,
-.intro-edge {
+
+.intro-word {
   grid-area: word;
   font-family: var(--display);
   font-weight: 800;
   text-transform: uppercase;
   /* Capped against the screen so the longest word — TIME MANAGEMENT — still
-     fits on one line on a phone; the carousel cannot let a word wrap, because
-     a second line would change the height everything else is centred on. */
+     fits on one line on a phone; a word on the ring cannot wrap, because a
+     second line would change the height everything turns around. */
   font-size: min(clamp(2rem, 8vw, 6rem), 9vw);
   line-height: 1;
   letter-spacing: 0.005em;
   text-align: center;
   white-space: nowrap;
-  opacity: 0;
-  /* Three steps long, one step apart. The first word's delay is negative, so
-     it is already waiting on deck when the page opens and turns straight in. */
-  animation: intro-spin calc(var(--intro-step) * 4) var(--ease) both
-             calc((var(--n) - 1) * var(--intro-step));
+  /* Every word makes the same trip — front, left, back, right, front — and
+     they are simply a step apart on it. The negative delay starts each one
+     already at its own place in the loop, and nothing is written per word. */
+  animation: ring-face calc(var(--intro-step) * 4) var(--ease) infinite both
+             calc((var(--n) - 4) * var(--intro-step));
 }
-/* A phone has less room beside the word being read, so the flanking words sit
-   a little further out and turn down smaller. */
-@media (max-width: 48rem) {
-  :root { --intro-gap: 40vw; --intro-off: 86vw; --intro-side: 0.74;
-          --intro-depth: -220px; --intro-depth-far: -600px; }
-}
-
-/* The last word has nowhere to go: it holds the centre until the overlay
-   itself leaves, rather than sliding off to a page that is not there yet.
-   Keyed off a class, not :last-child — the edge words sit after it in the
-   markup, so :last-child stopped matching anything the moment they arrived. */
-.intro-word.is-final { animation-name: intro-spin-last; }
-
-/* The two edge words close the wheel: the last word is already sitting to the
-   left of the first when the page opens, and the first is waiting to the right
-   of the last when it closes. Neither ever turns into the centre — the centre
-   is taken by the real one. They set their animation in longhand because the
-   shorthand above resolves a delay from --n, which an edge word does not have;
-   left to inherit it, the whole property is thrown away and they never run. */
-.intro-edge {
-  animation-name: none;
-  animation-duration: calc(var(--intro-step) * 4);
-  animation-delay: 0s;
-  animation-timing-function: var(--ease);
-  animation-fill-mode: both;
-}
-.intro-edge.is-prev { animation-name: intro-edge-prev; }
-.intro-edge.is-next { animation-name: intro-edge-next; }
-.intro-edge.accent { color: var(--blue); }
-/* The last word is the one the headline finishes on, so it arrives already
+/* The last word is the one the headline finishes on, so it comes round already
    wearing the accent and hands straight off to “Real results.” */
 .intro-word.accent { color: var(--blue); }
+
+/* A phone has a smaller screen but the same word lengths, so the sides sit
+   further out in relative terms and the back sits closer — a deep back on a
+   small screen is just a smudge. */
+@media (max-width: 48rem) {
+  :root { --ring-gap: 38vw; --ring-side-z: -200px; --ring-back-z: -520px; }
+}
 
 .intro-skip {
   position: absolute;
@@ -227,48 +201,25 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 }
 .intro-skip:hover { color: var(--ink); border-color: var(--ink); }
 
-/* Four steps: on deck (right), centre, just gone (left), away. Every word runs
-   this, one step apart, so each slot is occupied for a whole step and the three
-   visible words hold still together between turns. The 8% in front of each
-   boundary is the turn itself — a quarter of a step moving, three quarters
-   still, which is what makes it readable rather than restless.
-
-   25% / 50% / 75% are the step boundaries; a word must still be sitting in its
-   slot when it reaches one, or it drifts out from under the word it is meant to
-   be flanking. */
-@keyframes intro-spin {
-  0%    { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
-  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
-  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
-  33%   { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
-  50%   { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
-  58%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
-  75%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
-  83%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
-  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
-}
-/* Sitting to the left of the first word from the very first frame, and leaving
-   on the same turn every other word leaves on. */
-@keyframes intro-edge-prev {
-  0%    { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
-  25%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
-  33%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
-  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
-}
-/* Arriving to the right of the last word on the last turn, and holding there
-   while the overlay leaves — the wheel is still going, the page just opens. */
-@keyframes intro-edge-next {
-  0%    { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
-  75%   { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
-  83%   { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
-  100%  { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
-}
-@keyframes intro-spin-last {
-  0%    { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
-  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
-  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
-  33%   { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
-  100%  { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
+/* Front, left, back, right, front. Held for three quarters of a step, turned
+   in the last quarter. Every keyframe carries the same five transform
+   functions in the same order, which is what lets the browser interpolate
+   between them instead of cutting; translateX and translateZ commute, so
+   together they simply place the word on the ring, and the inner translateX
+   sits LAST so it is applied before the scale and shifts by half the SCALED
+   width. The back is a real half-turn, so that word is read from behind —
+   mirrored, far away, and almost out. */
+@keyframes ring-face {
+  0%,   18.75% { opacity: 1;
+                 transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
+  25%,  43.75% { opacity: 0.3;
+                 transform: translateX(calc(-1 * var(--ring-gap))) translateZ(var(--ring-side-z)) rotateY(50deg) scale(0.86) translateX(-50%); }
+  50%,  68.75% { opacity: 0.12;
+                 transform: translateX(0px) translateZ(var(--ring-back-z)) rotateY(180deg) scale(0.92) translateX(0%); }
+  75%,  93.75% { opacity: 0.3;
+                 transform: translateX(var(--ring-gap)) translateZ(var(--ring-side-z)) rotateY(-50deg) scale(0.86) translateX(50%); }
+  100%         { opacity: 1;
+                 transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
 }
 @keyframes intro-leave {
   from { opacity: 1; }

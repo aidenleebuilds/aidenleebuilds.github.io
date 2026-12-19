@@ -274,50 +274,78 @@ test('the envelope and the LinkedIn mark sit at the very bottom', async () => {
   }
 });
 
-test('the wheel has no ends: the last word flanks the first, and the first the last', async () => {
+test('the ring has no ends, and the word opposite shows through from behind', async () => {
   const { value } = await home({
+    width: 1440,
     script: `(async () => {
       const step = parseFloat(getComputedStyle(document.documentElement)
         .getPropertyValue('--intro-step'));
       const centre = innerWidth / 2;
-      const read = (sel) => {
-        const el = document.querySelector(sel);
-        if (!el) return null;
+      const snap = () => [...document.querySelectorAll('.intro-word')].map((el) => {
         const r = el.getBoundingClientRect();
+        const t = getComputedStyle(el).transform;
+        const m = t.startsWith('matrix3d') ? t.slice(9, -1).split(',').map(Number) : null;
         return { text: el.textContent.trim(),
                  opacity: Number(getComputedStyle(el).opacity),
                  offset: Math.round((r.left + r.width / 2) - centre),
-                 onScreen: Math.round(Math.min(r.right, innerWidth) - Math.max(r.left, 0)) };
-      };
-      // Mid-hold on the FIRST word: the wheel's tail should be on its left.
+                 onScreen: Math.round(Math.min(r.right, innerWidth) - Math.max(r.left, 0)),
+                 z: m ? Math.round(m[14]) : 0,
+                 mirrored: m ? m[0] < 0 : false };
+      });
       await new Promise((r) => setTimeout(r, step * 0.6));
-      const opening = { prev: read('.intro-edge.is-prev'), first: read('.intro-word') };
-      // Mid-hold on the LAST word: the wheel's head should be on its right.
+      const opening = snap();
       await new Promise((r) => setTimeout(r, step * 3));
-      const closing = { next: read('.intro-edge.is-next'),
-                        last: read('.intro-word.is-final') };
+      const closing = snap();
       return { opening, closing };
     })()`,
   });
-  const words = content.intro.words;
 
-  const { prev, first } = value.opening;
-  assert.ok(prev, 'there is no word closing the wheel on the left');
-  assert.equal(prev.text, words.at(-1), `the word left of the first one reads “${prev.text}”`);
-  assert.ok(first.opacity > 0.9, 'the first word is not the one being read');
-  assert.ok(prev.opacity > 0.05 && prev.opacity < 0.5, `it is at opacity ${prev.opacity}`);
-  assert.ok(prev.offset < -100, `it sits at ${prev.offset}px, not off to the left`);
-  assert.ok(prev.onScreen >= 30, `only ${prev.onScreen}px of it is on screen`);
+  // Front, left, back, right — and which word is in each place at each moment.
+  const places = (snap) => ({
+    front: snap.findIndex((w) => w.opacity > 0.9),
+    back: snap.findIndex((w) => w.mirrored),
+  });
 
-  const { next, last } = value.closing;
-  assert.ok(next, 'there is no word closing the wheel on the right');
-  assert.equal(next.text, words[0], `the word right of the last one reads “${next.text}”`);
-  assert.ok(last.opacity > 0.9, 'the last word is not the one being read');
-  assert.ok(Math.abs(last.offset) <= 2,
-    `the last word has slid ${last.offset}px off centre — it must hold while the hook leaves`);
-  assert.ok(next.opacity > 0.05 && next.opacity < 0.5, `it is at opacity ${next.opacity}`);
-  assert.ok(next.offset > 100, `it sits at ${next.offset}px, not off to the right`);
-  assert.ok(next.onScreen >= 30, `only ${next.onScreen}px of it is on screen`);
+  for (const [when, snap, frontIdx] of [
+    ['opening', value.opening, 0],
+    ['closing', value.closing, 3],
+  ]) {
+    const p = places(snap);
+    assert.equal(p.front, frontIdx,
+      `at the ${when}, “${snap[p.front]?.text}” is being read, not “${snap[frontIdx].text}”`);
+
+    const n = snap.length;
+    const left = snap[(frontIdx - 1 + n) % n];
+    const right = snap[(frontIdx + 1) % n];
+    const back = snap[(frontIdx + 2) % n];
+
+    // The ring closes: the word before the first one is the LAST one.
+    assert.ok(left.offset < -100, `at the ${when}, “${left.text}” is not off to the left`);
+    assert.ok(right.offset > 100, `at the ${when}, “${right.text}” is not off to the right`);
+    for (const [side, w] of [['left', left], ['right', right]]) {
+      assert.ok(w.opacity > 0.05 && w.opacity < 0.5,
+        `at the ${when}, the word on the ${side} is at opacity ${w.opacity}`);
+      assert.ok(w.onScreen >= 30,
+        `at the ${when}, only ${w.onScreen}px of “${w.text}” is on screen`);
+      // Not a fixed depth: the half-width shift that makes short and long words
+      // peek alike happens inside the rotation, so a wide word wins some of its
+      // Z back. What has to hold is the ORDER — front, then the sides, then the
+      // back — and that is width-independent.
+      assert.ok(w.z < -30, `at the ${when}, “${w.text}” turns away without going away`);
+    }
+
+    // And the one opposite is seen THROUGH the ring: mirrored, far back, faint.
+    assert.equal(p.back, (frontIdx + 2) % n,
+      `at the ${when}, “${back.text}” should be the one at the back`);
+    assert.ok(back.mirrored, `at the ${when}, “${back.text}” is not reversed`);
+    assert.ok(back.z < Math.min(left.z, right.z),
+      `at the ${when}, the back word (z ${back.z}) is not further away than both `
+      + `sides (z ${left.z}, ${right.z})`);
+    assert.ok(back.opacity > 0.03 && back.opacity < 0.2,
+      `at the ${when}, the back word is at opacity ${back.opacity} — it must be a hint, `
+      + 'not hidden and not competing with the word being read');
+    assert.ok(back.onScreen >= 30, `at the ${when}, the back word is not actually visible`);
+  }
 });
 
 test('the hook has real depth: the flanking words are further away, not just turned', async () => {
@@ -351,7 +379,7 @@ test('the hook has real depth: the flanking words are further away, not just tur
     `the word being read sits at z ${value.centre.z} instead of square on at the front`);
   for (const [side, w] of [['before', value.prev], ['next', value.next]]) {
     assert.ok(!w.flat, `the word ${side} is on a flat plane, not the ring`);
-    assert.ok(w.z < -80,
+    assert.ok(w.z < -30,
       `the word ${side} sits at z ${w.z} — it turns away without ever going away`);
   }
 });

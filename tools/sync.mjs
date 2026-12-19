@@ -112,23 +112,19 @@ const INTRO_TOTAL = 4520;   // keep in step with --intro-total in styles.css
 
 function introMarkup() {
   const { words, accentLast, skipLabel } = content.intro;
-  const last = words.length - 1;
-  const accentOf = (i) => (accentLast && i === last ? ' accent' : '');
-
+  // The ring in styles.css is a closed cylinder of four faces, which is what
+  // lets the word opposite show through from behind. Four is written into its
+  // keyframes, so a fifth word has to be a deliberate change there too.
+  if (words.length !== 4) {
+    throw new Error(`sync: the hook's ring is built for 4 words, not ${words.length} — `
+      + 'update the ring-spin and ring-face keyframes in styles.css to match');
+  }
   const spans = words.map((w, i) => `
-      <span class="intro-word${accentOf(i)}${i === last ? ' is-final' : ''}" style="--n:${i}">${esc(w)}</span>`).join('');
-
-  // The wheel has no ends: the last word is already sitting to the left of the
-  // first one when the page opens, and the first is waiting to the right of the
-  // last when it closes. These two are the same words again, so they are marked
-  // as the edges and never counted as part of the sequence.
-  const edges = `
-      <span class="intro-edge is-prev${accentOf(last)}">${esc(words[last])}</span>
-      <span class="intro-edge is-next${accentOf(0)}">${esc(words[0])}</span>`;
+      <span class="intro-word${accentLast && i === words.length - 1 ? ' accent' : ''}" style="--n:${i}">${esc(w)}</span>`).join('');
 
   return `
   <div class="intro" data-total="${INTRO_TOTAL}">
-    <p class="intro-words" aria-hidden="true">${spans}${edges}
+    <p class="intro-words" aria-hidden="true">${spans}
     </p>
     <button class="intro-skip" type="button">${esc(skipLabel)}</button>
   </div>`;
