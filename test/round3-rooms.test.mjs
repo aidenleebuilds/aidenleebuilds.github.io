@@ -279,3 +279,26 @@ test('about: the words run the full measure, ending where their rule ends', asyn
   const [min, max] = [Math.min(...value.boxes), Math.max(...value.boxes)];
   assert.ok(max - min <= 1, `the boxes are uneven: ${value.boxes.join(', ')}`);
 });
+
+test('hobbies: a sentence holds one line on a desktop, not a paragraph break', async () => {
+  for (const width of [1440, 1280]) {
+    // ?nojs=1 leaves every panel open, so all five sentences are laid out and
+    // measurable in one pass instead of only whichever tab happens to be up.
+    const { value } = await room('hobbies.html?nojs=1', {
+      width,
+      script: `(async () => {
+        await document.fonts.ready;
+        return [...document.querySelectorAll('.panel-say')].map((p) => ({
+          id: p.closest('.panel').id,
+          lines: Math.round(p.getBoundingClientRect().height
+            / parseFloat(getComputedStyle(p).lineHeight)),
+          text: p.textContent.trim().slice(0, 40),
+        }));
+      })()`,
+    });
+    for (const p of value) {
+      assert.equal(p.lines, 1,
+        `at ${width}px “${p.id}” runs to ${p.lines} lines: ${p.text}…`);
+    }
+  }
+});

@@ -319,3 +319,39 @@ test('the wheel has no ends: the last word flanks the first, and the first the l
   assert.ok(next.offset > 100, `it sits at ${next.offset}px, not off to the right`);
   assert.ok(next.onScreen >= 30, `only ${next.onScreen}px of it is on screen`);
 });
+
+test('the hook has real depth: the flanking words are further away, not just turned', async () => {
+  const { value } = await home({
+    width: 1440,
+    script: `(async () => {
+      const step = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--intro-step'));
+      await new Promise((r) => setTimeout(r, step * 1.6));   // mid-hold, word two
+      const words = [...document.querySelectorAll('.intro-word')];
+      const z = (el) => {
+        const t = getComputedStyle(el).transform;
+        if (!t.startsWith('matrix3d')) return { flat: true, z: 0 };
+        const m = t.slice(9, -1).split(',').map(Number);
+        return { flat: false, z: Math.round(m[14]) };
+      };
+      return {
+        perspective: getComputedStyle(document.querySelector('.intro')).perspective,
+        ring: getComputedStyle(document.querySelector('.intro-words')).transform,
+        centre: z(words[1]), prev: z(words[0]), next: z(words[2]),
+      };
+    })()`,
+  });
+  assert.notEqual(value.perspective, 'none', 'the hook has no perspective — nothing can have depth');
+  assert.ok(value.ring.startsWith('matrix3d'),
+    `the ring the words sit on is flat (${value.ring})`);
+  // The word being read is square on at the front, so the browser is entitled
+  // to collapse its transform to a 2D matrix — what matters is that it is at
+  // the front of the ring, not how the matrix is spelled.
+  assert.ok(Math.abs(value.centre.z) <= 2,
+    `the word being read sits at z ${value.centre.z} instead of square on at the front`);
+  for (const [side, w] of [['before', value.prev], ['next', value.next]]) {
+    assert.ok(!w.flat, `the word ${side} is on a flat plane, not the ring`);
+    assert.ok(w.z < -80,
+      `the word ${side} sits at z ${w.z} — it turns away without ever going away`);
+  }
+});

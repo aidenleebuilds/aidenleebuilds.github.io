@@ -52,9 +52,11 @@
      of the screen whatever that word happens to be. A fixed offset cannot do
      this — it would hold COMMUNICATION half off the screen and drop AI off it
      entirely — and the four words here are 2 to 15 letters long. */
-  --intro-gap: 26vw;
-  --intro-off: 60vw;
-  --intro-side: 0.72;
+  --intro-gap: 34vw;
+  --intro-off: 78vw;
+  --intro-side: 0.88;
+  --intro-depth: -300px;
+  --intro-depth-far: -820px;
 
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
@@ -140,7 +142,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   place-items: center;
   background: var(--board);
   overflow: hidden;           /* the words off to the sides are clipped, not scrolled */
-  perspective: 1400px;
+  /* Close enough to read as depth rather than as a flat slide. */
+  perspective: 1000px;
   animation: intro-leave var(--intro-out) var(--ease) both
              calc(var(--intro-total) - var(--intro-out));
 }
@@ -152,6 +155,9 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   grid-template-areas: "word";
   place-items: center;
   width: 100%;
+  /* The ring the words sit on, tipped a few degrees so it reads as a band seen
+     slightly from above rather than as a row of flat cards. */
+  transform: rotateX(7deg);
   transform-style: preserve-3d;
 }
 .intro-word,
@@ -177,7 +183,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 /* A phone has less room beside the word being read, so the flanking words sit
    a little further out and turn down smaller. */
 @media (max-width: 48rem) {
-  :root { --intro-gap: 31vw; --intro-off: 68vw; --intro-side: 0.6; }
+  :root { --intro-gap: 40vw; --intro-off: 86vw; --intro-side: 0.74;
+          --intro-depth: -220px; --intro-depth-far: -600px; }
 }
 
 /* The last word has nowhere to go: it holds the centre until the overlay
@@ -230,38 +237,38 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    slot when it reaches one, or it drifts out from under the word it is meant to
    be flanking. */
 @keyframes intro-spin {
-  0%    { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
-  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
-  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
-  33%   { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
-  50%   { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
-  58%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
-  75%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
-  83%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
-  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
+  0%    { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
+  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
+  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
+  33%   { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
+  50%   { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
+  58%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
+  75%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
+  83%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
+  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
 }
 /* Sitting to the left of the first word from the very first frame, and leaving
    on the same turn every other word leaves on. */
 @keyframes intro-edge-prev {
-  0%    { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
-  25%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) rotateY(38deg) scale(var(--intro-side)) translateX(-50%); }
-  33%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
-  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) rotateY(52deg) scale(0.62) translateX(-50%); }
+  0%    { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
+  25%   { opacity: 0.26; transform: translateX(calc(-1 * var(--intro-gap))) translateZ(var(--intro-depth)) rotateY(48deg) scale(var(--intro-side)) translateX(-50%); }
+  33%   { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
+  100%  { opacity: 0;    transform: translateX(calc(-1 * var(--intro-off))) translateZ(var(--intro-depth-far)) rotateY(64deg) scale(0.8) translateX(-50%); }
 }
 /* Arriving to the right of the last word on the last turn, and holding there
    while the overlay leaves — the wheel is still going, the page just opens. */
 @keyframes intro-edge-next {
-  0%    { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
-  75%   { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
-  83%   { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
-  100%  { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
+  0%    { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
+  75%   { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
+  83%   { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
+  100%  { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
 }
 @keyframes intro-spin-last {
-  0%    { opacity: 0;    transform: translateX(var(--intro-off)) rotateY(-52deg) scale(0.62) translateX(50%); }
-  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
-  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) rotateY(-38deg) scale(var(--intro-side)) translateX(50%); }
-  33%   { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
-  100%  { opacity: 1;    transform: translateX(0px) rotateY(0deg) scale(1) translateX(0%); }
+  0%    { opacity: 0;    transform: translateX(var(--intro-off)) translateZ(var(--intro-depth-far)) rotateY(-64deg) scale(0.8) translateX(50%); }
+  8%    { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
+  25%   { opacity: 0.26; transform: translateX(var(--intro-gap)) translateZ(var(--intro-depth)) rotateY(-48deg) scale(var(--intro-side)) translateX(50%); }
+  33%   { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
+  100%  { opacity: 1;    transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
 }
 @keyframes intro-leave {
   from { opacity: 1; }
@@ -548,6 +555,10 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem;
 }
 .panel-say { margin: 1rem 0 0; font-size: 1.0625rem; line-height: 1.55; max-width: 56ch; }
+/* A hobby is one standalone sentence, not a paragraph, so it runs the full
+   width rather than breaking across two lines against a reading measure it
+   never needed. The rooms with real paragraphs keep the 56ch cap above. */
+.page-hobbies .panel-say { max-width: none; }
 .panel-link {
   display: inline-flex; align-items: center; min-height: 44px;
   margin-top: 1.25rem; color: var(--ink); text-decoration: none;
