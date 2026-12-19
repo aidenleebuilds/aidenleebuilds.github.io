@@ -96,7 +96,6 @@ export const content = {
         'Co-founder of a wildlife protection startup, international marketing at Bodit, '
         + '180 Degrees Consulting, an American Red Cross blood drive, and private tutoring.',
       backLabel: 'Aiden Lee',
-      figuresHead: 'What it added up to',
     },
     about: {
       title: 'About me',
@@ -123,7 +122,7 @@ export const content = {
   // now that the front page is doors rather than a proof strip.
   proof: [
     { id: 'views', value: '25k+', chip: '25k+ views', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
-    { id: 'audience', value: '350+', chip: '350+ in the room', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
+    { id: 'audience', value: '350+', chip: '350+ in the audience', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
     { id: 'blood', value: '21', chip: '21 units of blood', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
     { id: 'students', value: '100+', chip: '100+ students trained', label: 'students trained as Student Ambassador', note: '' },
   ],
@@ -215,7 +214,7 @@ export const content = {
       thinking:
         'In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.',
       impact: '350+ attendees. Published on the official TEDx YouTube channel, 100+ views.',
-      status: '350+ in the room',
+      status: '350+ in the audience',
       media: {
         src: 'assets/tedx-still.jpg',
         alt: 'Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”.',
@@ -247,7 +246,17 @@ export const content = {
       icon: 'globe',
       detail:
         'Remote, with a Korea-based company making AI collars that measure cow health. Helped double LinkedIn engagement over four months.',
-      chart: { kind: 'multiple', times: 2, of: 'LinkedIn engagement', over: 'four months' },
+      chart: {
+        kind: 'multiple',
+        // Two bars with nothing named above them read as decoration. The title
+        // and the mark say whose attention is being counted.
+        title: 'LinkedIn engagement',
+        icon: 'people',
+        times: 2,
+        before: 'Before',
+        after: 'After four months',
+        note: 'Engagement doubled over four months.',
+      },
     },
     {
       id: '180dc',
@@ -276,9 +285,6 @@ export const content = {
     },
   ],
 
-  // Figures that belong to the experience side but not to one listed role.
-  experienceFigures: ['students'],
-
   alsoBuilding: [
     { name: 'Comedicate', detail: 'An app helping patients communicate with doctors in 10+ languages.' },
   ],
@@ -291,6 +297,8 @@ export const content = {
     guiding: [
       { word: 'Driven', icon: 'steps' },
       { word: 'Punctual', icon: 'clock' },
+      { word: 'Analytical', icon: 'magnify' },
+      { word: 'Collaborative', icon: 'people' },
       { word: 'Creative', icon: 'shapes' },
     ],
   },

@@ -151,8 +151,11 @@ test('every counted figure is drawn, and its squares really count', async () => 
       seen.add(fact.id);
     }
   }
-  assert.deepEqual([...seen].sort(), content.proof.map((p) => p.id).sort(),
-    'not every approved figure made it onto a page');
+  // Not every figure gets a plate — the experience page's figures block came
+  // off on 2026-12-18 — but every figure that IS drawn has been checked against
+  // its own key above, and round3-content proves each one still reaches a page.
+  assert.deepEqual([...seen].sort(), ['audience', 'blood', 'views'],
+    `the drawn figures are ${[...seen].sort().join(', ')}`);
 });
 
 test('the blood plate still shows whose 21 units those were', async () => {

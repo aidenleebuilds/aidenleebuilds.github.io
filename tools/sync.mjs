@@ -32,6 +32,7 @@ const ICONS = {
   portrait: '<circle cx="24" cy="16" r="9"/><path d="M8 43l6-13h20l6 13"/>',
   shapes: '<circle cx="14" cy="15" r="8"/><rect x="27" y="7" width="16" height="16"/><path d="M24 29l9 15H15z"/>',
   clock: '<circle cx="24" cy="24" r="17"/><path d="M24 12v12h9"/>',
+  magnify: '<circle cx="21" cy="21" r="13"/><path d="M30.5 30.5L42 42"/><path d="M16 24v-4M21 24v-9M26 24v-6"/>',
   // Reach
   envelope: '<rect x="4" y="10" width="40" height="28"/><path d="M4 12l20 16 20-16"/>',
   linkedin: '<rect x="5" y="5" width="38" height="38"/><path d="M15 21v13M15 13.5v2.5M24 34V21"/><path d="M24 27a6 6 0 0 1 12 0v7"/>',
@@ -257,16 +258,20 @@ function pivotChart(c) {
 
 /** Two bars, the second as many times the first as the fact says. */
 function multipleChart(c) {
-  const bars = [{ w: 100 / c.times, label: 'Before' }, { w: 100, label: 'After ' + esc(c.over) }];
+  const bars = [{ w: 100 / c.times, label: c.before }, { w: 100, label: c.after }];
   return `
             <figure class="multiple">
+              <figcaption class="mult-head">
+                <span class="mult-icon">${icon(c.icon)}</span>
+                <span>${esc(c.title)}</span>
+              </figcaption>
               <div class="mult-rows">${bars.map((b, i) => `
                 <div class="mult-row"${i === 1 ? ' data-now="true"' : ''}>
                   <span class="mult-bar" style="width:${b.w}%"></span>
-                  <span class="mult-label">${b.label}</span>
+                  <span class="mult-label">${esc(b.label)}</span>
                 </div>`).join('')}
               </div>
-              <figcaption class="mult-note">&#215;${esc(c.times)} ${esc(c.of)} over ${esc(c.over)}</figcaption>
+              <p class="mult-note">${field(c.note)}</p>
             </figure>`;
 }
 
@@ -337,7 +342,6 @@ ${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, name: w.shortTitle ?? w.tit
 
 function renderExperience(c = content) {
   const page = c.pages.experience;
-  const figures = c.experienceFigures.map((id) => plate(id)).join('');
   const body = `${topbar(page)}
 
   <main id="main" class="place">
@@ -356,12 +360,6 @@ ${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.org === e.rol
           </div>
         </article>`).join('')}
       </div>
-
-      <section class="figures" aria-labelledby="figures-h" data-reveal>
-        <h2 class="figures-head" id="figures-h">${esc(page.figuresHead)}</h2>
-        <div class="figures-row" data-stagger>${figures}
-        </div>
-      </section>
 
       <section class="also" aria-labelledby="also-h" data-reveal>
         <h2 class="also-head" id="also-h">${esc(c.headings?.also ?? 'Also building')}</h2>

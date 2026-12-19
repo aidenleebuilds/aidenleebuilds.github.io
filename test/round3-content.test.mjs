@@ -45,7 +45,10 @@ test('every approved fact reaches a page, with scripting unavailable', async () 
     String(content.meta.education.classOf), content.meta.education.degree,
     ...content.home.statements,
     ...content.intro.words,
-    ...content.proof.flatMap((p) => [p.value, textOf(p.label), p.chip]),
+    // Each figure must reach a page as its value and its short form. The full
+    // label is only required where a plate is actually drawn — see
+    // round3-rooms, which checks the drawn ones against their own keys.
+    ...content.proof.flatMap((p) => [p.value, p.chip]),
     ...content.work.flatMap((w) => [w.title, w.context, w.dates, textOf(w.short)]),
     ...content.experience.flatMap((e) => [e.org, e.dates, textOf(e.detail)]),
     ...content.alsoBuilding.flatMap((b) => [b.name, textOf(b.detail)]),
@@ -56,6 +59,18 @@ test('every approved fact reaches a page, with scripting unavailable', async () 
   for (const fact of must) {
     assert.ok(all.includes(fact),
       `an approved fact never reaches any page: “${String(fact).slice(0, 60)}”`);
+  }
+});
+
+test('a shortened figure never claims more than the fact it came from', async () => {
+  // The front page carries each figure as a chip. A chip may say less than the
+  // approved fact, never more, so no number grows on the way to the page.
+  for (const fact of content.proof) {
+    const full = `${fact.value} ${textOf(fact.label)}`.toLowerCase();
+    for (const word of fact.chip.toLowerCase().split(/\s+/)) {
+      assert.ok(full.includes(word),
+        `the chip “${fact.chip}” says “${word}”, which is not in “${full}”`);
+    }
   }
 });
 
