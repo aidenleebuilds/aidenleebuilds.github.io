@@ -383,3 +383,55 @@ test('the hook has real depth: the flanking words are further away, not just tur
       `the word ${side} sits at z ${w.z} — it turns away without ever going away`);
   }
 });
+
+test('the ring stops on the last word and holds it until the hook leaves', async () => {
+  const { value } = await home({
+    width: 1440,
+    script: `(async () => {
+      const intro = document.querySelector('.intro');
+      const total = Number(intro.dataset.total);
+      const step = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--intro-step'));
+      const words = [...document.querySelectorAll('.intro-word')];
+      const centre = innerWidth / 2;
+      // From the moment the fourth word has finished arriving, to the last
+      // frame before the overlay is taken away.
+      const samples = [];
+      const t0 = performance.now();
+      const from = step * 3.75;
+      while (performance.now() - t0 < total - 60) {
+        if (performance.now() - t0 >= from) {
+          samples.push(words.map((w) => {
+            const r = w.getBoundingClientRect();
+            return { o: Number(getComputedStyle(w).opacity),
+                     x: Math.round((r.left + r.width / 2) - centre) };
+          }));
+        }
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return { samples, last: words.length - 1,
+               text: words[words.length - 1].textContent.trim() };
+    })()`,
+  });
+
+  assert.ok(value.samples.length >= 8,
+    `only ${value.samples.length} samples taken after the ring should have stopped`);
+
+  for (const [i, snap] of value.samples.entries()) {
+    const last = snap[value.last];
+    assert.ok(last.o > 0.95,
+      `“${value.text}” dimmed to ${last.o} at sample ${i} — the ring went round again`);
+    assert.ok(Math.abs(last.x) <= 2,
+      `“${value.text}” drifted ${last.x}px off centre at sample ${i}`);
+    for (const [j, w] of snap.entries()) {
+      if (j === value.last) continue;
+      assert.ok(w.o < 0.5,
+        `another word came back up to ${w.o} at sample ${i} — the ring did not stop`);
+    }
+  }
+
+  // And it is held for a real beat, not just the length of the fade.
+  const held = value.samples.length * 50;
+  assert.ok(held >= 900,
+    `the last word is only held ${held}ms after arriving; it should get a beat of its own`);
+});

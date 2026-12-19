@@ -26,7 +26,7 @@
   addEventListener('DOMContentLoaded',function(){
     var el=document.querySelector('.intro');
     if(!el){end();return;}
-    var total=Number(el.dataset.total)||4520;
+    var total=Number(el.dataset.total)||5020;
     var t=setTimeout(end,total);
     function skip(){clearTimeout(t);end();}
     el.querySelector('.intro-skip').addEventListener('click',skip);
@@ -38,7 +38,7 @@
 </head>
 <body class="page-home">
   <a class="skip" href="#main">Skip to content</a>
-  <div class="intro" data-total="4520">
+  <div class="intro" data-total="5020">
     <p class="intro-words" aria-hidden="true">
       <span class="intro-word" style="--n:0">Communication</span>
       <span class="intro-word" style="--n:1">Time management</span>

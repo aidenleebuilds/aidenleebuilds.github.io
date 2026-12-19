@@ -108,7 +108,7 @@ function plate(id) {
 // The page shell. Every page is the same black room: a way back, one main, and
 // the envelope and the LinkedIn mark at the very bottom.
 // ---------------------------------------------------------------------------
-const INTRO_TOTAL = 4520;   // keep in step with --intro-total in styles.css
+const INTRO_TOTAL = 5020;   // keep in step with --intro-total in styles.css
 
 function introMarkup() {
   const { words, accentLast, skipLabel } = content.intro;
@@ -150,7 +150,7 @@ const INTRO_BOOT = `(function(){
   addEventListener('DOMContentLoaded',function(){
     var el=document.querySelector('.intro');
     if(!el){end();return;}
-    var total=Number(el.dataset.total)||4520;
+    var total=Number(el.dataset.total)||5020;
     var t=setTimeout(end,total);
     function skip(){clearTimeout(t);end();}
     el.querySelector('.intro-skip').addEventListener('click',skip);

@@ -46,7 +46,14 @@
      --intro-total must match INTRO_TOTAL in tools/sync.mjs. */
   --intro-step: 1000ms;
   --intro-out: 520ms;
-  --intro-total: 4520ms;
+  /* 4 steps of turning, then half a second of the last word simply sitting
+     there, then the overlay goes. --intro-total must match INTRO_TOTAL in
+     tools/sync.mjs. */
+  --intro-hold: 500ms;
+  --intro-total: 5020ms;
+  /* Where the ring stops, in steps: the end of the fourth word's turn at the
+     front. Everything freezes there rather than starting round again. */
+  --ring-stop: 3.75;
   /* The four places a word can be on the ring: front, left, back, right. A
      true cylinder would put the sides at exactly 90 degrees, where a flat word
      is edge-on and unreadable, so the sides are turned 50 and the back is a
@@ -173,8 +180,15 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   /* Every word makes the same trip — front, left, back, right, front — and
      they are simply a step apart on it. The negative delay starts each one
      already at its own place in the loop, and nothing is written per word. */
-  animation: ring-face calc(var(--intro-step) * 4) var(--ease) infinite both
+  animation: ring-face calc(var(--intro-step) * 4) var(--ease) both
              calc((var(--n) - 4) * var(--intro-step));
+  /* The ring turns four times and stops — it does not start round again under
+     the fade. Each word is a step further along the same loop, so each one
+     needs a different fraction of a lap to reach the stop at the same instant:
+     the negative delay above is where it starts, this is where it runs out.
+     A fractional count is exact here, and `both` freezes it on the last frame
+     it reached, which for every word is the end of one of its four holds. */
+  animation-iteration-count: calc((var(--ring-stop) + (4 - var(--n))) / 4);
 }
 /* The last word is the one the headline finishes on, so it comes round already
    wearing the accent and hands straight off to “Real results.” */
