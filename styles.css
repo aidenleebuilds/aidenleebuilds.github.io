@@ -42,27 +42,69 @@
   --sq: 10px;
   --sq-gap: 3px;
 
-  /* The hook. One word per step; the overlay leaves after the last one.
+  /* The hook. The ring turns a quarter per step and never stops dead: it
+     creeps while a word is up and whips between, so a step is one word's
+     whole turn in the light rather than a pause and a jump.
      --intro-total must match INTRO_TOTAL in tools/sync.mjs. */
-  --intro-step: 1000ms;
+  --intro-step: 1200ms;
   --intro-out: 520ms;
-  /* 4 steps of turning, then half a second of the last word simply sitting
-     there, then the overlay goes. --intro-total must match INTRO_TOTAL in
-     tools/sync.mjs. */
-  --intro-hold: 500ms;
-  --intro-total: 5020ms;
-  /* Where the ring stops, in steps: the end of the fourth word's turn at the
-     front. Everything freezes there rather than starting round again. */
-  --ring-stop: 3.75;
-  /* The four places a word can be on the ring: front, left, back, right. A
-     true cylinder would put the sides at exactly 90 degrees, where a flat word
-     is edge-on and unreadable, so the sides are turned 50 and the back is a
-     real half-turn — the same closed loop, with the two positions that matter
-     chosen rather than fallen into. */
-  --ring-gap: 30vw;
-  --ring-side-z: -280px;
-  --ring-back-z: -780px;
-  --ring-tilt: 6deg;
+  /* Three quarter-turns brings the fourth word round to the front — the first
+     is already there when the hook opens — then it sits for a beat and the
+     overlay goes. --intro-total must match INTRO_TOTAL in tools/sync.mjs. */
+  --intro-hold: 600ms;
+  --intro-total: 4720ms;
+  /* Where the ring stops, in steps. Everything freezes there rather than
+     starting round again. */
+  --ring-stop: 3;
+  /* The radius of the ring. This is the only size it has: a word rides at
+     --ring-r from the middle, so the far face is a full 2 × --ring-r away and
+     perspective alone decides how big every word is. Nothing is scaled by
+     hand — a word grows because it is coming towards you.
+     In vw, not pixels, so the ring is always the same share of the screen it
+     has to fit inside. Pinned in pixels it fitted 1440 and ran a long word
+     off the edge of anything narrower. */
+  --ring-r: 28vw;
+  /* How far the near face sits BELOW the middle of the ring, and the far face
+     above it — the tilt, carried by the path rather than by rotating the ring.
+     Rotating the whole ring on its X axis would tip it, but it would also roll
+     every word that is turned on its Y axis, because the two rotations compound:
+     the side words would lean. The words must stay straight, so the tilt lives
+     in where each face SITS, and nothing is ever rotated about X. Perspective
+     does the rest — the far face is twice as far away, so its lift reads as
+     about half this, exactly as the far side of a tipped ring should. */
+  --ring-rise: 130px;
+  /* The near face drops by the full rise and the far face lifts by only half
+     of it once perspective has had its say, so the band sits a little low in
+     the frame. This puts it back on the optical centre without touching the
+     tilt. */
+  --ring-lift: -6vh;
+  /* How far a side word is turned. A word bolted rigidly to the ring would be
+     turned a full 90 there — and because the eye is looking at it from an
+     angle already, that is past edge-on: an unreadable sliver. So the word
+     rides the ring but is AIMED by hand, and at the sides it is aimed back
+     towards the reader. The back still gets its full half-turn, so that word
+     is read through the ring, mirrored. */
+  --ring-turn: 50deg;
+  /* ...and a side word is slid this far further out, so it clears the word
+     being read instead of sitting under it. A FIXED distance, deliberately:
+     making it a fraction of the word's own width — the obvious thing — sizes
+     the gap by the wrong word. What a side word has to clear is the width of
+     whatever is at the FRONT, which has nothing to do with its own, so a
+     short word like AI got almost no push and tucked under a long one, while
+     TIME MANAGEMENT got a huge push and ran off the edge. One distance for
+     every word puts them all in the same slot.
+     It is a flat sideways slide at constant depth, and both of the obvious
+     alternatives are worse: sliding the word along its OWN axis drags it
+     towards the eye and cancels the depth that is meant to shrink it, and
+     widening the RADIUS at the sides makes the ring bulge towards the eye
+     half way through every turn, so both words swell to full size as they
+     cross. In vw for the same reason as --ring-r. */
+  --ring-out: 17.4vw;
+  /* The ring's own curve. Nearly flat at each end, steep through the middle:
+     that is the slow-motion on a word and the whip between two. It is not a
+     stop — the ends have a little slope left in them, so the word being read
+     is always still drifting. */
+  --ring-ease: cubic-bezier(.82, .06, .18, .94);
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
 
@@ -146,7 +188,7 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   overflow: hidden;           /* the ring is clipped at the edges, not scrolled */
   /* Close enough that the ring reads as a solid turning thing rather than as
      four cards on a flat plane. */
-  perspective: 1000px;
+  perspective: 820px;
   animation: intro-leave var(--intro-out) var(--ease) both
              calc(var(--intro-total) - var(--intro-out));
 }
@@ -158,9 +200,14 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   grid-template-areas: "word";
   place-items: center;
   width: 100%;
-  /* The ring itself, tipped a few degrees so it reads as a band seen slightly
-     from above. It does not turn — the words travel around it. */
-  transform: rotateX(var(--ring-tilt));
+  /* The ring is never rotated — see --ring-rise. This sits the whole band on
+     the optical centre, and pushes it back by its own radius: a word orbits
+     about this element's origin, so without that the near face would stand a
+     full --ring-r in FRONT of the screen plane and be magnified half as big
+     again. Pushed back, the near face lands at z:0 — full size, the size every
+     other face is measured against — and the far face a true 2 × --ring-r
+     away. */
+  transform: translateY(var(--ring-lift)) translateZ(calc(-1 * var(--ring-r)));
   transform-style: preserve-3d;
 }
 
@@ -169,26 +216,30 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   font-family: var(--display);
   font-weight: 800;
   text-transform: uppercase;
-  /* Capped against the screen so the longest word — TIME MANAGEMENT — still
-     fits on one line on a phone; a word on the ring cannot wrap, because a
-     second line would change the height everything turns around. */
-  font-size: min(clamp(2rem, 8vw, 6rem), 9vw);
+  /* Sized so the longest word — TIME MANAGEMENT — still fits the frame when
+     it is out at the SIDE of the ring, not merely when it is at the front.
+     A side word is slid outwards and its near end is magnified, so it needs
+     half as much room again as the front word does; set by the front word
+     alone, the longest one ran off the edge every lap. The second cap is for
+     a phone, where a word on the ring still cannot wrap — a second line would
+     change the height everything turns around. */
+  font-size: min(clamp(2rem, 5vw, 4.75rem), 6.6vw);
   line-height: 1;
   letter-spacing: 0.005em;
   text-align: center;
   white-space: nowrap;
-  /* Every word makes the same trip — front, left, back, right, front — and
-     they are simply a step apart on it. The negative delay starts each one
-     already at its own place in the loop, and nothing is written per word. */
-  animation: ring-face calc(var(--intro-step) * 4) var(--ease) both
+  /* Every word makes the same trip round the ring and they are simply a step
+     apart on it. The negative delay starts each one already at its own place
+     in the loop, and nothing is written per word. */
+  animation: ring-ride calc(var(--intro-step) * 4) var(--ring-ease) both
              calc((var(--n) - 4) * var(--intro-step));
-  /* The ring turns four times and stops — it does not start round again under
-     the fade. Each word is a step further along the same loop, so each one
-     needs a different fraction of a lap to reach the stop at the same instant:
-     the negative delay above is where it starts, this is where it runs out.
-     A fractional count is exact here, and `both` freezes it on the last frame
-     it reached, which for every word is the end of one of its four holds. */
-  animation-iteration-count: calc((var(--ring-stop) + (4 - var(--n))) / 4);
+  /* The ring turns to the last word and stops — it does not start round again
+     under the fade. Each word is a step further along the same loop, so each
+     one needs a different fraction of a lap to reach the stop at the same
+     instant: the negative delay above is where it starts, this is where it
+     runs out. A fractional count is exact here, and `both` freezes it on the
+     frame it reached, which for every word is one of the four faces. */
+  animation-iteration-count: calc((var(--ring-stop) + 4 - var(--n)) / 4);
 }
 /* The last word is the one the headline finishes on, so it comes round already
    wearing the accent and hands straight off to “Real results.” */
@@ -198,7 +249,14 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    further out in relative terms and the back sits closer — a deep back on a
    small screen is just a smudge. */
 @media (max-width: 48rem) {
-  :root { --ring-gap: 38vw; --ring-side-z: -200px; --ring-back-z: -520px; }
+  :root {
+    --ring-r: 34vw; --ring-out: 12vw;
+    /* A narrow screen gets a proportionally WIDER ring, because the words do
+       not shrink as fast as the screen does — and a shallower one would read
+       as barely tilted if the rise shrank with it, so the rise comes down
+       only a little and the band stays as obviously tilted as on a desktop. */
+    --ring-rise: 100px; --ring-lift: -4vh;
+  }
 }
 
 .intro-skip {
@@ -215,25 +273,53 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 }
 .intro-skip:hover { color: var(--ink); border-color: var(--ink); }
 
-/* Front, left, back, right, front. Held for three quarters of a step, turned
-   in the last quarter. Every keyframe carries the same five transform
-   functions in the same order, which is what lets the browser interpolate
-   between them instead of cutting; translateX and translateZ commute, so
-   together they simply place the word on the ring, and the inner translateX
-   sits LAST so it is applied before the scale and shifts by half the SCALED
-   width. The back is a real half-turn, so that word is read from behind —
-   mirrored, far away, and almost out. */
-@keyframes ring-face {
-  0%,   18.75% { opacity: 1;
-                 transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
-  25%,  43.75% { opacity: 0.3;
-                 transform: translateX(calc(-1 * var(--ring-gap))) translateZ(var(--ring-side-z)) rotateY(50deg) scale(0.86) translateX(-50%); }
-  50%,  68.75% { opacity: 0.12;
-                 transform: translateX(0px) translateZ(var(--ring-back-z)) rotateY(180deg) scale(0.92) translateX(0%); }
-  75%,  93.75% { opacity: 0.3;
-                 transform: translateX(var(--ring-gap)) translateZ(var(--ring-side-z)) rotateY(-50deg) scale(0.86) translateX(50%); }
-  100%         { opacity: 1;
-                 transform: translateX(0px) translateZ(0px) rotateY(0deg) scale(1) translateX(0%); }
+/* One lap of the ring: front, left, back, right, front. There are no holds —
+   the word never stops, it only slows, and --ring-ease does that at every
+   keyframe. Read the transform left to right as a chain of frames:
+
+     rotateY(ORBIT)   swing round the ring. This is the whole trick. Because it
+                      is the ANGLE that is interpolated and not the finished
+                      position, the browser carries the word along a true
+                      circle between keyframes instead of cutting the corner
+                      in a straight line — which is what made the old four-
+                      position version lurch.
+     translateZ(r)    out to the rim.
+     rotateY(-ORBIT)  undo the swing, and ONLY the swing. The word is now
+                      parked at its place on the ring facing squarely forward,
+                      with the orbit doing nothing but carry it. Everything
+                      after this point is therefore in plain screen axes.
+     translateX(OUT)  slide a side word further out. Flat, and at constant
+                      depth, because the frame is square to the screen here.
+     rotateY(AIM)     aim it. This, and nothing else, is the angle the reader
+                      sees: square on at the front, --ring-turn at each side,
+                      a real half-turn at the back. It climbs 0 → 360 over a
+                      lap and never doubles back, so the word only ever turns
+                      one way.
+     translateY(...)  the tilt: the near face hangs below the middle of the
+                      ring, the far face rides the same distance above it, and
+                      the sides are level on the axis it is tipped about.
+
+   The radius IS constant — a true circle. The ring only looks wider than it
+   is deep because of --ring-out, which is a flat sideways slide and leaves
+   every word's distance from the eye exactly where the circle put it.
+
+   Only ever rotateY — never rotateX — so a word is turned but never leaned:
+   whatever height it is riding at, its baseline stays horizontal.
+
+   Nothing is scaled. Every size difference on screen is perspective doing its
+   job on 2 × --ring-r of real depth, which is why a word swells smoothly all
+   the way in rather than stepping between sizes. */
+@keyframes ring-ride {
+  0%   { opacity: 1;
+         transform: rotateY(0deg)    translateZ(var(--ring-r)) rotateY(0deg)   translateX(0%)                       rotateY(0deg)                            translateY(var(--ring-rise)); }
+  25%  { opacity: 0.32;
+         transform: rotateY(-90deg)  translateZ(var(--ring-r)) rotateY(90deg)  translateX(calc(-1 * var(--ring-out))) rotateY(var(--ring-turn))              translateY(0px); }
+  50%  { opacity: 0.12;
+         transform: rotateY(-180deg) translateZ(var(--ring-r)) rotateY(180deg) translateX(0%)                       rotateY(180deg)                          translateY(calc(-1 * var(--ring-rise))); }
+  75%  { opacity: 0.32;
+         transform: rotateY(-270deg) translateZ(var(--ring-r)) rotateY(270deg) translateX(var(--ring-out))          rotateY(calc(360deg - var(--ring-turn))) translateY(0px); }
+  100% { opacity: 1;
+         transform: rotateY(-360deg) translateZ(var(--ring-r)) rotateY(360deg) translateX(0%)                       rotateY(360deg)                          translateY(var(--ring-rise)); }
 }
 @keyframes intro-leave {
   from { opacity: 1; }

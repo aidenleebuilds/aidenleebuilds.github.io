@@ -109,9 +109,10 @@ test(`the hook is a carousel on ${label}: the word before and the word next sit 
       const step = parseFloat(getComputedStyle(document.documentElement)
         .getPropertyValue('--intro-step'));
       const centre = innerWidth / 2;
-      // Sample mid-hold on the third word, when all three slots are occupied
-      // and nothing is moving.
-      await new Promise((r) => setTimeout(r, step * 2 + step * 0.6));
+      // The ring never stops, so there is no pause to sample in the middle of.
+      // Sample the instant the third word comes round to the front, where the
+      // ease has it barely creeping and all three slots are occupied.
+      await new Promise((r) => setTimeout(r, step * 2));
       return words.map((w) => {
         const cs = getComputedStyle(w);
         const r = w.getBoundingClientRect();
@@ -288,11 +289,19 @@ test('the ring has no ends, and the word opposite shows through from behind', as
         return { text: el.textContent.trim(),
                  opacity: Number(getComputedStyle(el).opacity),
                  offset: Math.round((r.left + r.width / 2) - centre),
+                 width: Math.round(r.width),
                  onScreen: Math.round(Math.min(r.right, innerWidth) - Math.max(r.left, 0)),
-                 z: m ? Math.round(m[14]) : 0,
+                 // How far away the word is, read off what the reader actually
+                 // sees: its painted height over its laid-out height. Depth is
+                 // split between the word (out to the rim) and the ring (back
+                 // by its own radius), so neither matrix alone gives it — but
+                 // perspective does, and a turn about Y cannot touch height,
+                 // so this is distance and nothing else. 1 is full size at the
+                 // front; smaller is further away.
+                 near: Number((r.height / el.offsetHeight).toFixed(3)),
                  mirrored: m ? m[0] < 0 : false };
       });
-      await new Promise((r) => setTimeout(r, step * 0.6));
+      await new Promise((r) => setTimeout(r, step * 0.1));
       const opening = snap();
       await new Promise((r) => setTimeout(r, step * 3));
       const closing = snap();
@@ -327,24 +336,33 @@ test('the ring has no ends, and the word opposite shows through from behind', as
         `at the ${when}, the word on the ${side} is at opacity ${w.opacity}`);
       assert.ok(w.onScreen >= 30,
         `at the ${when}, only ${w.onScreen}px of “${w.text}” is on screen`);
-      // Not a fixed depth: the half-width shift that makes short and long words
-      // peek alike happens inside the rotation, so a wide word wins some of its
-      // Z back. What has to hold is the ORDER — front, then the sides, then the
-      // back — and that is width-independent.
-      assert.ok(w.z < -30, `at the ${when}, “${w.text}” turns away without going away`);
+      // Not a fixed distance: a long word is slid further out than a short
+      // one, so it reaches back further too. What has to hold is the ORDER —
+      // front, then the sides, then the back — and that is width-independent.
+      assert.ok(w.near < 0.95,
+        `at the ${when}, “${w.text}” turns away without going away (${w.near} of full size)`);
     }
 
     // And the one opposite is seen THROUGH the ring: mirrored, far back, faint.
     assert.equal(p.back, (frontIdx + 2) % n,
       `at the ${when}, “${back.text}” should be the one at the back`);
     assert.ok(back.mirrored, `at the ${when}, “${back.text}” is not reversed`);
-    assert.ok(back.z < Math.min(left.z, right.z),
-      `at the ${when}, the back word (z ${back.z}) is not further away than both `
-      + `sides (z ${left.z}, ${right.z})`);
+    assert.ok(back.near < Math.min(left.near, right.near),
+      `at the ${when}, the back word (${back.near} of full size) is not further away `
+      + `than both sides (${left.near}, ${right.near})`);
+    assert.ok(snap[frontIdx].near > 0.98,
+      `at the ${when}, the word being read is at ${snap[frontIdx].near} of full size — `
+      + 'the word whose turn it is must be all the way in');
     assert.ok(back.opacity > 0.03 && back.opacity < 0.2,
       `at the ${when}, the back word is at opacity ${back.opacity} — it must be a hint, `
       + 'not hidden and not competing with the word being read');
-    assert.ok(back.onScreen >= 30, `at the ${when}, the back word is not actually visible`);
+    // The back word sits dead centre, so unlike the sides it is never meant to
+    // run off an edge: the test is that ALL of it is there. Measuring it in
+    // absolute pixels instead would fail on “AI” for no better reason than
+    // that it is two letters long and a long way away.
+    assert.ok(back.width > 8 && back.onScreen >= back.width - 1,
+      `at the ${when}, the back word is ${back.width}px wide with only ${back.onScreen}px `
+      + 'of it on screen — it must be small and far, not clipped or gone');
   }
 });
 
@@ -354,33 +372,77 @@ test('the hook has real depth: the flanking words are further away, not just tur
     script: `(async () => {
       const step = parseFloat(getComputedStyle(document.documentElement)
         .getPropertyValue('--intro-step'));
-      await new Promise((r) => setTimeout(r, step * 1.6));   // mid-hold, word two
+      await new Promise((r) => setTimeout(r, step));   // word two, come round to the front
       const words = [...document.querySelectorAll('.intro-word')];
-      const z = (el) => {
+      // A word's own computed transform says nothing about whether it LOOKS
+      // straight — a roll inherited from the ring it hangs on never appears
+      // there. So the lean is measured where the reader sees it: the painted
+      // middle of the first letter against the painted middle of the last.
+      // A word merely turned on its Y axis keeps those level, because the
+      // turn is about a horizontal axis through its own middle; a word that
+      // leans does not.
+      const range = document.createRange();
+      const midOf = (node, i) => {
+        range.setStart(node, i); range.setEnd(node, i + 1);
+        const r = range.getBoundingClientRect();
+        return r.top + r.height / 2;
+      };
+      const read = (el) => {
         const t = getComputedStyle(el).transform;
-        if (!t.startsWith('matrix3d')) return { flat: true, z: 0 };
-        const m = t.slice(9, -1).split(',').map(Number);
-        return { flat: false, z: Math.round(m[14]) };
+        const r = el.getBoundingClientRect();
+        const text = el.firstChild;
+        return {
+          flat: !t.startsWith('matrix3d'),
+          // Distance, read off the painted height — see the note in “the ring
+          // has no ends”. 1 is full size at the front.
+          near: Number((r.height / el.offsetHeight).toFixed(3)),
+          lean: Math.abs(midOf(text, 0) - midOf(text, text.length - 1)),
+          y: Math.round(r.top + r.height / 2),
+        };
       };
       return {
         perspective: getComputedStyle(document.querySelector('.intro')).perspective,
-        ring: getComputedStyle(document.querySelector('.intro-words')).transform,
-        centre: z(words[1]), prev: z(words[0]), next: z(words[2]),
+        middle: innerHeight / 2,
+        centre: read(words[1]), prev: read(words[0]), next: read(words[2]),
+        back: read(words[3]),
       };
     })()`,
   });
   assert.notEqual(value.perspective, 'none', 'the hook has no perspective — nothing can have depth');
-  assert.ok(value.ring.startsWith('matrix3d'),
-    `the ring the words sit on is flat (${value.ring})`);
-  // The word being read is square on at the front, so the browser is entitled
-  // to collapse its transform to a 2D matrix — what matters is that it is at
-  // the front of the ring, not how the matrix is spelled.
-  assert.ok(Math.abs(value.centre.z) <= 2,
-    `the word being read sits at z ${value.centre.z} instead of square on at the front`);
+  // Nothing in the hook is scaled by hand. A word is full size when it is the
+  // word's turn and smaller the further round the ring it has got, and that is
+  // perspective alone doing it — so these four numbers are the 3D.
+  assert.ok(value.centre.near > 0.98,
+    `the word being read is at ${value.centre.near} of full size — it has not come all the way in`);
+  assert.ok(value.back.near < 0.6,
+    `the word at the back is at ${value.back.near} of full size — it is not far enough away`);
   for (const [side, w] of [['before', value.prev], ['next', value.next]]) {
     assert.ok(!w.flat, `the word ${side} is on a flat plane, not the ring`);
-    assert.ok(w.z < -30,
-      `the word ${side} sits at z ${w.z} — it turns away without ever going away`);
+    assert.ok(w.near < value.centre.near && w.near > value.back.near,
+      `the word ${side} is at ${w.near} of full size — the sides must sit between `
+      + `the front (${value.centre.near}) and the back (${value.back.near})`);
+  }
+
+  // The ring is tipped: the near face hangs below the two sides, and the far
+  // face rides above them. Four words on one line is the thing this guards
+  // against — that read as a row, not as a ring.
+  const sides = (value.prev.y + value.next.y) / 2;
+  assert.ok(value.centre.y - sides > 60,
+    `the word at the front sits ${Math.round(value.centre.y - sides)}px below the sides — the ring is not tipped`);
+  assert.ok(sides - value.back.y > 30,
+    `the word at the back sits ${Math.round(sides - value.back.y)}px above the sides — the ring is not tipped`);
+
+  // ...and a tipped ring is no excuse for crooked type. A word may be turned
+  // away on its Y axis, never leaned: every baseline stays horizontal.
+  // The threshold is 30px rather than 0 because a word riding above the eye
+  // line and turned away converges a little all on its own — that is honest
+  // perspective, not a lean, and it measures about 13px here. Rolling the
+  // ring 19 degrees on its X axis, which is what this guards against, measures
+  // about 79px. 30 sits in the gap and still catches a lean past ~7 degrees.
+  for (const [name, w] of Object.entries(
+    { front: value.centre, before: value.prev, next: value.next, back: value.back })) {
+    assert.ok(w.lean < 30,
+      `the word at the ${name} leans — its last letter sits ${w.lean.toFixed(1)}px off the level of its first`);
   }
 });
 
@@ -398,7 +460,7 @@ test('the ring stops on the last word and holds it until the hook leaves', async
       // frame before the overlay is taken away.
       const samples = [];
       const t0 = performance.now();
-      const from = step * 3.75;
+      const from = step * 3;
       while (performance.now() - t0 < total - 60) {
         if (performance.now() - t0 >= from) {
           samples.push(words.map((w) => {

@@ -108,7 +108,7 @@ function plate(id) {
 // The page shell. Every page is the same black room: a way back, one main, and
 // the envelope and the LinkedIn mark at the very bottom.
 // ---------------------------------------------------------------------------
-const INTRO_TOTAL = 5020;   // keep in step with --intro-total in styles.css
+const INTRO_TOTAL = 4720;   // keep in step with --intro-total in styles.css
 
 function introMarkup() {
   const { words, accentLast, skipLabel } = content.intro;
