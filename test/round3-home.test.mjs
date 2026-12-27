@@ -251,9 +251,11 @@ test('every door actually resolves — no dead ends', async () => {
   }
 });
 
-test('the envelope and the LinkedIn mark sit at the very bottom', async () => {
+test('the front page ends on the one action, with the address under it', async () => {
   const { value } = await home({
     script: `(() => {
+      const cta = document.querySelector('.cta');
+      const note = document.querySelector('.cta-note');
       const marks = [...document.querySelectorAll('.reach a')].map((a) => ({
         href: a.getAttribute('href'),
         label: (a.getAttribute('aria-label') || a.textContent).trim(),
@@ -261,18 +263,39 @@ test('the envelope and the LinkedIn mark sit at the very bottom', async () => {
         top: a.getBoundingClientRect().top + scrollY,
       }));
       const doors = document.querySelector('.doors');
-      return { marks, doorsBottom: doors.getBoundingClientRect().bottom + scrollY };
+      const r = cta.getBoundingClientRect();
+      return {
+        cta: { href: cta.getAttribute('href'), text: cta.textContent.trim(),
+               w: Math.round(r.width), h: Math.round(r.height),
+               top: r.top + scrollY },
+        note: note ? note.textContent.trim() : null,
+        noteIsLink: !!(note && note.closest('a')) || !!(note && note.querySelector('a')),
+        marks,
+        doorsBottom: doors.getBoundingClientRect().bottom + scrollY,
+      };
     })()`,
   });
-  assert.equal(value.marks.length, 2, `expected an envelope and a LinkedIn mark, got ${value.marks.length}`);
-  const [mail, li] = value.marks;
-  assert.equal(mail.href, `mailto:${content.meta.email}`);
+
+  // The site has one job, and it is this button.
+  assert.equal(value.cta.href, `mailto:${content.meta.email}`, 'the button does not open an email');
+  assert.equal(value.cta.text, content.home.cta.label, 'the button does not say what it does');
+  assert.ok(value.cta.text.length > 2, 'the one action is an unlabelled icon again');
+  assert.ok(value.cta.h >= 44, `the button is ${value.cta.h}px tall, under the 44px minimum`);
+  assert.ok(value.cta.top > value.doorsBottom, 'the button sits above the doors, not after them');
+
+  // A mailto: opens nothing on a machine with no mail client, so the address
+  // has to be readable — and plain, so a click selects all of it rather than
+  // following a link that will not work either.
+  assert.equal(value.note, content.meta.email, 'the address is not printed under the button');
+  assert.ok(!value.noteIsLink, 'the address is a link, so it cannot be copied where mailto: fails');
+
+  // LinkedIn is the one secondary link; email is no longer duplicated here.
+  assert.equal(value.marks.length, 1, `expected LinkedIn alone at the foot, got ${value.marks.length}`);
+  const [li] = value.marks;
   assert.match(li.href, /linkedin\.com/);
-  for (const m of value.marks) {
-    assert.ok(m.svg, `“${m.label}” is not drawn as a mark`);
-    assert.ok(m.label.length > 2, 'a bare icon link with no accessible name');
-    assert.ok(m.top > value.doorsBottom, `“${m.label}” sits above the doors, not at the bottom`);
-  }
+  assert.ok(li.svg, 'LinkedIn is not drawn as a mark');
+  assert.ok(li.label.length > 2, 'a bare icon link with no accessible name');
+  assert.ok(li.top > value.doorsBottom, 'the LinkedIn mark sits above the doors');
 });
 
 test('the ring has no ends, and the word opposite shows through from behind', async () => {

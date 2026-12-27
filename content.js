@@ -73,8 +73,27 @@ export const content = {
       { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait' },
       { id: 'hobbies', label: 'Hobbies', href: 'hobbies.html', icon: 'shapes' },
     ],
+    // Aiden's own, approved 2026-12-26. A reader who likes what they have seen
+    // should not have to guess whether he is even looking, or when.
+    ask: 'First-year at UC Davis, class of 2030. Looking for summer 2027 '
+      + 'internships where I can build things, not just research them.',
+
+    // PRODUCT.md gives the site one job: the visitor emails him. Until now the
+    // only way to do it was an unlabelled envelope at the foot of the page, so
+    // every page now ends on a real button. The address is printed under it
+    // because a mailto: on a machine with no mail client set up does nothing
+    // at all, silently — a reader on a locked-down work laptop has to be able
+    // to copy it instead.
+    cta: {
+      label: 'Email me',
+      href: 'mailto:aidenjl151@gmail.com',
+      address: 'aidenjl151@gmail.com',
+    },
+
+    // The one secondary link. Email used to sit here too, as an unlabelled
+    // envelope; it is the button above now, and two mailto: marks seventy
+    // pixels apart only split the one action the page is for.
     reach: [
-      { kind: 'email', icon: 'envelope', label: 'Email Aiden Lee', href: 'mailto:aidenjl151@gmail.com' },
       { kind: 'linkedin', icon: 'linkedin', label: 'Aiden Lee on LinkedIn', href: 'https://www.linkedin.com/in/aiden-lee-2b21a9345/' },
     ],
   },

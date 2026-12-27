@@ -178,6 +178,7 @@ function shell({ slug, title, description, body, intro = false, preload = [] }) 
 <body class="page-${esc(slug)}">
   <a class="skip" href="#main">Skip to content</a>${intro ? introMarkup() : ''}
 ${body}
+${closer()}
   <footer class="reach">
     <div class="wrap reach-row">${content.home.reach.map((r) => `
       <a class="reach-mark" href="${esc(r.href)}" aria-label="${esc(r.label)}"${r.kind === 'linkedin' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(r.icon, 'icon reach-icon')}</a>`).join('')}
@@ -186,6 +187,19 @@ ${body}
 </body>
 </html>
 `;
+}
+
+/** The one action the whole site is for. Every page ends on it.
+    The address below the button is not a link: it is there to be read and
+    copied where a mailto: cannot open anything. */
+function closer() {
+  const { cta } = content.home;
+  return `  <section class="closer" aria-label="Contact">
+    <div class="wrap closer-wrap">
+      <a class="cta" href="${esc(cta.href)}">${esc(cta.label)}</a>
+      <p class="cta-note">${esc(cta.address)}</p>
+    </div>
+  </section>`;
 }
 
 /** The bar every page but the front one wears: a way home. */
@@ -221,6 +235,8 @@ function renderHome(c = content) {
         <span class="front-says">${says}
         </span>
       </h1>
+
+      <p class="front-ask">${esc(home.ask)}</p>
 
       <p class="front-proof">${c.proof.map((f) => `
         <span class="chip">${esc(f.chip)}</span>`).join('')}

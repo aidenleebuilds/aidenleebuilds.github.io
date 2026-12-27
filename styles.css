@@ -338,8 +338,10 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   display: grid;
   align-content: center;
   /* The reach marks hold the bottom edge, so the title block centres against
-     the space above them rather than against the whole viewport. */
-  padding-block: clamp(2.5rem, 8vh, 6rem) 0;
+     the space above them rather than against the whole viewport. Tighter than
+     it was: the ask and the button both arrived under the doors, and the front
+     page still has to be one screen at 1440x900. */
+  padding-block: clamp(1.5rem, 4.5vh, 3rem) 0;
 }
 .front-wrap { text-align: center; }
 
@@ -374,8 +376,17 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 /* ---- The four doors ------------------------------------------------------ */
 /* One quiet line of proof, so a reader who opens no door still leaves with the
    numbers. The drawings of these four live inside the rooms. */
+/* The short subline the front page never had: what he is looking for, and
+   when. It sits between the claim and the proof of it. */
+.front-ask {
+  margin: clamp(0.9rem, 2.2vh, 1.4rem) auto 0;
+  max-width: 40rem;
+  font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.5;
+  color: var(--ink); text-wrap: balance;
+}
+
 .front-proof {
-  margin: clamp(1.5rem, 4vh, 2.25rem) auto 0;
+  margin: clamp(0.9rem, 2.2vh, 1.4rem) auto 0;
   max-width: 44rem;
   display: flex; flex-wrap: wrap; justify-content: center;
   gap: 0.4rem 0.9rem;
@@ -433,7 +444,43 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .door:focus-visible { border-color: var(--blue); }
 
 /* ---- Reach: the envelope and the LinkedIn mark, at the very bottom -------- */
+/* ---- The one action ------------------------------------------------------
+   PRODUCT.md gives this site a single job — the visitor emails him — and until
+   now the only way to do it was an unlabelled envelope at the foot of the
+   page. Every page ends here instead. The button carries the only solid fill
+   on the site that is not a chart: one action, one fill. */
+.closer { padding-block: clamp(1.75rem, 4.5vh, 2.75rem) 0; }
+.closer-wrap { display: grid; justify-items: center; gap: 0.55rem; text-align: center; }
+.cta {
+  display: inline-grid; place-items: center;
+  min-height: 52px;
+  padding: 0.8rem clamp(1.75rem, 4vw, 2.75rem);
+  background: var(--blue); color: var(--board);
+  border: 1px solid var(--blue);
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1rem, 1.5vw, 1.1875rem); letter-spacing: 0.04em;
+  line-height: 1; text-decoration: none;
+  transition: background-color 200ms var(--ease), border-color 200ms var(--ease),
+              transform 240ms var(--ease);
+}
+.cta:hover {
+  background: var(--ink); border-color: var(--ink);
+  transform: translateY(-2px);
+}
+/* Not a link. It is here to be read and copied where a mailto: opens nothing,
+   so one click takes the whole address rather than half of it. */
+.cta-note {
+  margin: 0; font-size: 0.8125rem; color: var(--mute);
+  user-select: all; -webkit-user-select: all;
+}
+
 .reach { padding-block: clamp(1.5rem, 4vh, 2.5rem) clamp(1.75rem, 5vh, 3rem); }
+
+/* The front page is the one page with no scroll to spend, and it now carries
+   the ask and the button as well as the doors. Its closer and footer are run
+   tighter than a room's so the whole hub still lands on one screen. */
+.page-home .closer { padding-block: clamp(0.75rem, 2vh, 1.25rem) 0; }
+.page-home .reach { padding-block: clamp(0.6rem, 1.5vh, 1rem) clamp(0.9rem, 2.6vh, 1.5rem); }
 .reach-row {
   display: flex; justify-content: center; align-items: center;
   gap: clamp(1.25rem, 4vw, 2rem);
@@ -525,7 +572,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .front-says  { animation: says-rise 760ms var(--ease) both 120ms; }
 .front-proof { animation: says-rise 700ms var(--ease) both 220ms; }
 .door       { animation: door-rise 620ms var(--ease) both calc(260ms + var(--n) * 90ms); }
-.page-home .reach { animation: reach-rise 700ms var(--ease) both 700ms; }
+.page-home .closer { animation: door-rise 620ms var(--ease) both 620ms; }
+.page-home .reach { animation: reach-rise 700ms var(--ease) both 760ms; }
 
 .place-title { animation: name-rise 700ms var(--ease) both; }
 .place-lead  { animation: says-rise 700ms var(--ease) both 110ms; }
@@ -538,8 +586,10 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .js-intro .front-says,
 .js-intro .front-proof,
 .js-intro .door,
+.js-intro .closer,
 .js-intro .reach { animation: none; opacity: 0; }
-.js-intro .door { pointer-events: none; }
+.js-intro .door,
+.js-intro .closer { pointer-events: none; }
 
 /* Cross-page fades where the browser can do them itself; a no-op elsewhere. */
 @view-transition { navigation: auto; }

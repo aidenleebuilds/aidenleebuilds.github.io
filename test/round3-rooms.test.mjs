@@ -251,7 +251,7 @@ test('hobbies: one icon and one panel per thing Aiden actually listed', async ()
   }
   assert.ok(!value.fake, 'the room still says it is unwritten');
   assert.ok(value.back, 'no way back from hobbies');
-  assert.equal(value.reach, 2, 'hobbies loses the envelope and the LinkedIn mark');
+  assert.equal(value.reach, 1, 'hobbies loses the LinkedIn mark');
 });
 
 test('every picture carries real alt text and stays inside its budget', async () => {
@@ -321,6 +321,42 @@ test('hobbies: a sentence holds one line on a desktop, not a paragraph break', a
     for (const p of value) {
       assert.equal(p.lines, 1,
         `at ${width}px “${p.id}” runs to ${p.lines} lines: ${p.text}…`);
+    }
+  }
+});
+
+// PRODUCT.md, principle 5: "Every section ends pointing at the same door:
+// email him." It is the one action the site is measured by, so every page has
+// to end on it — and it has to still be there when no script runs.
+test('every page ends on the one action, script or no script', async () => {
+  for (const page of ['index.html', 'projects.html', 'experience.html', 'about.html', 'hobbies.html']) {
+    for (const suffix of ['', '?nojs=1']) {
+      const { value } = await room(`${page}${suffix}`, {
+        script: `(() => {
+          const cta = document.querySelector('.cta');
+          if (!cta) return { missing: true };
+          const foot = document.querySelector('.reach');
+          const main = document.querySelector('main');
+          const top = (el) => el.getBoundingClientRect().top + scrollY;
+          const r = cta.getBoundingClientRect();
+          return {
+            href: cta.getAttribute('href'),
+            text: cta.textContent.trim(),
+            h: Math.round(r.height),
+            afterContent: top(cta) >= main.getBoundingClientRect().bottom + scrollY - 1,
+            beforeFoot: top(cta) < top(foot),
+            note: (document.querySelector('.cta-note') || {}).textContent?.trim(),
+          };
+        })()`,
+      });
+      const where = `${page}${suffix}`;
+      assert.ok(!value.missing, `${where} ends on nothing — the one action is absent`);
+      assert.equal(value.href, `mailto:${content.meta.email}`, `${where}: the button does not open an email`);
+      assert.equal(value.text, content.home.cta.label, `${where}: the button is unlabelled or renamed`);
+      assert.ok(value.h >= 44, `${where}: the button is ${value.h}px tall, under the 44px minimum`);
+      assert.ok(value.afterContent, `${where}: the button sits inside the content, not after it`);
+      assert.ok(value.beforeFoot, `${where}: the button has fallen below the footer`);
+      assert.equal(value.note, content.meta.email, `${where}: the address is not printed under the button`);
     }
   }
 });
