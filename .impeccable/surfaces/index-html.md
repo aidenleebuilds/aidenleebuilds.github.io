@@ -10,6 +10,9 @@ related_targets: ["projects.html", "experience.html", "about.html"]
 Scope: four pages. A front page of three doors, and a room behind each door
 (projects, experience, about me). Hobbies was a fourth door until 2026-12-27, when Aiden folded it
 into About me; hobbies.html stays as a redirect so the old link still lands.
+Also generated, and not pages in that sense: 404.html, which GitHub Pages serves for any unknown
+path and which therefore asks for everything from the root; and share-card.html, the source the
+1200x630 preview image is shot from with `node tools/card.mjs`.
 Mode: Persuade. Audience: recruiters and club leads who skim, plus investors looking at Spoka.
 Job: the visitor emails him. One action, repeated, never competed with.
 Proof: four counted figures, three projects, five roles, one thing in progress.
@@ -57,5 +60,10 @@ verdict, DESIGN.md, and every shipping raster carrying its provenance"
 
 ## Open decisions
 
-- Whether the four counted figures also deserve a presence on the front page, now that the proof
-  strip lives one click deep inside the rooms.
+None outstanding. The last one — whether the four counted figures also deserve a presence on the
+front page, now that the proof strip lives one click deep inside the rooms — was settled on
+2026-12-26: Aiden took the optional proof line, so the four figures read as chips under the ask on
+the front page and are drawn as plates inside the rooms.
+
+Raised and deliberately not taken: a resume PDF. Recruiters look for one, but PRODUCT.md gives this
+site a single action and a download competes with it. Aiden's call, deferred by him on 2026-12-27.

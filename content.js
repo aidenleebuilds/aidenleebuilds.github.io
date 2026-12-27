@@ -137,6 +137,27 @@ export const content = {
     },
   },
 
+  // The page a wrong URL lands on. GitHub Pages hands it back for anything it
+  // cannot find, still showing the path that was asked for — so it is written
+  // to stand on its own, for a reader who has no idea where they are.
+  notFound: {
+    title: 'Page not found',
+    heading: 'That page isn’t here.',
+    say: 'The link may be wrong, or the page may have moved. Everything this site '
+      + 'does have is one click away.',
+    backLabel: 'Aiden Lee',
+  },
+
+  // What a link to this site turns into in a message, an email or a post. It is
+  // the real first viewport — most readers see the card before they see the
+  // site, and some only ever see the card — and it is the one thing here that
+  // cannot be corrected after the fact, because a scraper reads it once and
+  // keeps it.
+  share: {
+    alt: 'A black card reading AIDEN LEE over servant leader, business solutions '
+      + 'and real results, with his four counted results along the bottom.',
+  },
+
   // Section headings that are not a page title. `hobbies` names the block that
   // used to be a room: Aiden folded it into About me on 2026-12-27.
   headings: {

@@ -36,6 +36,18 @@ export function serve(port = 0, root = ROOT) {
       res.writeHead(200, headers);
       res.end(body);
     } catch {
+      // GitHub Pages answers anything it cannot find with the body of
+      // /404.html, at the path that was asked for and without redirecting.
+      // Doing the same here is the only way to prove, locally, that the 404
+      // still finds its stylesheet when it is served four folders deep.
+      try {
+        const body = await readFile(join(root, '404.html'));
+        res.writeHead(404, {
+          'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+        });
+        res.end(body);
+        return;
+      } catch { /* no 404 page yet: fall through to the plain one */ }
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end('404');
     }

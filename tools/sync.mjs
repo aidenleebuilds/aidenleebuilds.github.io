@@ -111,6 +111,16 @@ function plate(id) {
 // ---------------------------------------------------------------------------
 const INTRO_TOTAL = 4720;   // keep in step with --intro-total in styles.css
 
+// Where the site actually lives. A social scraper is not a browser: it never
+// resolves a relative URL, so every card tag has to carry the whole address.
+// Written down once here rather than guessed at on five pages.
+export const SITE = 'https://aidenleebuilds.github.io';
+
+// The picture an unfurled link shows. 1200x630 is what every scraper crops to;
+// anything else gets cut somewhere nobody chose. Regenerate with
+// `node tools/card.mjs` after changing the card or the words on it.
+const SHARE = { path: 'assets/share-card.png', width: 1200, height: 630 };
+
 function introMarkup() {
   const { words, accentLast, skipLabel } = content.intro;
   // The ring in styles.css is a closed cylinder of four faces, which is what
@@ -160,7 +170,15 @@ const INTRO_BOOT = `(function(){
   });
 })();`;
 
-function shell({ slug, title, description, body, intro = false, preload = [] }) {
+/** `base` is '' for a page that is fetched from the path it lives at, and '/'
+    for one that is not — the 404, which GitHub Pages serves at whatever path
+    was asked for. Relative URLs on that page resolve against a folder that
+    never existed, so it asks for everything from the root instead.
+    `card` is off for the pages no one should ever share: a 404 and the card's
+    own source are not places, and should not advertise themselves as such. */
+function shell({ slug, file, title, description, body, intro = false, preload = [],
+                 base = '', card = true, noindex = false }) {
+  const canonical = file === 'index.html' ? `${SITE}/` : `${SITE}/${file}`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -168,13 +186,25 @@ function shell({ slug, title, description, body, intro = false, preload = [] }) 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
-  <meta name="color-scheme" content="dark">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>${preload.map((p) => `
-  <link rel="preload" href="${esc(p)}" as="image">`).join('')}
-  <link rel="stylesheet" href="styles.css">${intro ? `
+  <meta name="color-scheme" content="dark">${noindex ? `
+  <meta name="robots" content="noindex">` : ''}${card ? `
+  <link rel="canonical" href="${esc(canonical)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${esc(content.meta.name)}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:image" content="${SITE}/${SHARE.path}">
+  <meta property="og:image:width" content="${SHARE.width}">
+  <meta property="og:image:height" content="${SHARE.height}">
+  <meta property="og:image:alt" content="${esc(content.share.alt)}">
+  <meta name="twitter:card" content="summary_large_image">` : ''}
+  <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="${base}assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>${preload.map((p) => `
+  <link rel="preload" href="${esc(base + p)}" as="image">`).join('')}
+  <link rel="stylesheet" href="${base}styles.css">${intro ? `
   <script>${INTRO_BOOT}</script>` : ''}
-  <script src="site.js" defer></script>
+  <script src="${base}site.js" defer></script>
 </head>
 <body class="page-${esc(slug)}">
   <a class="skip" href="#main">Skip to content</a>${intro ? introMarkup() : ''}
@@ -250,6 +280,7 @@ function renderHome(c = content) {
 
   return shell({
     slug: 'home',
+    file: 'index.html',
     title: `${meta.name} — ${meta.tagline}`,
     description: meta.description,
     body,
@@ -361,6 +392,7 @@ ${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, name: w.shortTitle ?? w.tit
 
   return shell({
     slug: 'projects',
+    file: 'projects.html',
     title: `${page.title} — ${c.meta.name}`,
     description: page.description,
     body,
@@ -399,6 +431,7 @@ ${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.org === e.rol
 
   return shell({
     slug: 'experience',
+    file: 'experience.html',
     title: `${page.title} — ${c.meta.name}`,
     description: page.description,
     body,
@@ -441,6 +474,7 @@ ${hobbiesBlock(c)}
 
   return shell({
     slug: 'about',
+    file: 'about.html',
     title: `${page.title} — ${c.meta.name}`,
     description: page.description,
     body,
@@ -492,6 +526,121 @@ function renderHobbiesRedirect(c = content) {
 `;
 }
 
+/** The page a wrong URL lands on. GitHub Pages serves this file's body for any
+    path it cannot find, WITHOUT redirecting — so the address bar still reads
+    /whatever/they/typed, and every relative URL on the page would resolve
+    against a folder that does not exist. Hence base '/': the stylesheet, the
+    fonts and the doors are all asked for from the root, and the page works the
+    same four levels down as it does at the top.
+
+    It is the hub again rather than an apology: the same three doors and the
+    same one action, so a dead end costs a reader a glance instead of a visit. */
+function render404(c = content) {
+  const nf = c.notFound;
+  const doors = c.home.doors.map((d, i) => `
+        <a class="door" href="/${esc(d.href)}" style="--n:${i}">
+          <span class="door-icon">${icon(d.icon)}</span>
+          <span class="door-label">${esc(d.label)}</span>
+        </a>`).join('');
+
+  const body = `  <header class="topbar">
+    <div class="wrap">
+      <a class="home-link" href="/"><span class="home-arrow" aria-hidden="true">&#8592;</span><span>${esc(nf.backLabel)}</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="front">
+    <div class="wrap front-wrap">
+      <h1 class="front-h1">
+        <span class="front-name">404</span>
+        <span class="front-says">
+          <span class="h1-line">${esc(nf.heading)}</span>
+        </span>
+      </h1>
+
+      <p class="front-ask">${esc(nf.say)}</p>
+
+      <nav class="doors" aria-label="Where to go">${doors}
+      </nav>
+    </div>
+  </main>`;
+
+  return shell({
+    slug: 'notfound',
+    file: '404.html',
+    title: `${nf.title} — ${c.meta.name}`,
+    description: textOf(nf.say),
+    body,
+    base: '/',
+    card: false,
+    noindex: true,
+  });
+}
+
+/** The source of the picture an unfurled link shows — not a page anyone visits,
+    but a real one so it can be opened, checked and re-shot. It is the hub's own
+    composition at 1200x630: a reader who sees the card and then the site should
+    recognise the second from the first.
+
+    Fixed pixels throughout, deliberately. Everywhere else this site sizes
+    itself to the screen; a card has exactly one size, and a clamp() against a
+    1200px viewport would only make that size harder to read off the page. */
+function renderShareCard(c = content) {
+  const says = c.home.statements.map((line) => {
+    const accent = line.trim() === c.home.accent.trim() ? ' class="accent"' : '';
+    return `<span${accent}>${esc(line)}</span>`;
+  }).join('<br>');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Share card — ${esc(c.meta.name)}</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html, body { width: ${SHARE.width}px; height: ${SHARE.height}px; margin: 0; padding: 0; overflow: hidden; }
+    /* The hub's own composition, centred like the hub: a reader who sees the
+       card and then the page should recognise the second from the first. */
+    .card {
+      box-sizing: border-box;
+      width: ${SHARE.width}px; height: ${SHARE.height}px;
+      padding: 0 72px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      background: var(--board);
+    }
+    .card-name {
+      margin: 0;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 172px; line-height: 0.88; letter-spacing: 0.005em; color: var(--ink);
+    }
+    .card-rule { width: 230px; height: 7px; background: var(--blue); margin: 34px 0; }
+    .card-says {
+      margin: 0;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 54px; line-height: 1.14; letter-spacing: 0.01em; color: var(--ink);
+    }
+    .card-says .accent { color: var(--blue); }
+    .card-proof {
+      margin: 52px 0 0; display: flex; gap: 34px;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 21px; letter-spacing: 0.07em; color: var(--mute);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="card-name">${esc(c.meta.name)}</p>
+    <div class="card-rule"></div>
+    <p class="card-says">${says}</p>
+    <p class="card-proof">${c.proof.map((f) => `<span>${esc(f.chip)}</span>`).join('')}</p>
+  </div>
+</body>
+</html>
+`;
+}
+
 export const PAGES = {
   'index.html': renderHome,
   'projects.html': renderProjects,
@@ -505,12 +654,20 @@ export const REDIRECTS = {
   'hobbies.html': renderHobbiesRedirect,
 };
 
+/** Also written out, also not rooms. The 404 is a real page a reader can land
+    on, but it is not part of the site's structure and has no place in the
+    suites that walk it; the card is a source file that happens to be HTML. */
+export const EXTRAS = {
+  '404.html': render404,
+  'share-card.html': renderShareCard,
+};
+
 /** Back-compat for callers that only ever wanted the front page. */
 export const renderPage = renderHome;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  for (const [file, render] of Object.entries({ ...PAGES, ...REDIRECTS })) {
+  for (const [file, render] of Object.entries({ ...PAGES, ...REDIRECTS, ...EXTRAS })) {
     await writeFile(join(root, file), render(content), 'utf8');
     console.log(`wrote ${file}`);
   }
