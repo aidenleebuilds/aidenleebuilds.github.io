@@ -555,44 +555,54 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 }
 
 /* ---- The picks -----------------------------------------------------------
-   The icons inside a room, one per thing in it. Same geometry as the doors,
-   smaller, and laid in a row rather than a grid. Without JS they are anchors
-   down to panels that are all already open; with JS they become a tablist. */
+   The icons inside a room, one per thing in it. Same geometry as the doors
+   but much smaller — an index strip, not a second set of doors, because the
+   content it indexes is right there underneath it. Every panel below is open:
+   a pick is a jump down to one, and with JS the row marks the panel being
+   read. Without JS they are the same anchors, unmarked. */
 .picks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
-  gap: clamp(0.75rem, 2vw, 1.25rem);
-  margin-top: clamp(2rem, 5vh, 3rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: clamp(0.5rem, 1.4vw, 0.8rem);
+  margin-top: clamp(1.5rem, 3.5vh, 2.25rem);
 }
 .pick {
-  display: grid; justify-items: center; align-content: start; gap: 0.7rem;
-  padding: clamp(0.9rem, 2.5vw, 1.4rem) 0.75rem clamp(0.8rem, 2vw, 1.1rem);
+  display: grid; justify-items: center; align-content: start; gap: 0.4rem;
+  padding: clamp(0.6rem, 1.6vw, 0.8rem) 0.6rem clamp(0.55rem, 1.4vw, 0.7rem);
   color: var(--ink); text-decoration: none;
   border: 1px solid var(--rule);
   transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
 }
 .pick-icon {
-  width: clamp(2rem, 4.5vw, 2.5rem);
+  width: clamp(1.375rem, 2.4vw, 1.625rem);
   color: var(--mute);
   transition: color 200ms var(--ease), transform 260ms var(--ease);
 }
 .pick-name {
   font-family: var(--display); font-weight: 800; text-transform: uppercase;
-  font-size: clamp(0.9375rem, 1.5vw, 1.125rem); line-height: 1.05;
+  font-size: clamp(0.8125rem, 1.05vw, 0.9375rem); line-height: 1.05;
   letter-spacing: 0.03em; text-align: center; text-wrap: balance;
 }
-.pick-note { font-size: 0.75rem; color: var(--mute); text-align: center; }
+.pick-note { font-size: 0.6875rem; color: var(--mute); text-align: center; }
 .pick:hover { border-color: var(--blue); background-color: rgba(92, 140, 255, 0.07); }
 .pick:hover .pick-icon { color: var(--blue); transform: translateY(-2px); }
 .pick.is-on { border-color: var(--blue); background-color: rgba(92, 140, 255, 0.1); }
 .pick.is-on .pick-icon { color: var(--blue); }
 .pick.is-on .pick-name { color: var(--ink); }
 
-/* ---- The panels ---------------------------------------------------------- */
-.panels { margin-top: clamp(1.75rem, 4vh, 2.5rem); }
+/* ---- The panels ----------------------------------------------------------
+   A room is one scroll. Every panel is open, stacked, and parted from the one
+   above it by the same hairline the rest of the site rules with. */
+.panels { margin-top: clamp(1.5rem, 3.5vh, 2.25rem); }
 .panel { display: grid; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
 .panel[hidden] { display: none; }
-.panel + .panel { margin-top: clamp(2.5rem, 6vh, 4rem); }
+.panel + .panel {
+  margin-top: clamp(2.75rem, 7vh, 4.5rem);
+  padding-top: clamp(2.75rem, 7vh, 4.5rem);
+  border-top: 1px solid var(--rule);
+}
+/* A jump from the picks lands the title clear of the top edge, not against it. */
+.panel { scroll-margin-top: clamp(1.25rem, 4vh, 2.5rem); }
 @media (min-width: 60rem) {
   .panel:has(.panel-media) { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); }
 }
@@ -747,6 +757,16 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   to   { opacity: 1; transform: none; pointer-events: auto; }
 }
 .panel { animation: panel-in 460ms var(--ease) both; }
+/* With reveals running, a panel waits to be scrolled to rather than playing its
+   entrance to an empty seat somewhere below the fold. */
+.js-reveal .panel {
+  animation: none;
+  opacity: 0; transform: translateY(1.25rem);
+}
+.js-reveal .panel.is-in {
+  opacity: 1; transform: none;
+  transition: opacity 560ms var(--ease), transform 560ms var(--ease);
+}
 .pick  { animation: pick-in 520ms var(--ease) both calc(200ms + var(--n) * 70ms); }
 
 /* A bar grows from its own start, left to right. */

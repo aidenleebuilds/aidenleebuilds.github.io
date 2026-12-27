@@ -3,11 +3,13 @@
 // everything slower than first paint lives here.
 //
 // Two independent jobs, because they answer to different readers:
-//   • the picks turn a stack of panels into one panel at a time. That is
-//     navigation, so it runs for everyone, reduced motion included.
-//   • the reveals ink sections in as you reach them. That is motion, so it
-//     checks first and does nothing when motion is not welcome.
-// With no JS at all, neither runs: every panel is simply there.
+//   • the picks are the index of a room. Every panel in the room is open, so
+//     a pick is a jump down to one, and the row marks whichever panel is
+//     being read. That is navigation, so it runs for everyone.
+//   • the reveals ink panels and sections in as you reach them. That is
+//     motion, so it checks first and does nothing when motion is unwelcome.
+// With no JS at all, both degrade to the same page: every panel simply there,
+// and the picks are ordinary anchors down to them.
 
 // ---- The picks ------------------------------------------------------------
 (() => {
@@ -16,56 +18,42 @@
   if (!list || panels.length < 2) return;
 
   const picks = [...list.querySelectorAll('.pick')];
-  const idOf = (a) => a.getAttribute('href').slice(1);
+  const pickFor = new Map(picks.map((pick) => [pick.getAttribute('href').slice(1), pick]));
 
-  list.setAttribute('role', 'tablist');
-  picks.forEach((pick) => {
-    pick.setAttribute('role', 'tab');
-    pick.setAttribute('aria-controls', idOf(pick));
-  });
-  panels.forEach((panel) => {
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('tabindex', '0');
-    panel.setAttribute('aria-labelledby', `pick-${panel.id}`);
-  });
-
-  const show = (id, { focus = false, push = true } = {}) => {
-    const target = picks.find((p) => idOf(p) === id) ?? picks[0];
-    const wanted = idOf(target);
+  const mark = (id) => {
+    const target = pickFor.get(id);
     picks.forEach((pick) => {
       const on = pick === target;
       pick.classList.toggle('is-on', on);
-      pick.setAttribute('aria-selected', String(on));
-      // Only the open tab is in the tab order; the arrow keys walk the rest.
-      pick.setAttribute('tabindex', on ? '0' : '-1');
+      if (on) pick.setAttribute('aria-current', 'true');
+      else pick.removeAttribute('aria-current');
     });
-    panels.forEach((panel) => { panel.hidden = panel.id !== wanted; });
-    if (push) history.replaceState(null, '', `#${wanted}`);
-    if (focus) target.focus();
   };
 
-  list.addEventListener('click', (ev) => {
-    const pick = ev.target.closest('.pick');
-    if (!pick) return;
-    ev.preventDefault();
-    show(idOf(pick));
-  });
+  // Mark the panel being read. A band would leave the mark stale wherever no
+  // panel happens to cross it — at the very top of the page, most of all — so
+  // the mark is worked out from geometry: the last panel to have started above
+  // the reading line, and the first panel before any of them has.
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = innerHeight * 0.35;
+    let current = panels[0];
+    for (const panel of panels) {
+      if (panel.getBoundingClientRect().top <= line) current = panel;
+    }
+    mark(current.id);
+  };
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
 
-  list.addEventListener('keydown', (ev) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
-    const jump = ev.key === 'Home' ? 0 : ev.key === 'End' ? picks.length - 1 : null;
-    if (step === undefined && jump === null) return;
-    ev.preventDefault();
-    const here = picks.findIndex((p) => p.classList.contains('is-on'));
-    const next = jump !== null ? jump : (here + step + picks.length) % picks.length;
-    show(idOf(picks[next]), { focus: true });
-  });
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
 
-  // A link straight to one panel opens that panel, here and on every later
-  // back/forward step.
-  const fromHash = () => show(location.hash.slice(1) || idOf(picks[0]), { push: false });
-  addEventListener('hashchange', fromHash);
-  fromHash();
+  update();
 })();
 
 // ---- The reveals ----------------------------------------------------------
@@ -100,7 +88,11 @@
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
 
   const start = () => {
-    document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+    // Panels are revealed too now that a room is one scroll rather than one
+    // panel at a time — otherwise everything below the fold would play its
+    // entrance to an empty seat.
+    document.querySelectorAll('[data-reveal], .panels > .panel')
+      .forEach((el) => observer.observe(el));
   };
 
   if (document.readyState === 'loading') {

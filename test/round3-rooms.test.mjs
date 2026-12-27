@@ -41,37 +41,59 @@ test('projects: one icon per project, named, with a real mark', async () => {
   }
 });
 
-test('projects: picking one shows that one and only that one', async () => {
+test('projects: every panel is open, and picking one jumps to it', async () => {
   const { value } = await room('projects.html', {
     script: `(async () => {
       const picks = [...document.querySelectorAll('.pick')];
-      const shown = () => [...document.querySelectorAll('.panel')]
+      const panels = [...document.querySelectorAll('.panel')];
+      const shown = () => panels
         .filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id);
-      const first = shown();
+      const onArrival = shown();
       picks[2].click();
-      await new Promise((r) => setTimeout(r, 420));
-      const after = shown();
-      return { first, after, hash: location.hash,
-               selected: picks.map((p) => p.getAttribute('aria-selected')) };
+      await new Promise((r) => setTimeout(r, 900));
+      const target = document.getElementById(picks[2].getAttribute('href').slice(1));
+      return {
+        onArrival,
+        afterPicking: shown(),
+        hash: location.hash,
+        landedAt: Math.round(target.getBoundingClientRect().top),
+        half: Math.round(innerHeight / 2),
+        scrolled: Math.round(scrollY),
+        current: picks.map((p) => p.getAttribute('aria-current')),
+      };
     })()`,
   });
-  assert.equal(value.first.length, 1, `${value.first.length} panels open on arrival, not one`);
-  assert.deepEqual(value.after, [content.work[2].id],
-    `picking the third project showed ${JSON.stringify(value.after)}`);
-  assert.equal(value.hash, `#${content.work[2].id}`, 'the open panel is not linkable');
-  assert.deepEqual(value.selected, ['false', 'false', 'true'],
-    'the picks do not say which one is open');
+  assert.deepEqual(value.onArrival, content.work.map((w) => w.id),
+    `a recruiter who never clicks sees ${JSON.stringify(value.onArrival)}`);
+  assert.deepEqual(value.afterPicking, value.onArrival,
+    'picking one project closed the others');
+  assert.equal(value.hash, `#${content.work[2].id}`, 'the panel is not linkable');
+  // The last panel cannot reach the very top — the page runs out of scroll
+  // first — so what is asked is that picking carries it into the upper half.
+  assert.ok(value.scrolled > 0, 'picking the third project scrolled nowhere');
+  assert.ok(value.landedAt >= 0 && value.landedAt < value.half,
+    `picking the third project left it at ${value.landedAt}px, below the halfway line`);
+  assert.deepEqual(value.current, [null, null, 'true'],
+    'the picks do not mark the panel being read');
 });
 
-test('projects: a link straight to one panel opens that panel', async () => {
+test('projects: a link straight to one panel lands on that panel', async () => {
   const { value } = await render(`${server.origin}/projects.html#tedx`, {
     script: `(async () => {
-      await new Promise((r) => setTimeout(r, 200));
-      return [...document.querySelectorAll('.panel')]
-        .filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id);
+      await new Promise((r) => setTimeout(r, 600));
+      const target = document.getElementById('tedx');
+      return {
+        open: [...document.querySelectorAll('.panel')]
+          .filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id),
+        landedAt: Math.round(target.getBoundingClientRect().top),
+        half: Math.round(innerHeight / 2),
+      };
     })()`,
   });
-  assert.deepEqual(value, ['tedx'], `#tedx opened ${JSON.stringify(value)}`);
+  assert.deepEqual(value.open, content.work.map((w) => w.id),
+    'a deep link closed the other panels');
+  assert.ok(value.landedAt >= 0 && value.landedAt < value.half,
+    `#tedx left the panel at ${value.landedAt}px, below the halfway line`);
 });
 
 test('projects: with JS off every panel is simply there', async () => {
