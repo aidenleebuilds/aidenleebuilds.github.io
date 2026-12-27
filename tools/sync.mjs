@@ -118,8 +118,17 @@ export const SITE = 'https://aidenleebuilds.github.io';
 
 // The picture an unfurled link shows. 1200x630 is what every scraper crops to;
 // anything else gets cut somewhere nobody chose. Regenerate with
-// `node tools/card.mjs` after changing the card or the words on it.
-const SHARE = { path: 'assets/share-card.png', width: 1200, height: 630 };
+// `node tools/card.mjs` after changing a card or any of the words on one.
+//
+// Most pages share the hub card, deliberately: it carries his name, the three
+// statements and four counted results, and a card that only named its own page
+// would say less than that. A page earns its own only by having a figure worth
+// drawing — which, so far, is Projects.
+const SHARE = {
+  width: 1200, height: 630,
+  image: 'assets/share-card.png',
+  byPage: { 'projects.html': 'assets/share-card-projects.png' },
+};
 
 function introMarkup() {
   const { words, accentLast, skipLabel } = content.intro;
@@ -179,6 +188,8 @@ const INTRO_BOOT = `(function(){
 function shell({ slug, file, title, description, body, intro = false, preload = [],
                  base = '', card = true, noindex = false }) {
   const canonical = file === 'index.html' ? `${SITE}/` : `${SITE}/${file}`;
+  const shareImage = SHARE.byPage[file] ?? SHARE.image;
+  const shareAlt = content.share.pages?.[file]?.alt ?? content.share.alt;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -194,10 +205,10 @@ function shell({ slug, file, title, description, body, intro = false, preload = 
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(canonical)}">
-  <meta property="og:image" content="${SITE}/${SHARE.path}">
+  <meta property="og:image" content="${SITE}/${shareImage}">
   <meta property="og:image:width" content="${SHARE.width}">
   <meta property="og:image:height" content="${SHARE.height}">
-  <meta property="og:image:alt" content="${esc(content.share.alt)}">
+  <meta property="og:image:alt" content="${esc(shareAlt)}">
   <meta name="twitter:card" content="summary_large_image">` : ''}
   <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="${base}assets/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin>${preload.map((p) => `
@@ -577,38 +588,52 @@ function render404(c = content) {
   });
 }
 
-/** The source of the picture an unfurled link shows — not a page anyone visits,
-    but a real one so it can be opened, checked and re-shot. It is the hub's own
-    composition at 1200x630: a reader who sees the card and then the site should
-    recognise the second from the first.
+/** The frame every share card is shot in: exactly 1200x630, black, and nothing
+    outside it. Fixed pixels throughout, deliberately — everywhere else this
+    site sizes itself to the screen, but a card has exactly one size, and a
+    clamp() against a 1200px viewport would only make that size harder to read
+    off the page.
 
-    Fixed pixels throughout, deliberately. Everywhere else this site sizes
-    itself to the screen; a card has exactly one size, and a clamp() against a
-    1200px viewport would only make that size harder to read off the page. */
+    These are sources, not pages anyone visits: real HTML so a card can be
+    opened, checked and re-shot rather than maintained as a binary. */
+function cardShell({ title, css, body }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>${esc(title)}</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html, body { width: ${SHARE.width}px; height: ${SHARE.height}px; margin: 0; padding: 0; overflow: hidden; }
+    .card {
+      box-sizing: border-box;
+      width: ${SHARE.width}px; height: ${SHARE.height}px;
+      background: var(--board);
+    }
+${css}
+  </style>
+</head>
+<body>
+${body}
+</body>
+</html>
+`;
+}
+
+/** The card every page shares unless it has earned its own. It is the hub's own
+    composition, centred like the hub: a reader who sees the card and then the
+    page should recognise the second from the first. */
 function renderShareCard(c = content) {
   const says = c.home.statements.map((line) => {
     const accent = line.trim() === c.home.accent.trim() ? ' class="accent"' : '';
     return `<span${accent}>${esc(line)}</span>`;
   }).join('<br>');
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Share card — ${esc(c.meta.name)}</title>
-  <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    html, body { width: ${SHARE.width}px; height: ${SHARE.height}px; margin: 0; padding: 0; overflow: hidden; }
-    /* The hub's own composition, centred like the hub: a reader who sees the
-       card and then the page should recognise the second from the first. */
-    .card {
-      box-sizing: border-box;
-      width: ${SHARE.width}px; height: ${SHARE.height}px;
+  const css = `    .hub {
       padding: 0 72px;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
-      background: var(--board);
     }
     .card-name {
       margin: 0;
@@ -626,19 +651,73 @@ function renderShareCard(c = content) {
       margin: 52px 0 0; display: flex; gap: 34px;
       font-family: var(--display); font-weight: 800; text-transform: uppercase;
       font-size: 21px; letter-spacing: 0.07em; color: var(--mute);
-    }
-  </style>
-</head>
-<body>
-  <div class="card">
+    }`;
+
+  const body = `  <div class="card hub">
     <p class="card-name">${esc(c.meta.name)}</p>
     <div class="card-rule"></div>
     <p class="card-says">${says}</p>
     <p class="card-proof">${c.proof.map((f) => `<span>${esc(f.chip)}</span>`).join('')}</p>
-  </div>
-</body>
-</html>
-`;
+  </div>`;
+
+  return cardShell({ title: `Share card — ${esc(c.meta.name)}`, css, body });
+}
+
+/** Projects gets its own, because Projects has a figure worth drawing. The
+    brief says this site argues with its own numbers rather than listing them,
+    and this is that argument made small enough to fit in a feed: a hundred
+    squares, one for every 250 views, next to the figure they add up to.
+
+    The squares are drawn by the same plateMark() the rooms use, from the same
+    spec — so the card cannot quietly disagree with the page it advertises. */
+function renderProjectsShareCard(c = content) {
+  const fig = c.proof.find((f) => f.id === 'views');
+  const spec = PLATES.views;
+
+  const css = `    .pcard {
+      padding: 58px 72px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pcard-eyebrow {
+      margin: 0;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 23px; letter-spacing: 0.09em; color: var(--mute);
+    }
+    /* Spread, not clustered: the squares take the left of the frame and the
+       figure the right, so the card fills its width instead of trailing off
+       into an empty third nobody chose. */
+    .pcard-mid { display: flex; align-items: center; justify-content: space-between; gap: 56px; }
+    /* The page's own squares, at the size a feed can actually see. */
+    .pcard .plate-mark { --sq: 25px; --sq-gap: 6px; margin: 0; flex: none; }
+    .pcard-value {
+      margin: 0;
+      font-family: var(--display); font-weight: 800;
+      font-size: 132px; line-height: 0.82; letter-spacing: 0.01em; color: var(--ink);
+    }
+    .pcard-label { margin: 20px 0 0; font-size: 26px; line-height: 1.3; max-width: 16ch; color: var(--ink); }
+    .pcard-key { margin: 16px 0 0; font-size: 18px; line-height: 1.3; color: var(--mute); }
+    .pcard-names {
+      margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 20px; letter-spacing: 0.06em; line-height: 1.3; color: var(--mute);
+    }`;
+
+  const body = `  <div class="card pcard">
+    <p class="pcard-eyebrow">${esc(c.meta.name)} &#183; ${esc(c.pages.projects.title)}</p>
+
+    <div class="pcard-mid">
+      ${plateMark(spec)}
+      <div class="pcard-read">
+        <p class="pcard-value">${esc(fig.value)}</p>
+        <p class="pcard-label">${esc(textOf(fig.label))}</p>
+        <p class="pcard-key">${esc(spec.key)}</p>
+      </div>
+    </div>
+
+    <p class="pcard-names">${c.work.map((w) => `<span class="chip">${esc(w.title)}</span>`).join('')}</p>
+  </div>`;
+
+  return cardShell({ title: `Share card, Projects — ${esc(c.meta.name)}`, css, body });
 }
 
 export const PAGES = {
@@ -660,7 +739,18 @@ export const REDIRECTS = {
 export const EXTRAS = {
   '404.html': render404,
   'share-card.html': renderShareCard,
+  'share-card-projects.html': renderProjectsShareCard,
 };
+
+/** Which card source is shot to which image, for tools/card.mjs and for the
+    suite that checks every card on disk. Derived from SHARE so that adding a
+    page's own card is one line there and nothing here. */
+export const SHARE_CARDS = [
+  { source: 'share-card.html', image: SHARE.image },
+  ...Object.entries(SHARE.byPage).map(([page, image]) => ({
+    source: `share-card-${page.replace(/\.html$/, '')}.html`, image,
+  })),
+].map((c) => ({ ...c, width: SHARE.width, height: SHARE.height }));
 
 /** Back-compat for callers that only ever wanted the front page. */
 export const renderPage = renderHome;

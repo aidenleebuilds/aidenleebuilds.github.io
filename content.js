@@ -156,6 +156,15 @@ export const content = {
   share: {
     alt: 'A black card reading AIDEN LEE over servant leader, business solutions '
       + 'and real results, with his four counted results along the bottom.',
+    // A page whose own figure is worth drawing gets a card of its own. The rest
+    // keep the one above on purpose: a card that only named its page would say
+    // less than the hub card already does.
+    pages: {
+      'projects.html': {
+        alt: 'A black card: a hundred blue squares, one for every 250 views, '
+          + 'beside the figure 25k+, over the names of the three things he built.',
+      },
+    },
   },
 
   // Section headings that are not a page title. `hobbies` names the block that

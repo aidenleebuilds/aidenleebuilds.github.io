@@ -7,15 +7,15 @@
   <link rel="stylesheet" href="styles.css">
   <style>
     html, body { width: 1200px; height: 630px; margin: 0; padding: 0; overflow: hidden; }
-    /* The hub's own composition, centred like the hub: a reader who sees the
-       card and then the page should recognise the second from the first. */
     .card {
       box-sizing: border-box;
       width: 1200px; height: 630px;
+      background: var(--board);
+    }
+    .hub {
       padding: 0 72px;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
-      background: var(--board);
     }
     .card-name {
       margin: 0;
@@ -37,7 +37,7 @@
   </style>
 </head>
 <body>
-  <div class="card">
+  <div class="card hub">
     <p class="card-name">Aiden Lee</p>
     <div class="card-rule"></div>
     <p class="card-says"><span>Servant leader.</span><br><span>Business solutions.</span><br><span class="accent">Real results.</span></p>

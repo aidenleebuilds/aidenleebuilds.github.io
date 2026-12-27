@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Share card, Projects — Aiden Lee</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html, body { width: 1200px; height: 630px; margin: 0; padding: 0; overflow: hidden; }
+    .card {
+      box-sizing: border-box;
+      width: 1200px; height: 630px;
+      background: var(--board);
+    }
+    .pcard {
+      padding: 58px 72px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .pcard-eyebrow {
+      margin: 0;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 23px; letter-spacing: 0.09em; color: var(--mute);
+    }
+    /* Spread, not clustered: the squares take the left of the frame and the
+       figure the right, so the card fills its width instead of trailing off
+       into an empty third nobody chose. */
+    .pcard-mid { display: flex; align-items: center; justify-content: space-between; gap: 56px; }
+    /* The page's own squares, at the size a feed can actually see. */
+    .pcard .plate-mark { --sq: 25px; --sq-gap: 6px; margin: 0; flex: none; }
+    .pcard-value {
+      margin: 0;
+      font-family: var(--display); font-weight: 800;
+      font-size: 132px; line-height: 0.82; letter-spacing: 0.01em; color: var(--ink);
+    }
+    .pcard-label { margin: 20px 0 0; font-size: 26px; line-height: 1.3; max-width: 16ch; color: var(--ink); }
+    .pcard-key { margin: 16px 0 0; font-size: 18px; line-height: 1.3; color: var(--mute); }
+    .pcard-names {
+      margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem;
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 20px; letter-spacing: 0.06em; line-height: 1.3; color: var(--mute);
+    }
+  </style>
+</head>
+<body>
+  <div class="card pcard">
+    <p class="pcard-eyebrow">Aiden Lee &#183; Projects</p>
+
+    <div class="pcard-mid">
+      <span class="plate-mark" aria-hidden="true" style="--cols:20"><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i><i class="sq"></i></span>
+      <div class="pcard-read">
+        <p class="pcard-value">25k+</p>
+        <p class="pcard-label">total views on Mr. Money’s Business Academy</p>
+        <p class="pcard-key">1 square = 250 views</p>
+      </div>
+    </div>
+
+    <p class="pcard-names"><span class="chip">Spoka</span><span class="chip">Mr. Money’s Business Academy</span><span class="chip">“Dishonest Honesty is Honestly Dishonest”</span></p>
+  </div>
+</body>
+</html>

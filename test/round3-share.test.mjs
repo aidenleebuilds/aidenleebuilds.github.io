@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { content, textOf } from '../content.js';
-import { PAGES, REDIRECTS, EXTRAS, SITE } from '../tools/sync.mjs';
+import { PAGES, REDIRECTS, EXTRAS, SITE, SHARE_CARDS } from '../tools/sync.mjs';
 import { serve } from '../tools/serve.mjs';
 import { render } from './browser.mjs';
 
@@ -97,23 +97,96 @@ test('each page’s card is about that page, not the same card four times', asyn
   }
 });
 
-test('the share image exists, is the shape every scraper crops to, and is light', async () => {
-  const { tags } = metaOf(await readFile(join(ROOT, 'index.html'), 'utf8'));
-  const rel = tags['og:image'].slice(`${ORIGIN}/`.length);
-  const file = join(ROOT, rel);
-
-  const info = await stat(file).catch(() => null);
-  assert.ok(info, `og:image points at ${rel}, which is not in the repo`);
-
-  // PNG: width and height are the two big-endian 32-bit words of the IHDR.
+// PNG: width and height are the two big-endian 32-bit words of the IHDR, so
+// the shape is read out of the file rather than taken on trust.
+const pngFacts = async (file) => {
   const buf = await readFile(file);
-  assert.equal(buf.subarray(1, 4).toString('ascii'), 'PNG', `${rel} is not a PNG`);
-  const [w, h] = [buf.readUInt32BE(16), buf.readUInt32BE(20)];
-  assert.equal(w, 1200, `${rel} is ${w}px wide, not 1200`);
-  assert.equal(h, 630, `${rel} is ${h}px tall, not 630`);
+  return { png: buf.subarray(1, 4).toString('ascii') === 'PNG',
+           w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), bytes: buf.length };
+};
 
-  assert.ok(info.size <= 300 * 1024,
-    `${rel} is ${Math.round(info.size / 1024)}K — too heavy for a preview nobody asked for`);
+test('every card a page points at exists, is the shape scrapers crop to, and is light', async () => {
+  const images = new Set();
+  for (const file of FILES) {
+    const { tags } = metaOf(await readFile(join(ROOT, file), 'utf8'));
+    images.add(tags['og:image'].slice(`${ORIGIN}/`.length));
+  }
+  assert.ok(images.size > 0, 'no page points at a card at all');
+
+  for (const rel of images) {
+    const path = join(ROOT, rel);
+    assert.ok(await stat(path).catch(() => null),
+      `a page's og:image points at ${rel}, which is not in the repo`);
+    const { png, w, h, bytes } = await pngFacts(path);
+    assert.ok(png, `${rel} is not a PNG`);
+    assert.equal(w, 1200, `${rel} is ${w}px wide, not 1200`);
+    assert.equal(h, 630, `${rel} is ${h}px tall, not 630`);
+    assert.ok(bytes <= 300 * 1024,
+      `${rel} is ${Math.round(bytes / 1024)}K — too heavy for a preview nobody asked for`);
+  }
+});
+
+test('every card declared in sync.mjs has actually been shot', async () => {
+  // The images are generated, so the way they go wrong is that someone edits a
+  // card and forgets to re-run `node tools/card.mjs`.
+  for (const { source, image } of SHARE_CARDS) {
+    assert.ok(await stat(join(ROOT, source)).catch(() => null), `${source} is missing`);
+    assert.ok(await stat(join(ROOT, image)).catch(() => null),
+      `${source} has never been shot to ${image}`);
+  }
+});
+
+test('Projects carries its own card, and the rest share the hub’s on purpose', async () => {
+  const imageOf = async (file) =>
+    metaOf(await readFile(join(ROOT, file), 'utf8')).tags['og:image'];
+
+  const hub = await imageOf('index.html');
+  const projects = await imageOf('projects.html');
+  assert.notEqual(projects, hub,
+    'Projects still unfurls as the hub card — its own figure is not being shown');
+
+  // The other two share the hub card deliberately: a card that only named its
+  // page would say less than the hub card already does. If one of them ever
+  // earns its own, this is the line to change.
+  for (const file of ['experience.html', 'about.html']) {
+    assert.equal(await imageOf(file), hub, `${file} has quietly acquired its own card`);
+  }
+});
+
+test('the Projects card draws the figure rather than naming the page', async () => {
+  const fig = content.proof.find((f) => f.id === 'views');
+  const { value } = await render(`${server.origin}/share-card-projects.html`, {
+    width: 1200, height: 630,
+    script: `(async () => {
+      await document.fonts.ready;
+      return { text: document.body.innerText.replace(/\\s+/g, ' ').trim(),
+               squares: document.querySelectorAll('.plate-mark .sq').length,
+               cols: getComputedStyle(document.querySelector('.plate-mark'))
+                 .gridTemplateColumns.split(' ').length,
+               ground: getComputedStyle(document.body).backgroundColor,
+               w: document.documentElement.scrollWidth,
+               h: document.documentElement.scrollHeight };
+    })()`,
+  });
+
+  // The squares are the argument. 100 of them, one per 250 views, the same
+  // spec the room draws from — a card that disagreed with its page would be
+  // worse than no card.
+  assert.equal(value.squares, 100, `the card draws ${value.squares} squares, not 100`);
+  assert.equal(value.cols, 20, `the squares are in ${value.cols} columns, not 20`);
+
+  const said = value.text.toLowerCase();
+  assert.ok(said.includes(fig.value.toLowerCase()), `the card does not show “${fig.value}”`);
+  assert.ok(said.includes('1 square = 250 views'), 'the card draws squares but never says what one is');
+  assert.ok(said.includes(content.meta.name.toLowerCase()), 'the card does not say whose work this is');
+  for (const w of content.work) {
+    assert.ok(said.includes(w.title.toLowerCase()), `the card is missing “${w.title}”`);
+  }
+
+  const [r, g, b] = value.ground.match(/\d+/g).slice(0, 3).map(Number);
+  assert.ok((r + g + b) / 3 < 40, `the card's ground is ${value.ground}`);
+  assert.equal(value.w, 1200, `the card is ${value.w}px wide`);
+  assert.equal(value.h, 630, `the card is ${value.h}px tall`);
 });
 
 test('the card itself says who he is and what he is asking for', async () => {
@@ -207,7 +280,7 @@ test('the 404 survives being served at a path that never existed', async () => {
 });
 
 test('the 404 and the card stay out of search results', async () => {
-  for (const file of ['404.html', 'share-card.html']) {
+  for (const file of ['404.html', ...SHARE_CARDS.map((c) => c.source)]) {
     const html = await readFile(join(ROOT, file), 'utf8');
     assert.match(html, /<meta name="robots" content="noindex">/,
       `${file} is indexable — it will turn up in a search for his name`);
