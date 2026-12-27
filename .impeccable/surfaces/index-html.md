@@ -2,13 +2,14 @@
 version: 2
 slug: "index-html"
 primary_target: "index.html"
-related_targets: ["projects.html", "experience.html", "about.html", "hobbies.html"]
+related_targets: ["projects.html", "experience.html", "about.html"]
 ---
 
 # Surface brief — the site
 
-Scope: five pages. A front page of four doors, and a room behind each door
-(projects, experience, about me, hobbies).
+Scope: four pages. A front page of three doors, and a room behind each door
+(projects, experience, about me). Hobbies was a fourth door until 2026-12-27, when Aiden folded it
+into About me; hobbies.html stays as a redirect so the old link still lands.
 Mode: Persuade. Audience: recruiters and club leads who skim, plus investors looking at Spoka.
 Job: the visitor emails him. One action, repeated, never competed with.
 Proof: four counted figures, three projects, five roles, one thing in progress.
@@ -31,7 +32,7 @@ ends — used for the doors, the projects, the roles and the two reach marks ali
 counted squares with their figure set at the end of the mark, never a library's default rendering.
 
 **STORY:** Four words on a black screen name what he is good at. Then his name, the three
-statements, and four doors. Behind each door the claim is drawn rather than described. The visitor
+statements, and three doors. Behind each door the claim is drawn rather than described. The visitor
 understands him in four seconds and emails him from the bottom of whatever page they stopped on.
 
 **FIRST VIEWPORT:** A carousel of four words on black — COMMUNICATION, TIME MANAGEMENT, AI,
@@ -56,6 +57,5 @@ verdict, DESIGN.md, and every shipping raster carrying its provenance"
 
 ## Open decisions
 
-- Hobbies is deliberately empty until Aiden writes it. The door still opens; the room says so.
 - Whether the four counted figures also deserve a presence on the front page, now that the proof
   strip lives one click deep inside the rooms.

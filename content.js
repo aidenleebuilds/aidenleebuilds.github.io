@@ -71,7 +71,6 @@ export const content = {
       { id: 'projects', label: 'Projects', href: 'projects.html', icon: 'stack' },
       { id: 'experience', label: 'Experience', href: 'experience.html', icon: 'steps' },
       { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait' },
-      { id: 'hobbies', label: 'Hobbies', href: 'hobbies.html', icon: 'shapes' },
     ],
     // Aiden's own, approved 2026-12-26. A reader who likes what they have seen
     // should not have to guess whether he is even looking, or when.
@@ -93,8 +92,20 @@ export const content = {
     // The one secondary link. Email used to sit here too, as an unlabelled
     // envelope; it is the button above now, and two mailto: marks seventy
     // pixels apart only split the one action the page is for.
+    //
+    // Aiden asked on 2026-12-27 whether this should become a second button
+    // reading “Connect with me”. It should not — two buttons at the foot of
+    // every page make a reader choose instead of act, and PRODUCT.md gives the
+    // site one job. But a bare “in” square is a glyph you have to recognise,
+    // so it carries its own words now: labelled, unfilled, visibly second.
     reach: [
-      { kind: 'linkedin', icon: 'linkedin', label: 'Aiden Lee on LinkedIn', href: 'https://www.linkedin.com/in/aiden-lee-2b21a9345/' },
+      {
+        kind: 'linkedin',
+        icon: 'linkedin',
+        text: 'Connect on LinkedIn',
+        label: 'Aiden Lee on LinkedIn',
+        href: 'https://www.linkedin.com/in/aiden-lee-2b21a9345/',
+      },
     ],
   },
 
@@ -124,14 +135,13 @@ export const content = {
         + 'does not work for the people stuck with it and then builds until it does.',
       backLabel: 'Aiden Lee',
     },
-    hobbies: {
-      title: 'Hobbies',
-      lead: 'What I do when I am not building something.',
-      description:
-        'Index funds and long-term investing, a push-pull-legs routine four days a week, '
-        + 'Atomic Habits and One Piece, J-Pop and jazz, and a poem about the moon.',
-      backLabel: 'Aiden Lee',
-    },
+  },
+
+  // Section headings that are not a page title. `hobbies` names the block that
+  // used to be a room: Aiden folded it into About me on 2026-12-27.
+  headings: {
+    also: 'Also building',
+    hobbies: 'Outside of work',
   },
 
   // Four counted figures. Each is drawn as squares that print their own key,

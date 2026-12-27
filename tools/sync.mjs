@@ -2,8 +2,9 @@
 //
 // Round 3 world: Night Board — the chalk board of round 2 turned off. Black
 // ground, chalk type, one structural blue, and the same flat counted squares.
-// The site is five real files, not one scroll: a front page of four doors, and
-// a page behind each door. See .impeccable/surfaces/index-html.md.
+// The site is real files, not one scroll: a front page of three doors, and a
+// page behind each door. Hobbies was the fourth door until 2026-12-27, when
+// Aiden folded it into About me. See .impeccable/surfaces/index-html.md.
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -181,7 +182,7 @@ ${body}
 ${closer()}
   <footer class="reach">
     <div class="wrap reach-row">${content.home.reach.map((r) => `
-      <a class="reach-mark" href="${esc(r.href)}" aria-label="${esc(r.label)}"${r.kind === 'linkedin' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(r.icon, 'icon reach-icon')}</a>`).join('')}
+      <a class="reach-mark" href="${esc(r.href)}" aria-label="${esc(r.label)}"${r.kind === 'linkedin' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(r.icon, 'icon reach-icon')}${r.text ? `<span class="reach-label">${esc(r.text)}</span>` : ''}</a>`).join('')}
     </div>
   </footer>
 </body>
@@ -434,6 +435,7 @@ function renderAbout(c = content) {
           </li>`).join('')}
         </ul>
       </section>
+${hobbiesBlock(c)}
     </div>
   </main>`;
 
@@ -446,36 +448,48 @@ function renderAbout(c = content) {
   });
 }
 
-function renderHobbies(c = content) {
-  const page = c.pages.hobbies;
-  const body = `${topbar(page)}
+/** The hobbies, as a block inside About me rather than a room of their own.
+    Same panel shape as a project or a role, but headed by an icon instead of
+    indexed by a picks row — About is one page about him, not a room with a
+    table of contents. */
+function hobbiesBlock(c) {
+  return `
+      <section class="hobbies-block" aria-labelledby="hobbies-h" data-reveal>
+        <h2 class="figures-head" id="hobbies-h">${esc(c.headings?.hobbies ?? 'Outside of work')}</h2>
+        <div class="panels">${c.hobbies.map((h) => `
+          <article class="panel is-hobby" id="${esc(h.id)}" aria-labelledby="h-${esc(h.id)}">
+            <div class="panel-say-col">
+              <h3 class="panel-title" id="h-${esc(h.id)}"><span class="hobby-icon">${icon(h.icon)}</span>${esc(h.title)}</h3>
+              <p class="panel-say">${field(h.say)}</p>${h.list ? `
+              <ul class="panel-list">${h.list.map((item) => `
+                <li><span class="list-name">${esc(item.name)}</span><span class="list-by">${esc(item.by)}</span></li>`).join('')}
+              </ul>` : ''}
+            </div>
+          </article>`).join('')}
+        </div>
+      </section>`;
+}
 
-  <main id="main" class="place">
-    <div class="wrap">
-      <h1 class="place-title">${esc(page.title)}</h1>
-      <p class="place-lead">${field(page.lead)}</p>
-${picks(c.hobbies.map((h) => ({ id: h.id, icon: h.icon, name: h.title })), 'Hobbies')}
-
-      <div class="panels">${c.hobbies.map((h) => `
-        <article class="panel" id="${esc(h.id)}" aria-labelledby="h-${esc(h.id)}">
-          <div class="panel-say-col">
-            <h2 class="panel-title" id="h-${esc(h.id)}">${esc(h.title)}</h2>
-            <p class="panel-say">${field(h.say)}</p>${h.list ? `
-            <ul class="panel-list">${h.list.map((item) => `
-              <li><span class="list-name">${esc(item.name)}</span><span class="list-by">${esc(item.by)}</span></li>`).join('')}
-            </ul>` : ''}
-          </div>
-        </article>`).join('')}
-      </div>
-    </div>
-  </main>`;
-
-  return shell({
-    slug: 'hobbies',
-    title: `${page.title} — ${c.meta.name}`,
-    description: page.description,
-    body,
-  });
+/** hobbies.html was a live URL from 2026-12-18 to 2026-12-27. Anyone holding
+    the link gets sent on rather than 404'd. No styles, no scripts — it exists
+    only to forward, and it says so in case a reader lands with JS off. */
+function renderHobbiesRedirect(c = content) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hobbies moved — ${esc(c.meta.name)}</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="about.html">
+  <meta http-equiv="refresh" content="0; url=about.html#hobbies-h">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <p>The hobbies now live on <a href="about.html#hobbies-h">About me</a>.</p>
+</body>
+</html>
+`;
 }
 
 export const PAGES = {
@@ -483,7 +497,12 @@ export const PAGES = {
   'projects.html': renderProjects,
   'experience.html': renderExperience,
   'about.html': renderAbout,
-  'hobbies.html': renderHobbies,
+};
+
+/** Written out alongside the pages, but not one of them: it is a forward, and
+    the suites that walk every page would rightly fail it as a page. */
+export const REDIRECTS = {
+  'hobbies.html': renderHobbiesRedirect,
 };
 
 /** Back-compat for callers that only ever wanted the front page. */
@@ -491,7 +510,7 @@ export const renderPage = renderHome;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  for (const [file, render] of Object.entries(PAGES)) {
+  for (const [file, render] of Object.entries({ ...PAGES, ...REDIRECTS })) {
     await writeFile(join(root, file), render(content), 'utf8');
     console.log(`wrote ${file}`);
   }

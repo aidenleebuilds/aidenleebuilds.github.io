@@ -2,8 +2,9 @@
 //
 // Aiden's rules for them, on 2026-12-18: "new icons, each indicative of each of
 // the content on the current one", "have charts to show most of the stuff and
-// maybe only have like one or two sentences describing what it is", and hobbies
-// left blank but still reachable.
+// maybe only have like one or two sentences describing what it is". Hobbies was
+// a room of its own until 2026-12-27, when Aiden folded it into About me; the
+// hub is three doors now and the hobbies proof below reads the About page.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -109,7 +110,7 @@ test('projects: with JS off every panel is simply there', async () => {
 });
 
 test('the prose is one or two sentences per thing, not a wall', async () => {
-  for (const page of ['projects.html', 'experience.html', 'about.html', 'hobbies.html']) {
+  for (const page of ['projects.html', 'experience.html', 'about.html']) {
     const { value } = await room(page, {
       script: `(() => [...document.querySelectorAll('.panel')].map((p) => ({
         id: p.id,
@@ -216,42 +217,57 @@ test('about: two sentences, the portrait, the school, and the three words', asyn
   assert.ok(value.words.every((w) => w.icon), 'a guiding word has no icon');
 });
 
-test('hobbies: one icon and one panel per thing Aiden actually listed', async () => {
-  const { value } = await room('hobbies.html', {
-    script: `(() => ({
-      picks: [...document.querySelectorAll('.pick')].map((a) => ({
-        name: a.querySelector('.pick-name').textContent.trim(),
-        href: a.getAttribute('href'), icon: !!a.querySelector('svg') })),
-      panels: [...document.querySelectorAll('.panel')].map((p) => ({
-        id: p.id,
-        title: p.querySelector('.panel-title').textContent.trim(),
-        say: p.querySelector('.panel-say').textContent.trim(),
-        list: [...p.querySelectorAll('.panel-list li')].map((li) => ({
-          name: li.querySelector('.list-name').textContent.trim(),
-          by: li.querySelector('.list-by').textContent.trim() })) })),
-      back: !!document.querySelector('.home-link'),
-      reach: document.querySelectorAll('.reach a').length,
-      fake: /lorem|coming soon|still being written/i.test(document.body.textContent),
-    }))()`,
+test('about: the hobbies live here now, one panel per thing Aiden listed', async () => {
+  const { value } = await room('about.html', {
+    script: `(() => {
+      const block = document.querySelector('.hobbies-block');
+      return {
+        heading: block?.querySelector('h2')?.textContent.trim() ?? null,
+        panels: [...(block?.querySelectorAll('.panel') ?? [])].map((p) => ({
+          id: p.id,
+          title: p.querySelector('.panel-title').textContent.trim(),
+          say: p.querySelector('.panel-say').textContent.trim(),
+          icon: !!p.querySelector('svg'),
+          list: [...p.querySelectorAll('.panel-list li')].map((li) => ({
+            name: li.querySelector('.list-name').textContent.trim(),
+            by: li.querySelector('.list-by').textContent.trim() })) })),
+        // The hobbies sit below who he is, never above it.
+        whoTop: document.getElementById('who').getBoundingClientRect().top + scrollY,
+        blockTop: (block?.getBoundingClientRect().top ?? -1) + scrollY,
+        back: !!document.querySelector('.home-link'),
+        reach: document.querySelectorAll('.reach a').length,
+        fake: /lorem|coming soon|still being written/i.test(document.body.textContent),
+      };
+    })()`,
   });
 
-  assert.equal(value.picks.length, content.hobbies.length,
-    `${value.picks.length} icons for ${content.hobbies.length} hobbies`);
+  assert.ok(value.heading, 'the About page has no hobbies block at all');
+  assert.equal(value.panels.length, content.hobbies.length,
+    `${value.panels.length} hobby panels for ${content.hobbies.length} hobbies`);
   for (const [i, h] of content.hobbies.entries()) {
-    assert.equal(value.picks[i].name, h.title);
-    assert.equal(value.picks[i].href, `#${h.id}`);
-    assert.ok(value.picks[i].icon, `“${h.title}” has no icon`);
-
     const panel = value.panels[i];
-    assert.equal(panel.id, h.id, `the panels are out of order at “${h.title}”`);
+    assert.equal(panel.id, h.id, `the hobbies are out of order at “${h.title}”`);
     assert.equal(panel.title, h.title);
+    assert.ok(panel.icon, `“${h.title}” lost its icon on the way to About me`);
     assert.equal(panel.say, textOf(h.say), `“${h.title}” does not say what Aiden wrote`);
     assert.deepEqual(panel.list, (h.list ?? []).map((x) => ({ name: x.name, by: x.by })),
       `“${h.title}” lost or reordered its list`);
   }
-  assert.ok(!value.fake, 'the room still says it is unwritten');
-  assert.ok(value.back, 'no way back from hobbies');
-  assert.equal(value.reach, 1, 'hobbies loses the LinkedIn mark');
+  assert.ok(value.blockTop > value.whoTop, 'the hobbies sit above who he is');
+  assert.ok(!value.fake, 'the block still says it is unwritten');
+  assert.ok(value.back, 'no way back from About me');
+  assert.equal(value.reach, 1, 'About me loses the LinkedIn mark');
+});
+
+test('the hobbies room is gone, and its old URL still lands somewhere real', async () => {
+  // hobbies.html was live from 2026-12-18 to 2026-12-27. Deleting it outright
+  // would 404 anyone holding the link, so it stays as a redirect to its
+  // content's new home rather than as a room.
+  const res = await fetch(`${server.origin}/hobbies.html`);
+  assert.equal(res.status, 200, 'the old hobbies URL is a 404 for anyone who kept it');
+  const html = await res.text();
+  assert.match(html, /about\.html/, 'the old hobbies URL does not point at About me');
+  assert.ok(!/class="picks"/.test(html), 'hobbies.html is still rendering a whole room');
 });
 
 test('every picture carries real alt text and stays inside its budget', async () => {
@@ -302,11 +318,11 @@ test('about: the words run the full measure, ending where their rule ends', asyn
   assert.ok(max - min <= 1, `the boxes are uneven: ${value.boxes.join(', ')}`);
 });
 
-test('hobbies: a sentence holds one line on a desktop, not a paragraph break', async () => {
+test('about: a hobby sentence holds one line on a desktop, not a paragraph break', async () => {
   for (const width of [1440, 1280]) {
     // ?nojs=1 leaves every panel open, so all five sentences are laid out and
     // measurable in one pass instead of only whichever tab happens to be up.
-    const { value } = await room('hobbies.html?nojs=1', {
+    const { value } = await room('about.html?nojs=1', {
       width,
       script: `(async () => {
         await document.fonts.ready;
@@ -329,7 +345,7 @@ test('hobbies: a sentence holds one line on a desktop, not a paragraph break', a
 // email him." It is the one action the site is measured by, so every page has
 // to end on it — and it has to still be there when no script runs.
 test('every page ends on the one action, script or no script', async () => {
-  for (const page of ['index.html', 'projects.html', 'experience.html', 'about.html', 'hobbies.html']) {
+  for (const page of ['index.html', 'projects.html', 'experience.html', 'about.html']) {
     for (const suffix of ['', '?nojs=1']) {
       const { value } = await room(`${page}${suffix}`, {
         script: `(() => {

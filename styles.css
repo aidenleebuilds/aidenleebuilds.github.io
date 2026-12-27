@@ -400,15 +400,18 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   display: inline-block; flex: none;
 }
 
+/* Three abreast at every width. It was four across a 58rem box until
+   2026-12-27, when hobbies moved into About me; left at four columns the three
+   survivors filled three quarters of that box and the whole row hung a hundred
+   pixels left of the name and the button it sits between. The box is narrowed
+   to suit three so each door keeps the size it always had, rather than growing
+   a third wider to fill a width chosen for one more of them. */
 .doors {
   margin: clamp(2rem, 5vh, 3.5rem) auto 0;
-  max-width: 58rem;
+  max-width: 44rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 3vw, 2rem);
-}
-@media (min-width: 46rem) {
-  .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 .door {
@@ -485,13 +488,21 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   display: flex; justify-content: center; align-items: center;
   gap: clamp(1.25rem, 4vw, 2rem);
 }
+/* Labelled, never filled. The one solid fill on a page is the button above;
+   this says what it is in words so a reader does not have to recognise a
+   logo, while staying unboxed so it cannot read as a second action. */
 .reach-mark {
-  display: grid; place-items: center;
-  width: 44px; height: 44px;
-  color: var(--mute);
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px; padding: 0 0.35rem;
+  color: var(--mute); text-decoration: none;
   transition: color 200ms var(--ease), transform 240ms var(--ease);
 }
-.reach-icon { width: 26px; }
+.reach-icon { width: 22px; flex: none; }
+.reach-label {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: 0.875rem; letter-spacing: 0.06em; line-height: 1;
+}
 .reach-mark:hover { color: var(--blue); transform: translateY(-2px); }
 
 /* ---- The rooms behind the doors ------------------------------------------ */
@@ -668,8 +679,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .panel-say { margin: 1rem 0 0; font-size: 1.0625rem; line-height: 1.55; max-width: 56ch; }
 /* A hobby is one standalone sentence, not a paragraph, so it runs the full
    width rather than breaking across two lines against a reading measure it
-   never needed. The rooms with real paragraphs keep the 56ch cap above. */
-.page-hobbies .panel-say { max-width: none; }
+   never needed. The panels with real paragraphs keep the 56ch cap above. */
+.panel.is-hobby .panel-say { max-width: none; }
 .panel-link {
   display: inline-flex; align-items: center; min-height: 44px;
   margin-top: 1.25rem; color: var(--ink); text-decoration: none;
@@ -732,7 +743,7 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .mult-note { margin: 0.7rem 0 0; font-size: 0.875rem; color: var(--mute); }
 
 /* ---- Figures and also ---------------------------------------------------- */
-.figures, .also, .words-block { margin-top: clamp(2.5rem, 6vh, 4rem); }
+.figures, .also, .words-block, .hobbies-block { margin-top: clamp(2.5rem, 6vh, 4rem); }
 .figures-head, .also-head {
   margin: 0 0 clamp(1.25rem, 3vw, 1.75rem);
   font-family: var(--display); font-weight: 800; text-transform: uppercase;
@@ -776,6 +787,23 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   font-family: var(--display); font-weight: 800; text-transform: uppercase;
   font-size: clamp(1rem, 2vw, 1.25rem); letter-spacing: 0.04em; line-height: 1;
 }
+
+/* ---- The hobbies, inside About me ---------------------------------------
+   They were a room of their own until 2026-12-27. As a block they sit a level
+   lower than a project or a role: the title carries its icon inline and is
+   sized as the sub-heading it now is, and the panels are spaced for five
+   short things rather than for three long ones. */
+.hobbies-block .panels { margin-top: 0; }
+.hobbies-block .panel + .panel {
+  margin-top: clamp(1.5rem, 3.5vh, 2.25rem);
+  padding-top: clamp(1.5rem, 3.5vh, 2.25rem);
+}
+.panel.is-hobby .panel-title {
+  display: flex; align-items: center; gap: 0.7rem;
+  font-size: clamp(1.125rem, 2vw, 1.375rem); letter-spacing: 0.02em;
+}
+.hobby-icon { width: clamp(1.25rem, 2.4vw, 1.5rem); flex: none; color: var(--blue); }
+.panel.is-hobby .panel-list { margin-top: 1rem; }
 
 /* ---- Lists inside a panel ------------------------------------------------
    For the things that really are a list — four books, three kinds of music —

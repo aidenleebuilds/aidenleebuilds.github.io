@@ -109,10 +109,18 @@ test(`the hook is a carousel on ${label}: the word before and the word next sit 
       const step = parseFloat(getComputedStyle(document.documentElement)
         .getPropertyValue('--intro-step'));
       const centre = innerWidth / 2;
-      // The ring never stops, so there is no pause to sample in the middle of.
-      // Sample the instant the third word comes round to the front, where the
-      // ease has it barely creeping and all three slots are occupied.
-      await new Promise((r) => setTimeout(r, step * 2));
+      // The instant the third word comes round to the front, where the ease has
+      // it barely creeping and all three slots are occupied. The ring is held
+      // there by seeking its own animations rather than by sleeping for the two
+      // steps it takes to arrive: the window where the front word is truly
+      // centred is about 100ms wide, so a timer that fires late — which is what
+      // a loaded machine does — samples the whip instead of the stop and the
+      // word reads a few pixels off centre. Seeking reports the same geometry
+      // whether the script starts on time or three seconds behind.
+      for (const w of words) {
+        for (const a of w.getAnimations()) { a.pause(); a.currentTime = step * 2; }
+      }
+      await new Promise((r) => requestAnimationFrame(r));
       return words.map((w) => {
         const cs = getComputedStyle(w);
         const r = w.getBoundingClientRect();
@@ -223,7 +231,7 @@ test('the front page is his name over the three statements', async () => {
   assert.ok(value.size >= 44, `the name is only ${value.size}px — Aiden asked for big`);
 });
 
-test('four doors, labelled Aiden’s way, each one a real page', async () => {
+test('three doors, labelled Aiden’s way, each one a real page', async () => {
   const { value } = await home({
     script: `(() => [...document.querySelectorAll('.door')].map((a) => ({
       label: a.querySelector('.door-label').textContent.trim(),
@@ -233,14 +241,70 @@ test('four doors, labelled Aiden’s way, each one a real page', async () => {
       box: a.getBoundingClientRect().width,
     })))()`,
   });
-  assert.equal(value.length, 4, `there are ${value.length} doors, not four`);
+  // Hobbies stopped being a room of its own on 2026-12-27 — Aiden folded it
+  // into About me, so the hub is three doors and the fourth must be gone.
+  assert.equal(value.length, 3, `there are ${value.length} doors, not three`);
   assert.deepEqual(value.map((d) => d.label.toUpperCase()),
-    ['PROJECTS', 'EXPERIENCE', 'ABOUT ME', 'HOBBIES']);
+    ['PROJECTS', 'EXPERIENCE', 'ABOUT ME']);
+  assert.ok(!value.some((d) => /hobb/i.test(d.href) || /hobb/i.test(d.label)),
+    'the hobbies door is still on the front page');
   for (const d of value) {
     assert.equal(d.tag, 'A', `“${d.label}” is a ${d.tag}, not a link`);
     assert.match(d.href, /\.html$/, `“${d.label}” points at ${d.href}, not a page`);
     assert.ok(d.icon, `“${d.label}” has no icon`);
     assert.ok(d.box >= 44, `“${d.label}” is only ${Math.round(d.box)}px wide`);
+  }
+});
+
+test('the doors stand in one even row, centred on the page like everything else', async () => {
+  // Dropping the fourth door left the row in a grid still cut for four: the
+  // three survivors filled the first three columns and the whole block hung
+  // off to the left of the name above it and the button below it, which no
+  // screenshot of the desktop alone makes obvious. Narrow widths matter as
+  // much — two columns put the odd door on a row of its own beside a hole.
+  for (const width of [1440, 1024, 768, 430, 390, 360, 320]) {
+    const { value } = await home({
+      width,
+      script: `(async () => {
+        await document.fonts.ready;
+        const mid = (el) => { const r = el.getBoundingClientRect();
+                              return Math.round(r.left + r.width / 2); };
+        const doors = [...document.querySelectorAll('.door')];
+        const label = (d) => d.querySelector('.door-label');
+        return {
+          row: mid(document.querySelector('.doors')),
+          name: mid(document.querySelector('.hero-name')
+                 ?? document.querySelector('h1')),
+          cta: mid(document.querySelector('.say-cta')
+                ?? document.querySelector('a[href^="mailto"]')),
+          tops: doors.map((d) => Math.round(d.getBoundingClientRect().top)),
+          widths: doors.map((d) => Math.round(d.getBoundingClientRect().width)),
+          // A label forced onto two lines is a door too narrow for its word.
+          lines: doors.map((d) => Math.round(label(d).getBoundingClientRect().height
+                 / parseFloat(getComputedStyle(label(d)).lineHeight))),
+          overflow: document.documentElement.scrollWidth > innerWidth,
+        };
+      })()`,
+    });
+
+    assert.ok(Math.abs(value.row - value.name) <= 2,
+      `at ${width}px the doors are centred on ${value.row} and his name on ${value.name}`);
+    assert.ok(Math.abs(value.row - value.cta) <= 2,
+      `at ${width}px the doors are centred on ${value.row} and the one action on ${value.cta}`);
+
+    const [top] = value.tops;
+    assert.ok(value.tops.every((t) => Math.abs(t - top) <= 1),
+      `at ${width}px the doors are on different rows (tops ${value.tops.join(', ')}) `
+      + '— an odd one out sits beside a hole');
+
+    const [w] = value.widths;
+    assert.ok(value.widths.every((x) => Math.abs(x - w) <= 1),
+      `at ${width}px the doors are uneven: ${value.widths.join(', ')}`);
+
+    assert.ok(value.lines.every((n) => n === 1),
+      `at ${width}px a door label wraps onto ${Math.max(...value.lines)} lines — too narrow for its word`);
+
+    assert.ok(!value.overflow, `at ${width}px the doors push the page sideways`);
   }
 });
 
@@ -259,9 +323,13 @@ test('the front page ends on the one action, with the address under it', async (
       const marks = [...document.querySelectorAll('.reach a')].map((a) => ({
         href: a.getAttribute('href'),
         label: (a.getAttribute('aria-label') || a.textContent).trim(),
+        text: (a.querySelector('.reach-label')?.textContent ?? '').trim(),
         svg: !!a.querySelector('svg'),
+        h: Math.round(a.getBoundingClientRect().height),
         top: a.getBoundingClientRect().top + scrollY,
+        fill: getComputedStyle(a).backgroundColor,
       }));
+      const ctaFill = getComputedStyle(cta).backgroundColor;
       const doors = document.querySelector('.doors');
       const r = cta.getBoundingClientRect();
       return {
@@ -271,6 +339,7 @@ test('the front page ends on the one action, with the address under it', async (
         note: note ? note.textContent.trim() : null,
         noteIsLink: !!(note && note.closest('a')) || !!(note && note.querySelector('a')),
         marks,
+        ctaFill,
         doorsBottom: doors.getBoundingClientRect().bottom + scrollY,
       };
     })()`,
@@ -296,6 +365,20 @@ test('the front page ends on the one action, with the address under it', async (
   assert.ok(li.svg, 'LinkedIn is not drawn as a mark');
   assert.ok(li.label.length > 2, 'a bare icon link with no accessible name');
   assert.ok(li.top > value.doorsBottom, 'the LinkedIn mark sits above the doors');
+
+  // Aiden asked on 2026-12-27 whether LinkedIn should be a second button. It
+  // is not: the page keeps one filled action. But a bare “in” square is a
+  // mystery glyph, so the mark now reads as words a stranger can parse —
+  // while staying unfilled, so it never competes with the one action.
+  assert.ok(li.text.length > 2,
+    'the LinkedIn mark is still an unlabelled icon — no reader-visible words');
+  assert.match(li.text, /linkedin/i, `the LinkedIn link reads “${li.text}”`);
+  assert.ok(li.h >= 44,
+    `the LinkedIn link is ${li.h}px tall, under the 44px minimum`);
+  assert.notEqual(li.fill, value.ctaFill,
+    'the LinkedIn link carries the same fill as the one action — that is two buttons');
+  assert.match(li.fill, /rgba\(0, 0, 0, 0\)|transparent/,
+    `the LinkedIn link is filled (${li.fill}), so it reads as a second button`);
 });
 
 test('the ring has no ends, and the word opposite shows through from behind', async () => {
@@ -324,9 +407,18 @@ test('the ring has no ends, and the word opposite shows through from behind', as
                  near: Number((r.height / el.offsetHeight).toFixed(3)),
                  mirrored: m ? m[0] < 0 : false };
       });
-      await new Promise((r) => setTimeout(r, step * 0.1));
+      // Both instants are seeked, not slept for — see the note in “the hook is
+      // a carousel”. The ring is read where it is put rather than wherever a
+      // timer happens to fire on a busy machine.
+      const seek = (t) => {
+        for (const el of document.querySelectorAll('.intro-word')) {
+          for (const a of el.getAnimations()) { a.pause(); a.currentTime = t; }
+        }
+        return new Promise((r) => requestAnimationFrame(r));
+      };
+      await seek(step * 0.1);
       const opening = snap();
-      await new Promise((r) => setTimeout(r, step * 3));
+      await seek(step * 3.1);
       const closing = snap();
       return { opening, closing };
     })()`,
@@ -395,8 +487,13 @@ test('the hook has real depth: the flanking words are further away, not just tur
     script: `(async () => {
       const step = parseFloat(getComputedStyle(document.documentElement)
         .getPropertyValue('--intro-step'));
-      await new Promise((r) => setTimeout(r, step));   // word two, come round to the front
       const words = [...document.querySelectorAll('.intro-word')];
+      // Word two, come round to the front — seeked, not slept for. See the note
+      // in “the hook is a carousel”.
+      for (const w of words) {
+        for (const a of w.getAnimations()) { a.pause(); a.currentTime = step; }
+      }
+      await new Promise((r) => requestAnimationFrame(r));
       // A word's own computed transform says nothing about whether it LOOKS
       // straight — a roll inherited from the ring it hangs on never appears
       // there. So the lean is measured where the reader sees it: the painted
@@ -475,27 +572,33 @@ test('the ring stops on the last word and holds it until the hook leaves', async
     script: `(async () => {
       const intro = document.querySelector('.intro');
       const total = Number(intro.dataset.total);
-      const step = parseFloat(getComputedStyle(document.documentElement)
-        .getPropertyValue('--intro-step'));
       const words = [...document.querySelectorAll('.intro-word')];
       const centre = innerWidth / 2;
-      // From the moment the fourth word has finished arriving, to the last
-      // frame before the overlay is taken away.
+      // From the moment the ring has actually stopped to the frame the overlay
+      // is taken away. Both ends are read off the page itself: the ring's own
+      // animation says when it has arrived, and the overlay's removal says
+      // when the hold is over. Timing the window from when this script happens
+      // to start instead let a loaded machine run the loop past the end of the
+      // hook, where a detached word reports no opacity at all and read as the
+      // ring having gone round again.
+      const last = words.length - 1;
+      await Promise.all(words[last].getAnimations().map((a) => a.finished));
       const samples = [];
       const t0 = performance.now();
-      const from = step * 3;
-      while (performance.now() - t0 < total - 60) {
-        if (performance.now() - t0 >= from) {
-          samples.push(words.map((w) => {
-            const r = w.getBoundingClientRect();
-            return { o: Number(getComputedStyle(w).opacity),
-                     x: Math.round((r.left + r.width / 2) - centre) };
-          }));
-        }
+      let left = false;
+      // The cap is the length of the whole hook again, so a hold that never
+      // ends fails as a word held too long rather than hanging the suite.
+      while (performance.now() - t0 < total) {
+        if (!intro.isConnected) { left = true; break; }
+        samples.push(words.map((w) => {
+          const r = w.getBoundingClientRect();
+          return { o: Number(getComputedStyle(w).opacity),
+                   x: Math.round((r.left + r.width / 2) - centre) };
+        }));
         await new Promise((r) => setTimeout(r, 50));
       }
-      return { samples, last: words.length - 1,
-               text: words[words.length - 1].textContent.trim() };
+      return { samples, last, left, held: Math.round(performance.now() - t0),
+               text: words[last].textContent.trim() };
     })()`,
   });
 
@@ -515,8 +618,11 @@ test('the ring stops on the last word and holds it until the hook leaves', async
     }
   }
 
-  // And it is held for a real beat, not just the length of the fade.
-  const held = value.samples.length * 50;
-  assert.ok(held >= 900,
-    `the last word is only held ${held}ms after arriving; it should get a beat of its own`);
+  assert.ok(value.left, `the hook never left — “${value.text}” is still up ${value.held}ms on`);
+
+  // And it is held for a real beat, not just the length of the fade. Measured
+  // off the clock rather than counted in samples, which undercounts by however
+  // long each read of the four words takes.
+  assert.ok(value.held >= 900,
+    `the last word is only held ${value.held}ms after arriving; it should get a beat of its own`);
 });

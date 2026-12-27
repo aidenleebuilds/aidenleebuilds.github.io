@@ -10,7 +10,7 @@ import { render } from '../test/browser.mjs';
 
 const [out = '.', ...rest] = process.argv.slice(2);
 const pages = rest.length ? rest
-  : ['index.html', 'projects.html', 'experience.html', 'about.html', 'hobbies.html'];
+  : ['index.html', 'projects.html', 'experience.html', 'about.html'];
 const SIZES = [{ name: 'desktop-1440x900', width: 1440, height: 900 },
                { name: 'phone-390x844', width: 390, height: 844 }];
 
