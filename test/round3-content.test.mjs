@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { content, textOf, isDraft } from '../content.js';
-import { PAGES } from '../tools/sync.mjs';
+import { PAGES, unitOf } from '../tools/sync.mjs';
 import { serve } from '../tools/serve.mjs';
 import { render } from './browser.mjs';
 
@@ -45,10 +45,12 @@ test('every approved fact reaches a page, with scripting unavailable', async () 
     String(content.meta.education.classOf), content.meta.education.degree,
     ...content.home.statements,
     ...content.intro.words,
-    // Each figure must reach a page as its value and its short form. The full
-    // label is only required where a plate is actually drawn — see
-    // round3-rooms, which checks the drawn ones against their own keys.
-    ...content.proof.flatMap((p) => [p.value, p.chip]),
+    // Each figure must reach a page as its value and as the unit that value
+    // counts. The front strip sets the two in separate elements so the number
+    // can be large — so they are checked as the two pieces they are, split by
+    // the same function that renders them. The full label is only required
+    // where a figure is actually drawn; round3-rooms checks those.
+    ...content.proof.flatMap((p) => [p.value, unitOf(p)]),
     ...content.work.flatMap((w) => [w.title, w.context, w.dates, textOf(w.short)]),
     ...content.experience.flatMap((e) => [e.org, e.dates, textOf(e.detail)]),
     ...content.alsoBuilding.flatMap((b) => [b.name, textOf(b.detail)]),

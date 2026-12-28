@@ -151,50 +151,63 @@ test('the Spoka panel draws the pivot: the bet it dropped beside what shipped', 
     'the bet and the result are drawn the same — nothing moved');
 });
 
-test('every counted figure is drawn, and its squares really count', async () => {
+// The squares came off on 2026-12-27: the number IS the figure now. So what
+// has to hold is that the number on the page is the approved one, that it is
+// set large enough to be the thing you see first, and that no square or key
+// survives to describe a drawing that is no longer there.
+test('every counted figure is its number, at the size of the claim', async () => {
   const seen = new Set();
   for (const page of ['projects.html', 'experience.html']) {
     const { value } = await room(page, {
       script: `(() => [...document.querySelectorAll('.fig')].map((f) => ({
         value: f.dataset.figure,
         squares: f.querySelectorAll('.sq').length,
-        key: f.querySelector('.fig-key').textContent.trim(),
+        keys: f.querySelectorAll('.fig-key').length,
+        drawn: f.querySelector('.fig-value').textContent.trim(),
+        size: parseFloat(getComputedStyle(f.querySelector('.fig-value')).fontSize),
         label: f.querySelector('.fig-label').textContent.trim(),
+        note: f.querySelector('.fig-note')?.textContent.trim() ?? '',
       })))()`,
     });
     for (const f of value) {
       const fact = content.proof.find((p) => p.label === f.label);
       assert.ok(fact, `a figure labelled “${f.label}” is not one of the approved four`);
       assert.equal(f.value, fact.value, `“${f.label}” is drawn as ${f.value}, not ${fact.value}`);
-      const per = Number(f.key.match(/= ([\d,]+)/)[1].replace(/,/g, ''));
-      const stated = Number(String(fact.value).replace(/[k+,]/g, ''))
-        * (String(fact.value).includes('k') ? 1000 : 1);
-      assert.equal(f.squares * per, stated,
-        `“${f.label}”: ${f.squares} squares x ${per} is ${f.squares * per}, but it claims ${fact.value}`);
+      assert.equal(f.drawn, fact.value,
+        `“${f.label}” prints ${f.drawn}, but the approved fact is ${fact.value}`);
+      assert.equal(f.squares, 0, `“${f.label}” still draws ${f.squares} squares`);
+      assert.equal(f.keys, 0,
+        `“${f.label}” still prints a square key, with no squares to key`);
+      assert.ok(f.size >= 56,
+        `“${f.label}” is set at ${f.size}px — the number is meant to be read first`);
+      // A note may say less than the approved note, never more.
+      if (f.note) assert.equal(f.note, textOf(fact.note),
+        `“${f.label}” notes “${f.note}”, which is not the approved note`);
       seen.add(fact.id);
     }
   }
-  // Not every figure gets a plate — the experience page's figures block came
-  // off on 2026-12-18 — but every figure that IS drawn has been checked against
-  // its own key above, and round3-content proves each one still reaches a page.
+  // Not every figure is drawn — the experience page's figures block came off on
+  // 2026-12-18 — but round3-content proves each one still reaches a page.
   assert.deepEqual([...seen].sort(), ['audience', 'blood', 'views'],
     `the drawn figures are ${[...seen].sort().join(', ')}`);
 });
 
-test('the blood plate still shows whose 21 units those were', async () => {
+// Four of the 21 units came from LatinX donors and three from African American
+// donors, and that is the point of the drive. It was carried by two shades of
+// square and a key; now that the squares are gone it has to be carried by the
+// note, in words, or the figure says less than it used to.
+test('the blood figure still shows whose 21 units those were', async () => {
   const { value } = await room('experience.html', {
     script: `(() => {
       const fig = [...document.querySelectorAll('.fig')]
         .find((f) => f.dataset.figure === '21');
-      return { a: fig.querySelectorAll('.sq.is-a').length,
-               b: fig.querySelectorAll('.sq.is-b').length,
-               key: fig.querySelector('.fig-key').textContent };
+      return { note: fig.querySelector('.fig-note')?.textContent ?? '' };
     })()`,
   });
-  assert.equal(value.a, 4, 'the 4 LatinX units are not drawn apart');
-  assert.equal(value.b, 3, 'the 3 African American units are not drawn apart');
-  assert.match(value.key, /LatinX/);
-  assert.match(value.key, /African American/);
+  assert.match(value.note, /4\b/, 'the 4 LatinX units are not counted out');
+  assert.match(value.note, /LatinX/);
+  assert.match(value.note, /3\b/, 'the 3 African American units are not counted out');
+  assert.match(value.note, /African American/);
 });
 
 test('about: two sentences, the portrait, the school, and the three words', async () => {
@@ -284,18 +297,26 @@ test('every picture carries real alt text and stays inside its budget', async ()
   }
 });
 
-test('a plate inside a panel is drawn on arrival, not left waiting for a scroll', async () => {
+test('a figure inside a panel is there on arrival, not left waiting for a scroll', async () => {
   const { value } = await room('projects.html#mr-moneys', {
     script: `(async () => {
       await new Promise((r) => setTimeout(r, 900));
-      const squares = [...document.querySelectorAll('#mr-moneys .sq')];
-      const lit = squares.filter((s) => Number(getComputedStyle(s).opacity) > 0.9).length;
-      return { total: squares.length, lit };
+      const fig = document.querySelector('#mr-moneys .fig');
+      if (!fig) return { missing: true };
+      const v = fig.querySelector('.fig-value');
+      const box = v.getBoundingClientRect();
+      return {
+        text: v.textContent.trim(),
+        opacity: Number(getComputedStyle(fig).opacity),
+        width: Math.round(box.width), height: Math.round(box.height),
+      };
     })()`,
   });
-  assert.ok(value.total > 0, 'the panel has no plate at all');
-  assert.equal(value.lit, value.total,
-    `${value.total - value.lit} of ${value.total} squares are still invisible`);
+  assert.ok(!value.missing, 'the panel has no figure at all');
+  assert.ok(value.opacity > 0.9,
+    `the figure arrived at ${value.opacity} opacity — it is waiting for a scroll`);
+  assert.ok(value.width > 0 && value.height > 0, 'the figure takes up no space');
+  assert.equal(value.text, '25k+', `the panel's figure reads “${value.text}”`);
 });
 
 test('about: the words run the full measure, ending where their rule ends', async () => {

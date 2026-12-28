@@ -65,18 +65,13 @@ export const content = {
   // ---- The front page ----------------------------------------------------
   home: {
     name: 'Aiden Lee',
-    statements: ['Servant leader.', 'Business solutions.', 'Real results.'],
+    statements: ['Business solutions.', 'Real results.'],
     accent: 'Real results.',
     doors: [
       { id: 'projects', label: 'Projects', href: 'projects.html', icon: 'stack' },
       { id: 'experience', label: 'Experience', href: 'experience.html', icon: 'steps' },
       { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait' },
     ],
-    // Aiden's own, approved 2026-12-26. A reader who likes what they have seen
-    // should not have to guess whether he is even looking, or when.
-    ask: 'First-year at UC Davis, class of 2030. Looking for summer 2027 '
-      + 'internships where I can build things, not just research them.',
-
     // PRODUCT.md gives the site one job: the visitor emails him. Until now the
     // only way to do it was an unlabelled envelope at the foot of the page, so
     // every page now ends on a real button. The address is printed under it
@@ -154,8 +149,8 @@ export const content = {
   // cannot be corrected after the fact, because a scraper reads it once and
   // keeps it.
   share: {
-    alt: 'A black card reading AIDEN LEE over servant leader, business solutions '
-      + 'and real results, with his four counted results along the bottom.',
+    alt: 'A black card reading AIDEN LEE over business solutions and real '
+      + 'results, with his four counted results along the bottom.',
     // A page whose own figure is worth drawing gets a card of its own. The rest
     // keep the one above on purpose: a card that only named its page would say
     // less than the hub card already does.
@@ -174,15 +169,16 @@ export const content = {
     hobbies: 'Hobbies',
   },
 
-  // Four counted figures. Each is drawn as squares that print their own key,
-  // so no two of them imply a shared axis. Where a figure belongs to a project
-  // or a role, it is drawn inside that panel; `home` is false for all of them
-  // now that the front page is doors rather than a proof strip.
+  // Four counted figures. `chip` is the short form the front page reads out,
+  // and it is always the value followed by its unit, so the strip can split it
+  // and set the number large without a second copy of the words to keep in
+  // step. `icon` is the thing the number came from, which is what a reader
+  // scanning the strip is actually trying to work out.
   proof: [
-    { id: 'views', value: '25k+', chip: '25k+ views', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
-    { id: 'audience', value: '350+', chip: '350+ in the audience', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
-    { id: 'blood', value: '21', chip: '21 units of blood', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
-    { id: 'students', value: '100+', chip: '100+ students trained', label: 'students trained as Student Ambassador', note: '' },
+    { id: 'views', value: '25k+', chip: '25k+ views', icon: 'play', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
+    { id: 'audience', value: '350+', chip: '350+ in the audience', icon: 'mic', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
+    { id: 'blood', value: '21', chip: '21 units of blood', icon: 'drop', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
+    { id: 'students', value: '100+', chip: '100+ students trained', icon: 'people', label: 'students trained as Student Ambassador', note: '' },
   ],
 
   // ---- Projects ----------------------------------------------------------

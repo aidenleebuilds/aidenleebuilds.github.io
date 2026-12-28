@@ -385,19 +385,57 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   color: var(--ink); text-wrap: balance;
 }
 
+/* The four counted results. They were one grey line of small caps, dot-parted,
+   until 2026-12-27: honest, but every number was set the same size as its own
+   unit, so a reader skimming had to stop and read a sentence to find out what
+   any of them counted. The figure is large now and the thing it came from is
+   drawn beside it, which answers "how many of what" before it is read. */
 .front-proof {
-  margin: clamp(0.9rem, 2.2vh, 1.4rem) auto 0;
-  max-width: 44rem;
+  margin: clamp(1.3rem, 3.2vh, 2rem) auto 0;
+  max-width: 54rem;
+  list-style: none; padding: 0;
   display: flex; flex-wrap: wrap; justify-content: center;
-  gap: 0.4rem 0.9rem;
-  font-size: 0.8125rem; line-height: 1.3;
-  letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--mute);
+  gap: clamp(1rem, 3vw, 2.5rem);
 }
-.chip { display: inline-flex; align-items: center; gap: 0.9rem; }
-.chip + .chip::before {
-  content: ""; width: 3px; height: 3px; background: currentColor;
-  display: inline-block; flex: none;
+.chip { display: flex; align-items: center; gap: 0.65rem; }
+.chip-icon {
+  width: clamp(1.5rem, 2.6vw, 1.875rem); flex: none; color: var(--blue);
+}
+.chip-text { display: grid; justify-items: start; }
+.chip-value {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 0.9;
+  letter-spacing: -0.005em; color: var(--ink);
+}
+.chip-what {
+  margin-top: 0.25rem;
+  font-size: clamp(0.6875rem, 0.95vw, 0.8125rem); line-height: 1.2;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute);
+}
+/* Four across does not fit a phone, and centred flex wrapping leaves the two
+   rows offset from each other with nothing lining up. Two columns, each as
+   wide as its widest member, so the second row sits under the first. */
+@media (max-width: 36rem) {
+  .front-proof {
+    display: grid;
+    /* 1fr, not max-content: max-content columns refuse to shrink, and at 320px
+       the pair ran off the side of the screen. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    max-width: 22rem;
+    gap: 1.1rem 1rem;
+  }
+}
+/* Narrower still — a small phone, or any phone whose owner has set text to
+   200% — and two columns no longer fit either: a unit like STUDENTS TRAINED
+   is one unbreakable word at that size. One column, stacked and centred as a
+   block, with the figures all starting at the same x. */
+@media (max-width: 24rem) {
+  .front-proof {
+    grid-template-columns: minmax(0, max-content);
+    justify-content: center;
+    max-width: none;
+  }
 }
 
 /* Three abreast at every width. It was four across a 58rem box until
@@ -441,9 +479,12 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   box-shadow: inset 0 -2px 0 0 transparent;
   transition: box-shadow 200ms var(--ease);
 }
-.door:hover { border-color: var(--blue); background-color: rgba(92, 140, 255, 0.07); }
-.door:hover .door-icon { color: var(--blue); transform: translateY(-3px); }
-.door:hover .door-label { box-shadow: inset 0 -2px 0 0 var(--blue); }
+/* A door fills solid under the pointer. It used to tint to 7% blue, which on
+   black is a change you have to look for — and a reader who is not sure a
+   thing is a button does not press it. */
+.door:hover { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
+.door:hover .door-icon { color: var(--board); transform: translateY(-3px); }
+.door:hover .door-label { box-shadow: inset 0 -2px 0 0 var(--board); }
 .door:focus-visible { border-color: var(--blue); }
 
 /* ---- Reach: the envelope and the LinkedIn mark, at the very bottom -------- */
@@ -532,6 +573,14 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
   line-height: 1.5; max-width: 52ch; color: var(--ink);
 }
+/* About me's lead is the sentence that introduces him, and a slogan is going
+   to take its place — so it is set to carry that weight, larger and heavier
+   than the two rooms whose leads only say what is in the room. */
+.page-about .place-lead {
+  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  font-weight: 600; line-height: 1.22;
+  max-width: 30ch; letter-spacing: -0.01em;
+}
 
 /* ---- Plates --------------------------------------------------------------
    Counted facts drawn as flat squares. Every square is a real counted unit, so
@@ -547,15 +596,18 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .sq.is-a { background: var(--ink); }
 .sq.is-b { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
 
+/* A room's figure is the number itself. The squares that used to sit above it
+   came off on 2026-12-27 — see plate() in tools/sync.mjs — and the number took
+   the room they were using. */
 .fig { margin: 0; }
 .fig-value {
   display: block;
   font-family: var(--display); font-weight: 800;
-  font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 0.85;
-  letter-spacing: -0.015em;
+  font-size: clamp(3.75rem, 9vw, 6rem); line-height: 0.82;
+  letter-spacing: -0.02em; color: var(--ink);
 }
-.fig-label { display: block; margin-top: 0.4rem; font-size: 0.9375rem; line-height: 1.35; }
-.fig-key { display: block; margin-top: 0.35rem; font-size: 0.8125rem; line-height: 1.35; color: var(--mute); }
+.fig-label { display: block; margin-top: 0.55rem; font-size: 1.0625rem; line-height: 1.35; }
+.fig-note { display: block; margin-top: 0.35rem; font-size: 0.875rem; line-height: 1.35; color: var(--mute); }
 
 /* ---- Motion --------------------------------------------------------------
    One authored entrance per page, written so that when it cannot run the page
@@ -645,8 +697,11 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   letter-spacing: 0.03em; text-align: center; text-wrap: balance;
 }
 .pick-note { font-size: 0.6875rem; color: var(--mute); text-align: center; }
-.pick:hover { border-color: var(--blue); background-color: rgba(92, 140, 255, 0.07); }
-.pick:hover .pick-icon { color: var(--blue); transform: translateY(-2px); }
+.pick:hover { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
+.pick:hover .pick-icon { color: var(--board); transform: translateY(-2px); }
+/* The note is --mute against black; on a solid blue fill it has to come back
+   up or it reads as a smudge. */
+.pick:hover .pick-note { color: rgba(10, 11, 13, 0.78); }
 .pick.is-on { border-color: var(--blue); background-color: rgba(92, 140, 255, 0.1); }
 .pick.is-on .pick-icon { color: var(--blue); }
 .pick.is-on .pick-name { color: var(--ink); }
@@ -732,14 +787,29 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   font-size: 0.9375rem; letter-spacing: 0.06em; color: var(--ink);
 }
 .mult-icon { width: 1.25rem; flex: none; color: var(--blue); }
-.mult-rows { display: grid; gap: 0.5rem; }
-.mult-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+/* The label sits to the left of the bar it names, not under it: the reader
+   knows which bar they are looking at before they have measured it.
+   The grid lives on .mult-rows, and the rows are display:contents, so both
+   labels share one column and both bars start at the same x. Two separate
+   row grids would each size their own label column and the bars would set off
+   from different places. */
+.mult-rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(0.7rem, 1.6vw, 1.1rem); row-gap: 0.6rem;
+}
+.mult-row { display: contents; }
+.mult-track { display: block; }
 .mult-bar {
-  display: block; height: 1.25rem; background: var(--blue-d);
+  display: block; height: 1.375rem; background: var(--blue-d);
   transform-origin: left center;
 }
 .mult-row[data-now] .mult-bar { background: var(--blue); }
-.mult-label { font-size: 0.8125rem; color: var(--mute); }
+.mult-label {
+  font-size: 0.8125rem; line-height: 1.25; color: var(--mute);
+  max-width: 9rem; text-align: right; text-wrap: balance;
+}
 .mult-note { margin: 0.7rem 0 0; font-size: 0.875rem; color: var(--mute); }
 
 /* ---- Figures and also ---------------------------------------------------- */

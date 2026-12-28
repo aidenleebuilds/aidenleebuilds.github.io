@@ -62,20 +62,18 @@ function icon(name, cls = 'icon') {
 }
 
 // ---------------------------------------------------------------------------
-// The plates. Each counted fact is drawn as squares, and the squares are only
-// comparable WITHIN a plate, so every plate prints its own key. Four different
-// units on one axis would be a lie, and this site carries a talk about telling
-// them.
+// The plates. A counted fact drawn as squares: every square is a real unit,
+// and squares are comparable only within one plate, which is why a plate
+// prints its own key — four different units on one axis would be a lie, and
+// this site carries a talk about telling them.
+//
+// The rooms stopped drawing these on 2026-12-27 (see plate() below). Only the
+// Projects share card still does: a card has one job, in a feed, with no
+// scroll — the squares are the argument there, and there is nothing under them
+// competing to be read.
 // ---------------------------------------------------------------------------
 const PLATES = {
-  views:    { per: 250, squares: 100, cols: 20, key: '1 square = 250 views' },
-  audience: { per: 10,  squares: 35,  cols: 10, key: '1 square = 10 people' },
-  blood:    { per: 1,   squares: 21,  cols: 7,  key: '1 square = 1 unit',
-              // The only plate with real parts: 4 of the 21 units came from
-              // LatinX donors, 3 from African American donors.
-              parts: [{ n: 4, cls: 'is-a', what: '4 from LatinX donors' },
-                      { n: 3, cls: 'is-b', what: '3 from African American donors' }] },
-  students: { per: 1,   squares: 100, cols: 20, key: '1 square = 1 student' },
+  views: { per: 250, squares: 100, cols: 20, key: '1 square = 250 views' },
 };
 
 function plateMark(spec) {
@@ -88,19 +86,32 @@ function plateMark(spec) {
   return `<span class="plate-mark" aria-hidden="true" style="--cols:${spec.cols}">${cells.join('')}</span>`;
 }
 
-/** One counted figure, drawn. `id` is a key in content.proof. */
+/** The words of a chip that are not the number: '25k+ views' -> 'views'. */
+export function unitOf(fact) {
+  const rest = fact.chip.startsWith(fact.value)
+    ? fact.chip.slice(fact.value.length).trim() : '';
+  if (!rest) throw new Error(`sync: chip “${fact.chip}” does not start with “${fact.value}”`);
+  return rest;
+}
+
+/** One counted figure. `id` is a key in content.proof.
+
+    It was a grid of counted squares until 2026-12-27. The squares were honest
+    — each one a real unit, each plate printing its own key — but they asked
+    the reader to count before they could know, and the number was the smaller
+    thing on the row. Aiden's steer: assume the reader is impatient. So the
+    number is the figure now, at a size you can read across the room, and the
+    squares are gone. The note under it keeps the breakdown the key used to
+    carry. */
 function plate(id) {
   const fig = content.proof.find((p) => p.id === id);
-  const spec = PLATES[id];
-  if (!fig || !spec) throw new Error(`sync: no plate for “${id}”`);
-  const parts = (spec.parts ?? []).map((x) => x.what).join(', ');
+  if (!fig) throw new Error(`sync: no figure named “${id}”`);
   return `
             <figure class="fig" data-figure="${esc(fig.value)}">
-              ${plateMark(spec)}
+              <span class="fig-value">${esc(fig.value)}</span>
               <figcaption>
-                <span class="fig-value">${esc(fig.value)}</span>
-                <span class="fig-label">${field(fig.label)}</span>
-                <span class="fig-key">${esc(spec.key)}${parts ? ` · ${esc(parts)}` : ''}</span>
+                <span class="fig-label">${field(fig.label)}</span>${fig.note ? `
+                <span class="fig-note">${field(fig.note)}</span>` : ''}
               </figcaption>
             </figure>`;
 }
@@ -278,11 +289,15 @@ function renderHome(c = content) {
         </span>
       </h1>
 
-      <p class="front-ask">${esc(home.ask)}</p>
-
-      <p class="front-proof">${c.proof.map((f) => `
-        <span class="chip">${esc(f.chip)}</span>`).join('')}
-      </p>
+      <ul class="front-proof">${c.proof.map((f) => `
+        <li class="chip">
+          <span class="chip-icon">${icon(f.icon)}</span>
+          <span class="chip-text">
+            <span class="chip-value">${esc(f.value)}</span>
+            <span class="chip-what">${esc(unitOf(f))}</span>
+          </span>
+        </li>`).join('')}
+      </ul>
 
       <nav class="doors" aria-label="Where to go">${doors}
       </nav>
@@ -336,8 +351,8 @@ function multipleChart(c) {
               </figcaption>
               <div class="mult-rows">${bars.map((b, i) => `
                 <div class="mult-row"${i === 1 ? ' data-now="true"' : ''}>
-                  <span class="mult-bar" style="width:${b.w}%"></span>
                   <span class="mult-label">${esc(b.label)}</span>
+                  <span class="mult-track"><span class="mult-bar" style="width:${b.w}%"></span></span>
                 </div>`).join('')}
               </div>
               <p class="mult-note">${field(c.note)}</p>
