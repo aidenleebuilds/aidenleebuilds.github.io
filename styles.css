@@ -333,15 +333,21 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 /* ---- The front page -----------------------------------------------------
    A title screen: his name, the three statements, four doors, and the two ways
    to reach him at the very bottom. Nothing else. */
+/* One composition, centred as a whole — the name, the statements, the figures,
+   the doors, the button and the two marks under it.
+
+   It used to be two: the title block took all the leftover height and centred
+   itself inside it, which pinned the button and the marks to the bottom edge
+   and split the slack evenly above the name and below the doors. With the ask
+   line gone that lower half stopped reading as space and started reading as a
+   hole, with the one action the page is for stranded on the far side of it. So
+   the button joins the group, the gap above it is a chosen distance rather
+   than whatever was left over, and the slack all goes to the outside. */
+.page-home { justify-content: center; }
 .front {
-  flex: 1;
+  flex: 0 0 auto;
   display: grid;
-  align-content: center;
-  /* The reach marks hold the bottom edge, so the title block centres against
-     the space above them rather than against the whole viewport. Tighter than
-     it was: the ask and the button both arrived under the doors, and the front
-     page still has to be one screen at 1440x900. */
-  padding-block: clamp(1.5rem, 4.5vh, 3rem) 0;
+  padding-block: 0;
 }
 .front-wrap { text-align: center; }
 
@@ -520,10 +526,12 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 
 .reach { padding-block: clamp(1.5rem, 4vh, 2.5rem) clamp(1.75rem, 5vh, 3rem); }
 
-/* The front page is the one page with no scroll to spend, and it now carries
-   the ask and the button as well as the doors. Its closer and footer are run
-   tighter than a room's so the whole hub still lands on one screen. */
-.page-home .closer { padding-block: clamp(0.75rem, 2vh, 1.25rem) 0; }
+/* The front page is the one page with no scroll to spend, so its closer and
+   footer are run tighter than a room's and the hub still lands on one screen.
+   The top padding here is the whole gap between the doors and the button: far
+   enough to read as a step down from them, near enough to belong to the same
+   composition. */
+.page-home .closer { padding-block: clamp(2.25rem, 6.5vh, 4rem) 0; }
 .page-home .reach { padding-block: clamp(0.6rem, 1.5vh, 1rem) clamp(0.9rem, 2.6vh, 1.5rem); }
 .reach-row {
   display: flex; justify-content: center; align-items: center;
