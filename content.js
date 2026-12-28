@@ -171,7 +171,7 @@ export const content = {
   // used to be a room: Aiden folded it into About me on 2026-12-27.
   headings: {
     also: 'Also building',
-    hobbies: 'Outside of work',
+    hobbies: 'Hobbies',
   },
 
   // Four counted figures. Each is drawn as squares that print their own key,
