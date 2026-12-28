@@ -201,7 +201,6 @@ export const content = {
         from: 'Replace expensive in-person sessions.',
         toHead: 'What shipped',
         to: 'A companion for the practice between sessions.',
-        moved: 'Two licensed SLPs moved the target: the gap that mattered was the practice between appointments, not the price of the appointment.',
       },
       answer:
         'Set out to replace expensive in-person speech therapy. Shipped something better aimed: a tool that works alongside licensed therapists on the practice between sessions.',
@@ -230,7 +229,7 @@ export const content = {
       dates: 'May 2025 – present',
       icon: 'play',
       short:
-        'A YouTube series explaining how business actually works to younger audiences, using memes and animation. The shorts carried it — reach turned out to be a timing problem more than a content problem.',
+        'A YouTube series explaining how business actually works to younger audiences, using memes and animation.',
       chart: { kind: 'figure', proof: 'views' },
       answer: '25k+ total views and 90+ subscribers, driven mostly by shorts.',
       problem:
@@ -258,7 +257,7 @@ export const content = {
       dates: 'Mar. 2026',
       icon: 'mic',
       short:
-        'A talk on how often we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognizing any of it as dishonesty. Given to a 350+ person audience and published on the official TEDx channel.',
+        'A talk on how often we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognizing any of it as dishonesty.',
       chart: { kind: 'figure', proof: 'audience' },
       answer:
         'Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.',
@@ -311,6 +310,12 @@ export const content = {
         after: 'After four months',
         note: 'Engagement doubled over four months.',
       },
+      media: {
+        src: 'assets/bodit.png',
+        alt: 'A Bodit LinkedIn post on the company\u2019s Kenya business trip \u2014 meetings with KALRO, government representatives and cooperatives \u2014 with a grid of photographs from the trip beneath it.',
+        width: 556,
+        height: 930,
+      },
     },
     {
       id: '180dc',
@@ -336,6 +341,12 @@ export const content = {
       dates: 'Mar. 2025 – present',
       icon: 'book',
       detail: 'Middle school math. Raised grades by several percentage points.',
+      media: {
+        src: 'assets/math.png',
+        alt: 'A practice sheet headed \u201cSection 1: Ratios and Proportions\u201d, with worded questions on simplifying ratios, unit rates and proportional reasoning.',
+        width: 1262,
+        height: 522,
+      },
     },
   ],
 

@@ -82,7 +82,7 @@ test('the Spoka pivot — the one bold moment — survives with no JS', async ()
   const { html } = await render(`${server.origin}/projects.html?nojs=1`, { js: false });
   const page = unescape(html);
   const c = content.work.find((w) => w.id === 'spoka').chart;
-  for (const part of [c.fromHead, c.from, c.toHead, c.to, textOf(c.moved)]) {
+  for (const part of [c.fromHead, c.from, c.toHead, c.to]) {
     assert.ok(page.includes(part), `the pivot loses “${part.slice(0, 40)}” without JS`);
   }
 });

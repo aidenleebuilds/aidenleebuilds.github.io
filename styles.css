@@ -344,10 +344,14 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    the button joins the group, the gap above it is a chosen distance rather
    than whatever was left over, and the slack all goes to the outside. */
 .page-home { justify-content: center; }
+/* The group is centred by its box, but the name is set at 0.88 line-height, so
+   its box stops at the cap and the slack above it reads as a sliver next to the
+   same slack below the last mark. The top padding is the optical correction:
+   it buys the name room to stand in without moving anything else. */
 .front {
   flex: 0 0 auto;
   display: grid;
-  padding-block: 0;
+  padding-block: clamp(1.5rem, 5vh, 3.5rem) 0;
 }
 .front-wrap { text-align: center; }
 

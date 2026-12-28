@@ -336,7 +336,8 @@ function pivotChart(c) {
                 <p class="pivot-head">${esc(c.toHead)}</p>
                 <p class="pivot-text">${esc(c.to)}</p>
               </div>
-              <figcaption class="pivot-note">${field(c.moved)}</figcaption>
+${c.moved ? `
+              <figcaption class="pivot-note">${field(c.moved)}</figcaption>` : ''}
             </figure>`;
 }
 
@@ -442,7 +443,7 @@ ${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.org === e.rol
             <h2 class="panel-title" id="h-${esc(e.id)}">${esc(e.role === e.org ? e.org : `${e.role}, ${e.org}`)}</h2>
             <p class="panel-meta"><span>${esc(e.dates)}</span></p>
             <p class="panel-say">${field(e.detail)}</p>${chart(e.chart)}
-          </div>
+          </div>${media(e.media)}
         </article>`).join('')}
       </div>
 
