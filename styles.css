@@ -754,6 +754,11 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 }
 .panel-link-label { border-bottom: 2px solid var(--blue); padding-bottom: 2px; }
 .panel-link:hover { color: var(--blue); }
+/* The resume sits under the education line as a secondary link, in the same
+   underlined form as "Watch the channel" — email stays the one filled action
+   on the page. The note says what lands in your Downloads folder before you
+   ask for it. */
+.resume-note { margin-left: 0.6rem; color: var(--mute); font-size: 0.85rem; }
 .panel-media { border: 1px solid var(--rule); justify-self: start; }
 /* A real cutout, keyed by tools/cutout.mjs — no frame, nothing behind it. */
 .panel-media.is-cutout { border: 0; }

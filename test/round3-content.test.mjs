@@ -109,7 +109,8 @@ test('the site links only where it was given permission to', async () => {
     ...content.work.filter((w) => w.link).map((w) => w.link.href),
     ...content.contact.links.map((l) => l.href),
   ]);
-  const internal = new Set([...FILES, '#main', ...content.work.map((w) => `#${w.id}`),
+  const internal = new Set([...FILES, '#main', content.meta.resume.src,
+    ...content.work.map((w) => `#${w.id}`),
     ...content.experience.map((e) => `#${e.id}`),
     ...content.hobbies.map((h) => `#${h.id}`), '#who']);
   for (const file of FILES) {
@@ -119,6 +120,23 @@ test('the site links only where it was given permission to', async () => {
         `${file} links somewhere nobody approved: ${href}`);
     }
   }
+});
+
+// A resume link that 404s is worse than no resume link: the reader has already
+// decided to ask for it. The file has to be there, be a PDF, and stay the one
+// page it claims to be in the note beside it.
+test('the resume is actually there, and is the PDF the link promises', async () => {
+  const { src, as, note } = content.meta.resume;
+  const res = await fetch(`${server.origin}/${src}`);
+  assert.equal(res.status, 200, `the resume link points at ${src}, which is not served`);
+  assert.match(res.headers.get('content-type'), /pdf/, `${src} is not served as a PDF`);
+  const body = Buffer.from(await res.arrayBuffer());
+  assert.equal(body.subarray(0, 5).toString(), '%PDF-', `${src} is not a PDF`);
+  assert.ok(body.length < 2 * 1024 * 1024, `the resume is ${Math.round(body.length / 1024)}KB`);
+  const pages = (body.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  assert.equal(pages, 1, `the note says “${note}” but the PDF has ${pages} pages`);
+  assert.ok(/\.pdf$/i.test(as) && as.toLowerCase().includes('resume'),
+    `the download lands as “${as}”, which does not say what it is`);
 });
 
 test('every link that leaves the site opens safely in a new tab', async () => {

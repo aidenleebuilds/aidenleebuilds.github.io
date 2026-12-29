@@ -39,6 +39,15 @@ export const content = {
       + 'I find what doesn’t work, then build with AI until it does.',
     email: 'aidenjl151@gmail.com',
     linkedin: 'https://www.linkedin.com/in/aiden-lee-2b21a9345/',
+    // The one-pager, not a master resume: the rooms are the long version. The
+    // served path is lowercase and hyphenated so the URL carries no %20, and
+    // `as` is the name it lands under in a stranger's Downloads folder.
+    resume: {
+      src: 'assets/aiden-lee-resume.pdf',
+      as: 'Aiden Lee Resume.pdf',
+      label: 'Download my resume',
+      note: 'PDF, one page',
+    },
     education: {
       school: 'University of California, Davis',
       degree: 'Business',

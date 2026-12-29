@@ -480,7 +480,8 @@ function renderAbout(c = content) {
           <div class="panel-say-col">
             <p class="about-say">${field(about.paragraph)}</p>
             <p class="about-closing">${field(about.closing)}</p>
-            <p class="about-edu">${esc(meta.education.school)}, ${esc(meta.education.degree)}, class of ${esc(meta.education.classOf)}</p>
+            <p class="about-edu">${esc(meta.education.school)}, ${esc(meta.education.degree)}, class of ${esc(meta.education.classOf)}</p>${meta.resume ? `
+            <a class="panel-link" href="${esc(meta.resume.src)}" download="${esc(meta.resume.as)}"><span class="panel-link-label">${esc(meta.resume.label)}</span><span class="resume-note">${esc(meta.resume.note)}</span></a>` : ''}
           </div>
           <img class="panel-media portrait" src="${esc(meta.photo.src)}" alt="${esc(meta.photo.alt)}" width="${meta.photo.width}" height="${meta.photo.height}" loading="lazy" decoding="async">
         </article>

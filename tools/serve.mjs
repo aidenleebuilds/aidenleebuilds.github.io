@@ -14,6 +14,7 @@ const TYPES = {
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif',
   '.woff2': 'font/woff2', '.json': 'application/json; charset=utf-8',
   '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8',
+  '.pdf': 'application/pdf',
 };
 
 export function serve(port = 0, root = ROOT) {
