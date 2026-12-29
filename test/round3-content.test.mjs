@@ -216,33 +216,43 @@ test('no page carries an unapproved draft, and every draft would be visible', as
   assert.deepEqual(drafted, [], `still unapproved: ${drafted.join(', ')}`);
 });
 
-// Reverse-chronological, newest first — Aiden's ask on 2026-12-28, matching
-// the order on his one-pager. The point of testing it rather than trusting the
-// array is that a role added later lands in the right place or fails loudly.
-test('experience runs newest first, and every role says when it started', async () => {
-  const seen = [];
-  for (const e of content.experience) {
-    assert.match(e.started ?? '', /^\d{4}-(0[1-9]|1[0-2])$/,
-      `${e.org} has no month it started, so nothing can order it`);
-    // The sort key has to agree with the dates the page actually prints —
-    // both shapes of them: a run of months, and the blood drive's single day.
-    const [, mon, year] = e.dates.match(/^([A-Z][a-z]{2})\.?(?: \d{1,2},)? (\d{4})/) ?? [];
-    assert.ok(year, `${e.org}'s dates “${e.dates}” are not in a shape the key can be checked against`);
-    const month = String(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug',
-      'Sep', 'Oct', 'Nov', 'Dec'].indexOf(mon) + 1).padStart(2, '0');
-    assert.equal(e.started, `${year}-${month}`,
-      `${e.org} starts “${e.dates}” but is keyed ${e.started}`);
-    seen.push(e.started);
-  }
-  assert.deepEqual(seen, [...seen].sort().reverse(),
-    `experience is out of order: ${seen.join(' then ')}`);
-});
+// Both rooms run reverse-chronological, newest first — Aiden's ask on
+// 2026-12-28, matching the order on his one-pager. The point of testing it
+// rather than trusting the array is that the next thing he adds lands in the
+// right place or fails loudly.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug',
+                'Sep', 'Oct', 'Nov', 'Dec'];
 
-test('the Experience page prints the roles in that same order', async () => {
-  const { html } = await render(`${server.origin}/experience.html?nojs=1`, { js: false });
-  const panels = [...html.matchAll(/<article class="panel" id="([^"]+)"/g)].map((m) => m[1]);
-  const picks = [...html.matchAll(/<a class="pick" href="#([^"]+)"/g)].map((m) => m[1]);
-  const want = content.experience.map((e) => e.id);
-  assert.deepEqual(panels, want, 'the panels are not in content order');
-  assert.deepEqual(picks, want, 'the picks row disagrees with the panels below it');
-});
+for (const [room, list, file] of [
+  ['experience', content.experience, 'experience.html'],
+  ['projects', content.work, 'projects.html'],
+]) {
+  test(`${room} runs newest first, and every entry says when it started`, () => {
+    const seen = [];
+    for (const item of list) {
+      const name = item.org ?? item.title;
+      assert.match(item.started ?? '', /^\d{4}-(0[1-9]|1[0-2])$/,
+        `${name} has no month it started, so nothing can order it`);
+      // The sort key has to agree with the dates the page actually prints, in
+      // every shape they come in: a run of months, a lone month, and the blood
+      // drive's single day.
+      const [, mon, year] = item.dates.match(/^([A-Z][a-z]{2})\.?(?: \d{1,2},)? (\d{4})/) ?? [];
+      assert.ok(year, `${name}'s dates “${item.dates}” are not a shape the key can be checked against`);
+      const month = String(MONTHS.indexOf(mon) + 1).padStart(2, '0');
+      assert.equal(item.started, `${year}-${month}`,
+        `${name} starts “${item.dates}” but is keyed ${item.started}`);
+      seen.push(item.started);
+    }
+    assert.deepEqual(seen, [...seen].sort().reverse(),
+      `${room} is out of order: ${seen.join(' then ')}`);
+  });
+
+  test(`the ${room} page prints them in that same order`, async () => {
+    const { html } = await render(`${server.origin}/${file}?nojs=1`, { js: false });
+    const panels = [...html.matchAll(/<article class="panel" id="([^"]+)"/g)].map((m) => m[1]);
+    const picks = [...html.matchAll(/<a class="pick" href="#([^"]+)"/g)].map((m) => m[1]);
+    const want = list.map((item) => item.id);
+    assert.deepEqual(panels, want, 'the panels are not in content order');
+    assert.deepEqual(picks, want, 'the picks row disagrees with the panels below it');
+  });
+}

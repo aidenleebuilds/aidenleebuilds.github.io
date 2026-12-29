@@ -119,8 +119,8 @@ export const content = {
       title: 'Projects',
       lead: 'Three things I built, and what each one actually did.',
       description:
-        'Spoka, an AI speech practice tool built with licensed therapists; Mr. Money\u2019s '
-        + 'Business Academy, a YouTube series with 25k+ views; and a TEDx talk given to 350+.',
+        'Spoka, an AI speech practice tool built with licensed therapists; a TEDx talk given '
+        + 'to 350+; and Mr. Money\u2019s Business Academy, a YouTube series with 25k+ views.',
       backLabel: 'Aiden Lee',
     },
     experience: {
@@ -191,15 +191,18 @@ export const content = {
   ],
 
   // ---- Projects ----------------------------------------------------------
-  // `short` is what the page says; the longer consultant-style fields are kept
-  // because they are approved and true, and because the charts are drawn from
-  // them. They are not rendered — Aiden asked for fewer words.
+  // Reverse-chronological, newest first, keyed and tested the same way the
+  // roles are — see the note above `experience`. `short` is what the page
+  // says; the longer consultant-style fields are kept because they are
+  // approved and true, and because the charts are drawn from them. They are
+  // not rendered — Aiden asked for fewer words.
   work: [
     {
       id: 'spoka',
       title: 'Spoka',
       shortTitle: 'Spoka',
       context: 'AI speech therapy startup',
+      started: '2026-06',
       dates: 'Jun. 2026 – present',
       icon: 'speech',
       short:
@@ -231,10 +234,39 @@ export const content = {
       link: null,
     },
     {
+      id: 'tedx',
+      title: '“Dishonest Honesty is Honestly Dishonest”',
+      shortTitle: 'TEDx talk',
+      context: 'TEDx Moreau Catholic High School',
+      started: '2026-03',
+      dates: 'Mar. 2026',
+      icon: 'mic',
+      short:
+        'A talk on how often we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognizing any of it as dishonesty.',
+      chart: { kind: 'figure', proof: 'audience' },
+      answer:
+        'Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.',
+      problem:
+        'The argument: Most of us are not trying to be dishonest. But we tell fabricated truths constantly — half-truths, exaggerated truths and outright false ones — and most of the time we do not recognize them as dishonesty at all.',
+      approach: 'Explored the most common ways people convey distorted truths.',
+      thinking:
+        'In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.',
+      impact: '350+ attendees. Published on the official TEDx YouTube channel, 100+ views.',
+      status: '350+ in the audience',
+      media: {
+        src: 'assets/tedx-still.jpg',
+        alt: 'Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”.',
+        width: 700,
+        height: 521,
+      },
+      link: { label: 'Watch the talk', href: 'https://www.youtube.com/watch?v=mfNchIhXreM' },
+    },
+    {
       id: 'mr-moneys',
       title: 'Mr. Money’s Business Academy',
       shortTitle: 'Mr. Money’s',
       context: 'YouTube series',
+      started: '2025-05',
       dates: 'May 2025 – present',
       icon: 'play',
       short:
@@ -257,33 +289,6 @@ export const content = {
         cutout: true,
       },
       link: { label: 'Watch the channel', href: 'https://www.youtube.com/@Mr.MoneysBusinessAcademy' },
-    },
-    {
-      id: 'tedx',
-      title: '“Dishonest Honesty is Honestly Dishonest”',
-      shortTitle: 'TEDx talk',
-      context: 'TEDx Moreau Catholic High School',
-      dates: 'Mar. 2026',
-      icon: 'mic',
-      short:
-        'A talk on how often we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognizing any of it as dishonesty.',
-      chart: { kind: 'figure', proof: 'audience' },
-      answer:
-        'Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.',
-      problem:
-        'The argument: Most of us are not trying to be dishonest. But we tell fabricated truths constantly — half-truths, exaggerated truths and outright false ones — and most of the time we do not recognize them as dishonesty at all.',
-      approach: 'Explored the most common ways people convey distorted truths.',
-      thinking:
-        'In our everyday lives we tend to be dishonest without recognizing it ourselves, either due to a lack of awareness or trying to convince yourself you’re telling the truth. I wanted to shed light onto this so we may recognize it in our own lives easier.',
-      impact: '350+ attendees. Published on the official TEDx YouTube channel, 100+ views.',
-      status: '350+ in the audience',
-      media: {
-        src: 'assets/tedx-still.jpg',
-        alt: 'Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”.',
-        width: 700,
-        height: 521,
-      },
-      link: { label: 'Watch the talk', href: 'https://www.youtube.com/watch?v=mfNchIhXreM' },
     },
   ],
 
