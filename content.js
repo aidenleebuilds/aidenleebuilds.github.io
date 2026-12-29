@@ -127,8 +127,8 @@ export const content = {
       title: 'Experience',
       lead: 'Where I have worked, and what I did there.',
       description:
-        'Co-founder of a wildlife protection startup, international marketing at Bodit, '
-        + '180 Degrees Consulting, an American Red Cross blood drive, and private tutoring.',
+        '180 Degrees Consulting, co-founder of a wildlife protection startup, an American '
+        + 'Red Cross blood drive, international marketing at Bodit, and private tutoring.',
       backLabel: 'Aiden Lee',
     },
     about: {
@@ -288,22 +288,45 @@ export const content = {
   ],
 
   // ---- Experience --------------------------------------------------------
-  // `from`/`to` are the same approved dates in a form the timeline can draw.
-  // `to: null` means present.
+  // Reverse-chronological, newest first — the order Aiden asked for on
+  // 2026-12-28, matching the one-pager. `started` is the month the role began
+  // and is the sort key: the order is derived and tested, not maintained by
+  // hand, so a new role dropped in anywhere lands where it belongs.
   experience: [
+    {
+      id: '180dc',
+      role: 'Consultant',
+      org: '180 Degrees Consulting',
+      started: '2026-10',
+      dates: 'Oct. 2026 – present',
+      icon: 'deck',
+      detail: 'Mock consulting strategy for Duolingo to improve its math section.',
+    },
     {
       id: 'wildlife',
       role: 'Co-founder',
       org: 'Wildlife Protection Startup',
+      started: '2026-01',
       dates: 'Jan. 2026 – present',
       icon: 'house',
       detail:
         'Partnered with a former VP of Marketing at Instagram on a service that sprays fire retardant around homes. I did the infrastructure gap analysis, the go-to-market strategy, and an AI-prototyped website with live geocoding.',
     },
     {
+      id: 'red-cross',
+      role: 'Organizer',
+      org: 'American Red Cross Blood Drive for Minorities',
+      started: '2025-09',
+      dates: 'Sep. 20, 2025',
+      icon: 'drop',
+      detail: 'A blood drive promoted by the Hayward City government.',
+      chart: { kind: 'figure', proof: 'blood' },
+    },
+    {
       id: 'bodit',
       role: 'International Marketing Specialist',
       org: 'Bodit',
+      started: '2025-06',
       dates: 'Jun. 2025 – present',
       icon: 'globe',
       detail:
@@ -327,26 +350,10 @@ export const content = {
       },
     },
     {
-      id: '180dc',
-      role: 'Consultant',
-      org: '180 Degrees Consulting',
-      dates: 'Oct. 2026 – present',
-      icon: 'deck',
-      detail: 'Mock consulting strategy for Duolingo to improve its math section.',
-    },
-    {
-      id: 'red-cross',
-      role: 'Organizer',
-      org: 'American Red Cross Blood Drive for Minorities',
-      dates: 'Sep. 20, 2025',
-      icon: 'drop',
-      detail: 'A blood drive promoted by the Hayward City government.',
-      chart: { kind: 'figure', proof: 'blood' },
-    },
-    {
       id: 'tutor',
       role: 'Private Tutor',
       org: 'Private Tutor',
+      started: '2025-03',
       dates: 'Mar. 2025 – present',
       icon: 'book',
       detail: 'Middle school math. Raised grades by several percentage points.',

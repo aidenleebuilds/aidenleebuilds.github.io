@@ -215,3 +215,34 @@ test('no page carries an unapproved draft, and every draft would be visible', as
   walk(content);
   assert.deepEqual(drafted, [], `still unapproved: ${drafted.join(', ')}`);
 });
+
+// Reverse-chronological, newest first — Aiden's ask on 2026-12-28, matching
+// the order on his one-pager. The point of testing it rather than trusting the
+// array is that a role added later lands in the right place or fails loudly.
+test('experience runs newest first, and every role says when it started', async () => {
+  const seen = [];
+  for (const e of content.experience) {
+    assert.match(e.started ?? '', /^\d{4}-(0[1-9]|1[0-2])$/,
+      `${e.org} has no month it started, so nothing can order it`);
+    // The sort key has to agree with the dates the page actually prints —
+    // both shapes of them: a run of months, and the blood drive's single day.
+    const [, mon, year] = e.dates.match(/^([A-Z][a-z]{2})\.?(?: \d{1,2},)? (\d{4})/) ?? [];
+    assert.ok(year, `${e.org}'s dates “${e.dates}” are not in a shape the key can be checked against`);
+    const month = String(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug',
+      'Sep', 'Oct', 'Nov', 'Dec'].indexOf(mon) + 1).padStart(2, '0');
+    assert.equal(e.started, `${year}-${month}`,
+      `${e.org} starts “${e.dates}” but is keyed ${e.started}`);
+    seen.push(e.started);
+  }
+  assert.deepEqual(seen, [...seen].sort().reverse(),
+    `experience is out of order: ${seen.join(' then ')}`);
+});
+
+test('the Experience page prints the roles in that same order', async () => {
+  const { html } = await render(`${server.origin}/experience.html?nojs=1`, { js: false });
+  const panels = [...html.matchAll(/<article class="panel" id="([^"]+)"/g)].map((m) => m[1]);
+  const picks = [...html.matchAll(/<a class="pick" href="#([^"]+)"/g)].map((m) => m[1]);
+  const want = content.experience.map((e) => e.id);
+  assert.deepEqual(panels, want, 'the panels are not in content order');
+  assert.deepEqual(picks, want, 'the picks row disagrees with the panels below it');
+});
