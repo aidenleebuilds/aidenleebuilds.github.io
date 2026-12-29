@@ -497,6 +497,59 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .door:hover .door-label { box-shadow: inset 0 -2px 0 0 var(--board); }
 .door:focus-visible { border-color: var(--blue); }
 
+/* ---- The two shortcuts that follow you down a room --------------------- */
+/* A room is one long scroll: the topbar leaves at the first screen and the one
+   action waits at the very bottom, so a reader in the middle of Experience has
+   nothing within reach. Home sits in the left corner and back-to-top in the
+   right, in the same language as a door — a black box with a chalk rule that
+   fills solid blue under the pointer.
+
+   They are always there rather than fading in past some scroll depth, because
+   a control that appears has to be noticed before it can be used, and because
+   fading in needs a script to decide — which would leave a reader with no
+   script holding either nothing or a flash. Both are plain anchors; the page
+   works the same with scripting off. */
+.floats {
+  --float-pad: clamp(0.75rem, 2.5vw, 1.25rem);
+  --float-h: 44px;
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 40;                 /* under the skip link (60) and the hook (50) */
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: var(--float-pad);
+  pointer-events: none;        /* the rail is not a target; the buttons are */
+}
+.float {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: var(--float-h); padding: 0 0.9rem;   /* a real target at 390px */
+  background: var(--board);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: 0.9375rem; line-height: 1; letter-spacing: 0.04em;
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease),
+              color 200ms var(--ease);
+}
+.float-icon { display: block; width: 1.0625rem; }
+.float-icon .icon { width: 100%; height: auto; display: block; }
+.float-label { padding-bottom: 0.1em; }
+.float:hover { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
+.float:focus-visible { border-color: var(--blue); }
+/* The closer and the two marks are centred; the shortcuts sit in the corners.
+   At 390px those three stop fitting on one line, so the page ends on a gutter
+   the floats can own instead of sitting over the last thing on it. The gutter
+   is the floats' own height rather than a guessed clamp — a guess was 4px
+   short at 1440x900 and put the corners over the LinkedIn mark. */
+body.has-floats {
+  --float-pad: clamp(0.75rem, 2.5vw, 1.25rem);
+  --float-h: 44px;
+  padding-bottom: calc(var(--float-h) + 2 * var(--float-pad) + 0.5rem);
+}
+
 /* ---- Reach: the envelope and the LinkedIn mark, at the very bottom -------- */
 /* ---- The one action ------------------------------------------------------
    PRODUCT.md gives this site a single job — the visitor emails him — and until

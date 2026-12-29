@@ -43,6 +43,7 @@ const ICONS = {
   mic: '<rect x="18" y="5" width="12" height="21" rx="6"/><path d="M11 22a13 13 0 0 0 26 0"/><path d="M24 35v8M16 43h16"/>',
   // Experience
   house: '<path d="M6 23L24 7l18 16"/><path d="M11 21v21h26V21"/><path d="M19 42V30h10v12"/>',
+  up: '<path d="M24 42V11"/><path d="M9 26L24 11l15 15"/>',
   globe: '<circle cx="24" cy="24" r="17"/><path d="M7 24h34"/><path d="M24 7c5 5 7 11 7 17s-2 12-7 17c-5-5-7-11-7-17s2-12 7-17z"/>',
   deck: '<rect x="5" y="7" width="38" height="26"/><path d="M14 27v-6M22 27V14M30 27v-9"/><path d="M24 33v9"/>',
   drop: '<path d="M24 5l11 16a13 13 0 1 1-22 0z"/>',
@@ -197,7 +198,7 @@ const INTRO_BOOT = `(function(){
     `card` is off for the pages no one should ever share: a 404 and the card's
     own source are not places, and should not advertise themselves as such. */
 function shell({ slug, file, title, description, body, intro = false, preload = [],
-                 base = '', card = true, noindex = false }) {
+                 base = '', card = true, noindex = false, shortcuts = null }) {
   const canonical = file === 'index.html' ? `${SITE}/` : `${SITE}/${file}`;
   const shareImage = SHARE.byPage[file] ?? SHARE.image;
   const shareAlt = content.share.pages?.[file]?.alt ?? content.share.alt;
@@ -228,7 +229,7 @@ function shell({ slug, file, title, description, body, intro = false, preload = 
   <script>${INTRO_BOOT}</script>` : ''}
   <script src="${base}site.js" defer></script>
 </head>
-<body class="page-${esc(slug)}">
+<body class="page-${esc(slug)}${shortcuts ? ' has-floats' : ''}">
   <a class="skip" href="#main">Skip to content</a>${intro ? introMarkup() : ''}
 ${body}
 ${closer()}
@@ -237,7 +238,7 @@ ${closer()}
       <a class="reach-mark" href="${esc(r.href)}" aria-label="${esc(r.label)}"${r.kind === 'linkedin' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(r.icon, 'icon reach-icon')}${r.text ? `<span class="reach-label">${esc(r.text)}</span>` : ''}</a>`).join('')}
     </div>
   </footer>
-</body>
+${shortcuts ? floats(shortcuts) : ''}</body>
 </html>
 `;
 }
@@ -253,6 +254,29 @@ function closer() {
       <p class="cta-note">${esc(cta.address)}</p>
     </div>
   </section>`;
+}
+
+/** The two shortcuts that follow you down a room: home in the bottom-left
+    corner, back to the top in the bottom-right. The topbar scrolls away and
+    the one action waits at the very bottom, so a reader a thousand pixels
+    into Experience has nothing within reach — these are that reach.
+
+    They are ordinary anchors. Back-to-top is href="#main", which works with
+    no script at all; site.js upgrades it to a scroll to the true top so the
+    URL keeps no #main behind it. `home` is a parameter because 404.html is
+    served at any path and has to ask from the root. */
+function floats(home = 'index.html') {
+  return `  <nav class="floats" aria-label="Page shortcuts">
+    <a class="float" href="${esc(home)}">
+      <span class="float-icon">${icon('house')}</span>
+      <span class="float-label">Home</span>
+    </a>
+    <a class="float" href="#main" data-to-top>
+      <span class="float-icon">${icon('up')}</span>
+      <span class="float-label">Top</span>
+    </a>
+  </nav>
+`;
 }
 
 /** The bar every page but the front one wears: a way home. */
@@ -420,6 +444,7 @@ ${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, name: w.shortTitle ?? w.tit
   return shell({
     slug: 'projects',
     file: 'projects.html',
+    shortcuts: 'index.html',
     title: `${page.title} — ${c.meta.name}`,
     description: page.description,
     body,
@@ -459,6 +484,7 @@ ${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.org === e.rol
   return shell({
     slug: 'experience',
     file: 'experience.html',
+    shortcuts: 'index.html',
     title: `${page.title} — ${c.meta.name}`,
     description: page.description,
     body,
@@ -503,6 +529,7 @@ ${hobbiesBlock(c)}
   return shell({
     slug: 'about',
     file: 'about.html',
+    shortcuts: 'index.html',
     title: `${page.title} — ${c.meta.name}`,
     description: page.description,
     body,

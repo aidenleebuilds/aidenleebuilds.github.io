@@ -101,3 +101,26 @@
     start();
   }
 })();
+
+// ---- Back to top ----------------------------------------------------------
+// The link is href="#main" so it works with no script at all. With one, it
+// goes to the true top rather than to the start of <main>, leaves no #main
+// behind in the URL, and hands focus to the top of the page so a keyboard
+// reader arrives where the button says they will — scrolling alone would move
+// the view and leave their focus a thousand pixels down the room.
+(() => {
+  const link = document.querySelector('[data-to-top]');
+  if (!link) return;
+  const main = document.getElementById('main');
+
+  link.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
+    if (!main) return;
+    main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+    main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+  });
+})();

@@ -347,3 +347,102 @@ test('every page introduces itself to a browser tab and a search result', async 
     assert.match(html, /<link rel="icon"/, `${file} falls back to a blank page icon`);
   }
 });
+
+// ---- The two shortcuts that follow you down a room ------------------------
+// A room is one long scroll with the topbar gone and the one action at the
+// very bottom. These are what a reader in the middle of it can reach. They
+// are plain anchors, so what has to hold is that they are there with no
+// script, that they are a real target under a thumb, and that they never sit
+// over the last thing on the page.
+const ROOMS = ['projects.html', 'experience.html', 'about.html'];
+
+test('every room carries both shortcuts, script or no script', async () => {
+  for (const file of ROOMS) {
+    for (const js of [true, false]) {
+      const { html } = await page(`${file}${js ? '' : '?nojs=1'}`, { js });
+      const hrefs = [...html.matchAll(/<a class="float" href="([^"]+)"/g)].map((m) => m[1]);
+      assert.deepEqual(hrefs, ['index.html', '#main'],
+        `${file}${js ? '' : ' without JS'} does not carry home and back-to-top`);
+      assert.ok(/aria-label="Page shortcuts"/.test(html), `${file} leaves the pair unnamed`);
+    }
+  }
+});
+
+test('the hub and the 404 go without — neither page scrolls', async () => {
+  for (const file of FILES.filter((f) => !ROOMS.includes(f))) {
+    const { html } = await page(file);
+    assert.ok(!/class="floats"/.test(html),
+      `${file} offers a back-to-top, but there is nothing above to go back to`);
+  }
+});
+
+test('the shortcuts sit in the bottom corners and stay a thumb-sized target', async () => {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const { value } = await page('experience.html', {
+      width: w, height: h,
+      script: `(() => {
+        const [home, top] = [...document.querySelectorAll('.float')];
+        // A DOMRect does not survive returnByValue — hand back plain numbers.
+        const r = (el) => {
+          const b = el.getBoundingClientRect();
+          return { left: b.left, right: b.right, bottom: b.bottom, height: b.height };
+        };
+        return {
+          fixed: getComputedStyle(document.querySelector('.floats')).position,
+          home: r(home), top: r(top),
+          labels: [home, top].map((el) => el.textContent.trim()),
+        };
+      })()`,
+    });
+    assert.equal(value.fixed, 'fixed', `at ${w}px the shortcuts scroll away with the page`);
+    assert.ok(value.home.left < w / 2, `at ${w}px home is not in the left corner`);
+    assert.ok(value.top.right > w / 2, `at ${w}px back-to-top is not in the right corner`);
+    for (const [name, box] of [['home', value.home], ['top', value.top]]) {
+      assert.ok(box.height >= 44, `at ${w}px ${name} is ${Math.round(box.height)}px tall`);
+      assert.ok(box.bottom <= h, `at ${w}px ${name} hangs off the bottom of the screen`);
+    }
+    assert.ok(value.home.right < value.top.left,
+      `at ${w}px the two shortcuts overlap each other`);
+    assert.deepEqual(value.labels, ['Home', 'Top'], `at ${w}px the shortcuts lost their words`);
+  }
+});
+
+test('scrolled to the end, the shortcuts clear the one action rather than cover it', async () => {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const { value } = await page('about.html', {
+      width: w, height: h,
+      script: `(async () => {
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 120));
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        return { floats: r('.floats').top, cta: r('.cta').bottom,
+                 reach: r('.reach-mark').bottom, note: r('.cta-note').bottom };
+      })()`,
+    });
+    assert.ok(value.floats >= value.cta,
+      `at ${w}px the shortcuts cover the email button at the end of the page`);
+    assert.ok(value.floats >= value.note,
+      `at ${w}px the shortcuts cover the email address at the end of the page`);
+    assert.ok(value.floats >= value.reach,
+      `at ${w}px the shortcuts cover the LinkedIn mark at the end of the page`);
+  }
+});
+
+test('back-to-top goes to the true top and leaves no #main in the URL', async () => {
+  const { value } = await page('experience.html', {
+    media: REDUCE,
+    script: `(async () => {
+      scrollTo({ top: 1200, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 80));
+      const before = scrollY;
+      document.querySelector('[data-to-top]').click();
+      await new Promise((r) => setTimeout(r, 400));
+      return { before, after: scrollY, hash: location.hash,
+               focus: document.activeElement.id };
+    })()`,
+  });
+  assert.ok(value.before > 1000, 'the page never scrolled, so the button proves nothing');
+  assert.equal(value.after, 0, 'back-to-top stopped short of the top');
+  assert.equal(value.hash, '', 'back-to-top left #main behind in the URL');
+  assert.equal(value.focus, 'main', 'back-to-top moved the view but not the keyboard');
+});
