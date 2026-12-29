@@ -446,3 +446,52 @@ test('back-to-top goes to the true top and leaves no #main in the URL', async ()
   assert.equal(value.hash, '', 'back-to-top left #main behind in the URL');
   assert.equal(value.focus, 'main', 'back-to-top moved the view but not the keyboard');
 });
+
+test('on a phone both shortcuts stay on screen, apart, and named — at any text size', async () => {
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390]]) {
+    for (const fontSize of [null, 32]) {
+      const opts = { width: w, height: h, script: `(async () => {
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 120));
+        const [home, top] = [...document.querySelectorAll('.float')];
+        const b = (el) => { const r = el.getBoundingClientRect();
+          return { l: r.left, r: r.right, w: r.width, h: r.height }; };
+        const name = (el) => (el.getAttribute('aria-label') || el.textContent).trim();
+        return { home: b(home), top: b(top), names: [name(home), name(top)] };
+      })()` };
+      if (fontSize) opts.fontSize = fontSize;
+      const { value } = await page('experience.html', opts);
+      const at = `${w}x${h}${fontSize ? ' at 200% text' : ''}`;
+      for (const [who, box] of [['home', value.home], ['top', value.top]]) {
+        assert.ok(box.l >= 0 && box.r <= w,
+          `${at}: ${who} runs off the screen (${Math.round(box.l)}–${Math.round(box.r)} in ${w}px)`);
+        // 44px square is the floor for a thumb, words or no words.
+        assert.ok(box.w >= 44 && box.h >= 44,
+          `${at}: ${who} is ${Math.round(box.w)}x${Math.round(box.h)}`);
+      }
+      assert.ok(value.top.l > value.home.r,
+        `${at}: the two shortcuts collide`);
+      assert.deepEqual(value.names, ['Home', 'Top'],
+        `${at}: a shortcut lost its name when its word was hidden`);
+    }
+  }
+});
+
+test('the shortcuts do not light up and stay lit after a tap', async () => {
+  const { value } = await page('experience.html', {
+    width: 390, height: 844,
+    script: `(() => {
+      // A touch screen matches (hover: none); the fill must be behind a query
+      // so a tap cannot leave a button lit in the corner for the rest of the
+      // visit. Proven from the stylesheet, since a CDP tap cannot strand :hover.
+      const rules = [...document.styleSheets].flatMap((s) => [...s.cssRules]);
+      const bare = rules.filter((r) => r.selectorText?.includes('.float:hover'));
+      const guarded = rules.filter((r) => r.media && [...r.cssRules]
+        .some((x) => x.selectorText?.includes('.float:hover')));
+      return { bare: bare.length, guarded: guarded.map((r) => r.media.mediaText) };
+    })()`,
+  });
+  assert.equal(value.bare, 0, 'the shortcuts fill on :hover with no hover query around it');
+  assert.ok(value.guarded.some((m) => m.includes('hover')),
+    'the shortcuts have no hover-guarded fill at all');
+});

@@ -537,8 +537,29 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .float-icon { display: block; width: 1.0625rem; }
 .float-icon .icon { width: 100%; height: auto; display: block; }
 .float-label { padding-bottom: 0.1em; }
-.float:hover { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
+/* The only hover on the site behind a hover query. Everything else that fills
+   blue is a door or a pick you scroll past; these two never leave the screen,
+   so a tap that leaves :hover stuck would leave a permanently lit button in
+   the corner of a phone. */
+@media (hover: hover) {
+  .float:hover { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
+}
+.float:active { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
 .float:focus-visible { border-color: var(--blue); }
+
+/* The words go when they stop fitting beside each other. The query is in rem,
+   not px, so it answers to text size as well as screen width: at 320px with
+   the browser text set to 200% the pair collided and the right-hand one ran
+   29px off the screen. At every ordinary text size a phone keeps its words —
+   320px is 20rem, well clear of this. The label is hidden the screen-reader
+   way rather than removed, so the link keeps its name. */
+@media (max-width: 14rem) {
+  .float { min-width: var(--float-h); justify-content: center; padding: 0 0.6rem; }
+  .float-label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+}
 /* The closer and the two marks are centred; the shortcuts sit in the corners.
    At 390px those three stop fitting on one line, so the page ends on a gutter
    the floats can own instead of sitting over the last thing on it. The gutter
