@@ -108,7 +108,13 @@ for (const file of FILES) {
         };
         const stranded = [];
         for (const el of document.querySelectorAll('body *')) {
-          if (el.closest('.sr-only, .skip, .intro') || el.hasAttribute('hidden')) continue;
+          // .face-hover is the one element whose resting state IS invisible:
+          // Mr. Money's second expression waits at zero opacity for a pointer
+          // that may never come. It is not an entrance that failed to run, so
+          // it is named here rather than caught by a looser rule that would
+          // also stop this check seeing a real one.
+          if (el.closest('.sr-only, .skip, .intro, .face-hover')
+              || el.hasAttribute('hidden')) continue;
           const cs = getComputedStyle(el);
           if (cs.display === 'none' || cs.visibility === 'hidden') continue;
           if (Number(cs.opacity) < 0.99 || moved(cs.transform)) {

@@ -133,7 +133,12 @@ export const content = {
     },
     about: {
       title: 'About me',
-      lead: 'First-year business student at UC Davis, class of 2030.',
+      // Aiden's slogan, taken off the bottom of the page and put at the top on
+      // 2026-12-29. It used to be the closing line under the paragraph, where
+      // it read as an afterthought; it is the first thing said now, and the
+      // education fact it displaced still sits under the paragraph in
+      // `about-edu`, so nothing was lost by the swap.
+      lead: 'I’d rather ship a real v1 than describe a perfect one.',
       description:
         'Aiden Lee is a first-year business student at UC Davis, class of 2030, who finds what '
         + 'does not work for the people stuck with it and then builds until it does.',
@@ -241,9 +246,28 @@ export const content = {
       started: '2026-03',
       dates: 'Mar. 2026',
       icon: 'mic',
+      // The three kinds the sentence used to list are drawn below it now, so
+      // naming them here as well would say the same thing twice on one screen.
       short:
-        'A talk on how often we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognizing any of it as dishonesty.',
-      chart: { kind: 'figure', proof: 'audience' },
+        'A talk on how often we tell fabricated truths without recognizing any of it as dishonesty.',
+      mark: {
+        src: 'assets/mark-tedx.png',
+        alt: 'TEDx',
+        width: 300,
+        height: 88,
+      },
+      chart: [
+        { kind: 'figure', proof: 'audience' },
+        {
+          kind: 'trio',
+          title: 'The three I took apart',
+          items: [
+            { icon: 'half', label: 'Half-truths' },
+            { icon: 'stretch', label: 'Exaggerated ones' },
+            { icon: 'cross', label: 'Outright false ones' },
+          ],
+        },
+      ],
       answer:
         'Spoke to a 350+ person audience; the talk is published on the official TEDx YouTube channel.',
       problem:
@@ -258,8 +282,18 @@ export const content = {
         alt: 'Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”.',
         width: 700,
         height: 521,
+        // The still is the poster frame for the talk itself: click it and the
+        // player takes its place, in-page. Nothing from YouTube is fetched
+        // until that click — no player, no cookie, no request — so the room
+        // stays as fast and as private as it is without it. With no JS the
+        // still is simply a photograph and `link` below is how you watch.
+        video: {
+          id: 'mfNchIhXreM',
+          label: 'Play the talk',
+          title: '“Dishonest Honesty is Honestly Dishonest” — TEDx Moreau Catholic High School',
+        },
       },
-      link: { label: 'Watch the talk', href: 'https://www.youtube.com/watch?v=mfNchIhXreM' },
+      link: { label: 'Watch on YouTube', href: 'https://www.youtube.com/watch?v=mfNchIhXreM' },
     },
     {
       id: 'mr-moneys',
@@ -271,7 +305,18 @@ export const content = {
       icon: 'play',
       short:
         'A YouTube series explaining how business actually works to younger audiences, using memes and animation.',
-      chart: { kind: 'figure', proof: 'views' },
+      chart: [
+        { kind: 'figure', proof: 'views' },
+        {
+          kind: 'trio',
+          title: 'What the episodes cover',
+          items: [
+            { icon: 'tag', label: 'Brand', href: 'https://www.youtube.com/watch?v=MR_bEnEioso' },
+            { icon: 'megaphone', label: 'Marketing', href: 'https://www.youtube.com/watch?v=j5_Iy_xqUKU' },
+            { icon: 'coin', label: 'Finance', href: 'https://www.youtube.com/watch?v=zgHiqqAtR6c' },
+          ],
+        },
+      ],
       answer: '25k+ total views and 90+ subscribers, driven mostly by shorts.',
       problem:
         'Younger audiences are not taught how business actually works in a format they will choose to watch.',
@@ -287,6 +332,15 @@ export const content = {
         width: 600,
         height: 622,
         cutout: true,
+        // One of the mascot's other drawn expressions, swapped in under the
+        // pointer and dropped again the moment it leaves. It is decoration, so
+        // it is `aria-hidden` and the alt above keeps describing the mascot;
+        // it never loads at all under reduced motion.
+        hover: {
+          src: 'assets/mr-money-glasses.png',
+          width: 600,
+          height: 665,
+        },
       },
       link: { label: 'Watch the channel', href: 'https://www.youtube.com/@Mr.MoneysBusinessAcademy' },
     },
@@ -302,35 +356,81 @@ export const content = {
       id: '180dc',
       role: 'Consultant',
       org: '180 Degrees Consulting',
+      shortOrg: '180 Degrees',
       started: '2026-10',
       dates: 'Oct. 2026 – present',
       icon: 'deck',
       detail: 'Mock consulting strategy for Duolingo to improve its math section.',
+      mark: {
+        src: 'assets/mark-180.png',
+        alt: '180 Degrees Consulting',
+        width: 220,
+        height: 153,
+      },
+      // Two slides from the deck, overlapped rather than stacked: they are one
+      // piece of work, and side by side they would cost the room twice the
+      // height for the second copy of the same point.
+      media: {
+        kind: 'stack',
+        alt: 'Two slides from the Duolingo deck. The first recommends validating mistake explanations before a broader math rollout, under Situation, Finding and Recommendation. The second scores mistake explanations against a level-aware Daily Refresh on impact, feasibility, evidence and risk, and recommends the first.',
+        shots: [
+          { src: 'assets/duolingo1.png', width: 1000, height: 567 },
+          { src: 'assets/duolingo2.png', width: 1000, height: 563 },
+        ],
+      },
     },
     {
       id: 'wildlife',
       role: 'Co-founder',
       org: 'Wildlife Protection Startup',
+      shortOrg: 'Wildlife',
       started: '2026-01',
       dates: 'Jan. 2026 – present',
       icon: 'house',
+      // The company has not announced itself, so the room says so rather than
+      // leaving a reader to wonder why there is no name and no link.
+      tag: 'In stealth',
       detail:
         'Partnered with a former VP of Marketing at Instagram on a service that sprays fire retardant around homes. I did the infrastructure gap analysis, the go-to-market strategy, and an AI-prototyped website with live geocoding.',
+      media: {
+        src: 'assets/wildlife.jpg',
+        // Named as a mockup in the caption as well as here. The site carries a
+        // talk about telling distorted truths; an AI-made render of a service
+        // that has not shipped is exactly the image that has to say what it is.
+        alt: 'Concept mockup: a drone laying a line of pink fire retardant around a single house on a hillside at dusk, with fire on the slopes behind it.',
+        caption: 'Concept mockup, AI-generated.',
+        width: 760,
+        height: 760,
+      },
     },
     {
       id: 'red-cross',
       role: 'Organizer',
       org: 'American Red Cross Blood Drive for Minorities',
+      shortOrg: 'Red Cross',
       started: '2025-09',
       dates: 'Sep. 20, 2025',
       icon: 'drop',
       detail: 'A blood drive promoted by the Hayward City government.',
+      mark: {
+        src: 'assets/mark-redcross.png',
+        alt: 'American Red Cross',
+        width: 220,
+        height: 220,
+      },
       chart: { kind: 'figure', proof: 'blood' },
+      media: {
+        src: 'assets/redcrossposter.jpg',
+        alt: 'The drive’s poster: “Diversify the blood supply — support our community by donating blood”, Saturday September 20 2025, 9:00 AM to 2:00 PM at Glad Tidings International Church, Hayward, with a note that a more diverse blood supply means more precise matches and better care for patients with sickle cell disease.',
+        width: 609,
+        height: 760,
+      },
     },
     {
       id: 'bodit',
       role: 'International Marketing Specialist',
       org: 'Bodit',
+      shortOrg: 'Bodit',
       started: '2025-06',
       dates: 'Jun. 2025 – present',
       icon: 'globe',
@@ -345,19 +445,29 @@ export const content = {
         times: 2,
         before: 'Before',
         after: 'After four months',
-        note: 'Engagement doubled over four months.',
+        // The sentence under the bars was 'Engagement doubled over four
+        // months.' \u2014 the one number in it set at the same size as the words
+        // around it. The multiple is the fact, so it is the figure now, and
+        // the span it happened over is set between the figure and the prose.
+        value: '2\u00d7',
+        span: 'over four months',
       },
+      link: { label: 'See Farmer\u2019s Hands', href: 'https://farmershands.io/en' },
       media: {
         src: 'assets/bodit.png',
         alt: 'A Bodit LinkedIn post on the company\u2019s Kenya business trip \u2014 meetings with KALRO, government representatives and cooperatives \u2014 with a grid of photographs from the trip beneath it.',
         width: 556,
         height: 930,
+        // The post is a real post: the image goes where the post lives.
+        href: 'https://www.linkedin.com/company/bodit-/home/',
+        hrefLabel: 'Bodit on LinkedIn',
       },
     },
     {
       id: 'tutor',
       role: 'Private Tutor',
       org: 'Private Tutor',
+      shortOrg: 'Tutor',
       started: '2025-03',
       dates: 'Mar. 2025 – present',
       icon: 'book',
@@ -399,22 +509,26 @@ export const content = {
         { name: 'One Piece', by: 'Eiichiro Oda' },
       ],
     },
-    {
-      id: 'music',
-      title: 'Music',
-      icon: 'note',
-      say: 'Mostly J-Pop, with pop and jazz either side of it.',
-      list: [
-        { name: 'J-Pop', by: 'YOASOBI, Ado, Hey! Say! JUMP' },
-        { name: 'Pop', by: 'Bruno Mars' },
-        { name: 'Jazz', by: 'Kristofer Maddigan, Frank Sinatra, Seth MacFarlane' },
-      ],
-    },
+    // Music was here until 2026-12-29, when Aiden took it off.
     {
       id: 'writing',
       title: 'Writing',
       icon: 'pen',
       say: 'Winner of a 2024 Notable Superior Award for a poem about the moon.',
+      mark: {
+        src: 'assets/mark-acsi.png',
+        alt: 'Association of Christian Schools International',
+        width: 300,
+        height: 85,
+      },
+      // The claim above is a piece of writing, so the writing itself is one
+      // click away rather than described.
+      file: {
+        src: 'assets/Luna.pdf',
+        as: 'Luna — Aiden Lee.pdf',
+        label: 'Read “Luna”',
+        note: 'PDF',
+      },
     },
   ],
 
@@ -426,7 +540,10 @@ export const content = {
     // Two sentences. The long version lived here until round 3.
     paragraph:
       'I find something that does not work for the people stuck with it, then build until it does. Right now that means Spoka, an AI speech practice tool built with licensed therapists, and many more projects to come.',
-    closing: 'I work fast, I show up on time, and I would rather ship a real v1 than describe a perfect one.',
+    // `closing` was 'I work fast, I show up on time, and I would rather ship a
+    // real v1 than describe a perfect one.' It came off on 2026-12-29: its last
+    // clause is now the slogan at the top of the page, and saying the same
+    // thing twice on one screen only makes the second one sound unsure.
     guiding: [
       { word: 'Driven', icon: 'steps' },
       { word: 'Punctual', icon: 'clock' },

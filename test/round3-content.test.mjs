@@ -56,7 +56,10 @@ test('every approved fact reaches a page, with scripting unavailable', async () 
     ...content.alsoBuilding.flatMap((b) => [b.name, textOf(b.detail)]),
     ...content.hobbies.flatMap((h) => [h.title, textOf(h.say),
       ...(h.list ?? []).flatMap((x) => [x.name, x.by])]),
-    textOf(content.about.paragraph), textOf(content.about.closing),
+    // `about.closing` was here until 2026-12-29. Its last clause became the
+    // slogan at the top of About me — which this list already checks, through
+    // content.pages below — and the sentence itself came off the page.
+    textOf(content.about.paragraph),
     ...content.about.guiding.map((g) => g.word),
     ...Object.values(content.pages).map((p) => textOf(p.lead)),
   ];
@@ -103,16 +106,30 @@ test('email is the only primary action, and no phone number ships anywhere', asy
 });
 
 test('the site links only where it was given permission to', async () => {
+  // Every outside link is derived from content.js, never written down twice —
+  // so the check keeps its teeth: a link that appears on a page without an
+  // approved fact behind it still fails, however it got there.
+  const things = [...content.work, ...content.experience];
   const allowed = new Set([
     `mailto:${content.meta.email}`,
     content.meta.linkedin,
-    ...content.work.filter((w) => w.link).map((w) => w.link.href),
+    ...things.filter((t) => t.link).map((t) => t.link.href),
+    // A still that plays in the page is still a link to the talk with no JS.
+    ...content.work.filter((w) => w.media?.video)
+      .map((w) => `https://www.youtube.com/watch?v=${w.media.video.id}`),
+    // The screenshot of a real post links to the real post.
+    ...things.filter((t) => t.media?.href).map((t) => t.media.href),
+    // A trio cell may be an episode.
+    ...things.flatMap((t) => (Array.isArray(t.chart) ? t.chart : [t.chart]))
+      .filter((c) => c?.kind === 'trio')
+      .flatMap((c) => c.items.map((i) => i.href).filter(Boolean)),
     ...content.contact.links.map((l) => l.href),
   ]);
   const internal = new Set([...FILES, '#main', content.meta.resume.src,
     ...content.work.map((w) => `#${w.id}`),
     ...content.experience.map((e) => `#${e.id}`),
-    ...content.hobbies.map((h) => `#${h.id}`), '#who']);
+    ...content.hobbies.map((h) => `#${h.id}`),
+    ...content.hobbies.filter((h) => h.file).map((h) => h.file.src), '#who']);
   for (const file of FILES) {
     const { html } = await render(`${server.origin}/${file}?nojs=1`, { js: false });
     for (const [, href] of html.matchAll(/<a[^>]+href="([^"]+)"/g)) {

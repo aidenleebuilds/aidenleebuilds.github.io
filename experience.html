@@ -36,18 +36,20 @@
       <p class="place-lead">Where I have worked, and what I did there.</p>
 
 
+      <div class="picks-sentinel" aria-hidden="true"></div>
+      <div class="picks-bar">
       <nav class="picks" aria-label="Roles">
         <a class="pick" href="#180dc" id="pick-180dc" style="--n:0">
           <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="5" y="7" width="38" height="26"/><path d="M14 27v-6M22 27V14M30 27v-9"/><path d="M24 33v9"/></svg></span>
-          <span class="pick-name">180 Degrees Consulting</span>
+          <span class="pick-name">180 Degrees</span>
         </a>
         <a class="pick" href="#wildlife" id="pick-wildlife" style="--n:1">
           <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 23L24 7l18 16"/><path d="M11 21v21h26V21"/><path d="M19 42V30h10v12"/></svg></span>
-          <span class="pick-name">Wildlife Protection Startup</span>
+          <span class="pick-name">Wildlife</span>
         </a>
         <a class="pick" href="#red-cross" id="pick-red-cross" style="--n:2">
           <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M24 5l11 16a13 13 0 1 1-22 0z"/></svg></span>
-          <span class="pick-name">American Red Cross Blood Drive for Minorities</span>
+          <span class="pick-name">Red Cross</span>
         </a>
         <a class="pick" href="#bodit" id="pick-bodit" style="--n:3">
           <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17"/><path d="M7 24h34"/><path d="M24 7c5 5 7 11 7 17s-2 12-7 17c-5-5-7-11-7-17s2-12 7-17z"/></svg></span>
@@ -55,27 +57,38 @@
         </a>
         <a class="pick" href="#tutor" id="pick-tutor" style="--n:4">
           <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 9h13a6 6 0 0 1 6 6v26a6 6 0 0 0-6-6H5z"/><path d="M43 9H30a6 6 0 0 0-6 6v26a6 6 0 0 1 6-6h13z"/></svg></span>
-          <span class="pick-name">Private Tutor</span>
+          <span class="pick-name">Tutor</span>
         </a>
       </nav>
+      </div>
 
       <div class="panels">
         <article class="panel" id="180dc" aria-labelledby="h-180dc">
           <div class="panel-say-col">
+            <img class="panel-mark" src="assets/mark-180.png" alt="180 Degrees Consulting" width="220" height="153" loading="lazy" decoding="async">
             <h2 class="panel-title" id="h-180dc">Consultant, 180 Degrees Consulting</h2>
             <p class="panel-meta"><span>Oct. 2026 – present</span></p>
             <p class="panel-say">Mock consulting strategy for Duolingo to improve its math section.</p>
           </div>
+            <figure class="panel-media is-stack">
+              <img class="stack-shot" style="--i:0" src="assets/duolingo1.png" alt="Two slides from the Duolingo deck. The first recommends validating mistake explanations before a broader math rollout, under Situation, Finding and Recommendation. The second scores mistake explanations against a level-aware Daily Refresh on impact, feasibility, evidence and risk, and recommends the first." width="1000" height="567" loading="lazy" decoding="async">
+              <img class="stack-shot" style="--i:1" src="assets/duolingo2.png" alt="" width="1000" height="563" loading="lazy" decoding="async">
+            </figure>
         </article>
         <article class="panel" id="wildlife" aria-labelledby="h-wildlife">
           <div class="panel-say-col">
             <h2 class="panel-title" id="h-wildlife">Co-founder, Wildlife Protection Startup</h2>
-            <p class="panel-meta"><span>Jan. 2026 – present</span></p>
+            <p class="panel-meta"><span>Jan. 2026 – present</span><span class="panel-tag">In stealth</span></p>
             <p class="panel-say">Partnered with a former VP of Marketing at Instagram on a service that sprays fire retardant around homes. I did the infrastructure gap analysis, the go-to-market strategy, and an AI-prototyped website with live geocoding.</p>
           </div>
+            <figure class="panel-media">
+              <img class="media-img" src="assets/wildlife.jpg" alt="Concept mockup: a drone laying a line of pink fire retardant around a single house on a hillside at dusk, with fire on the slopes behind it." width="760" height="760" loading="lazy" decoding="async">
+              <figcaption class="media-note">Concept mockup, AI-generated.</figcaption>
+            </figure>
         </article>
         <article class="panel" id="red-cross" aria-labelledby="h-red-cross">
           <div class="panel-say-col">
+            <img class="panel-mark" src="assets/mark-redcross.png" alt="American Red Cross" width="220" height="220" loading="lazy" decoding="async">
             <h2 class="panel-title" id="h-red-cross">Organizer, American Red Cross Blood Drive for Minorities</h2>
             <p class="panel-meta"><span>Sep. 20, 2025</span></p>
             <p class="panel-say">A blood drive promoted by the Hayward City government.</p>
@@ -89,6 +102,9 @@
             </figure>
             </div>
           </div>
+            <figure class="panel-media">
+              <img class="media-img" src="assets/redcrossposter.jpg" alt="The drive’s poster: “Diversify the blood supply — support our community by donating blood”, Saturday September 20 2025, 9:00 AM to 2:00 PM at Glad Tidings International Church, Hayward, with a note that a more diverse blood supply means more precise matches and better care for patients with sickle cell disease." width="609" height="760" loading="lazy" decoding="async">
+            </figure>
         </article>
         <article class="panel" id="bodit" aria-labelledby="h-bodit">
           <div class="panel-say-col">
@@ -110,10 +126,16 @@
                   <span class="mult-track"><span class="mult-bar" style="width:100%"></span></span>
                 </div>
               </div>
-              <p class="mult-note">Engagement doubled over four months.</p>
+              <p class="mult-note">
+                <span class="mult-x">2×</span>
+                <span class="mult-span">over four months</span>
+              </p>
             </figure>
+            <a class="panel-link" href="https://farmershands.io/en" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">See Farmer’s Hands</span><span class="sr-only"> (opens in a new tab)</span></a>
           </div>
-            <img class="panel-media" src="assets/bodit.png" alt="A Bodit LinkedIn post on the company’s Kenya business trip — meetings with KALRO, government representatives and cooperatives — with a grid of photographs from the trip beneath it." width="556" height="930" loading="lazy" decoding="async">
+            <figure class="panel-media">
+              <a class="media-link" href="https://www.linkedin.com/company/bodit-/home/" target="_blank" rel="noopener noreferrer" aria-label="Bodit on LinkedIn"><img class="media-img" src="assets/bodit.png" alt="A Bodit LinkedIn post on the company’s Kenya business trip — meetings with KALRO, government representatives and cooperatives — with a grid of photographs from the trip beneath it." width="556" height="930" loading="lazy" decoding="async"><span class="sr-only"> (opens in a new tab)</span></a>
+            </figure>
         </article>
         <article class="panel" id="tutor" aria-labelledby="h-tutor">
           <div class="panel-say-col">
@@ -121,7 +143,9 @@
             <p class="panel-meta"><span>Mar. 2025 – present</span></p>
             <p class="panel-say">Middle school math. Raised grades by several percentage points.</p>
           </div>
-            <img class="panel-media" src="assets/math.png" alt="A practice sheet headed “Section 1: Ratios and Proportions”, with worded questions on simplifying ratios, unit rates and proportional reasoning." width="1262" height="522" loading="lazy" decoding="async">
+            <figure class="panel-media">
+              <img class="media-img" src="assets/math.png" alt="A practice sheet headed “Section 1: Ratios and Proportions”, with worded questions on simplifying ratios, unit rates and proportional reasoning." width="1262" height="522" loading="lazy" decoding="async">
+            </figure>
         </article>
       </div>
 

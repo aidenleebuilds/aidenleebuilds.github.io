@@ -56,6 +56,68 @@
   update();
 })();
 
+// ---- The picks row, once it sticks ----------------------------------------
+// The row is sticky in CSS alone, and works there with no script at all. Two
+// things still need measuring, because CSS cannot do either:
+//
+//   • whether it is currently stuck. There is no selector for that state, so
+//     an empty line rendered just above the bar is watched instead: when it
+//     leaves the top of the screen the bar has caught, and it lays its ground
+//     down so the panels do not show through it.
+//   • how tall it is. A jump to a panel has to land the panel's title below
+//     the bar rather than behind it, so the measured height is published as
+//     --picks-h for the scroll-margin in styles.css to use.
+(() => {
+  const bar = document.querySelector('.picks-bar');
+  const sentinel = document.querySelector('.picks-sentinel');
+  if (!bar) return;
+
+  const measure = () => {
+    document.documentElement.style.setProperty('--picks-h', `${bar.offsetHeight}px`);
+  };
+  measure();
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(bar);
+  else addEventListener('resize', measure);
+
+  if (!sentinel || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([entry]) => {
+    bar.classList.toggle('is-stuck', !entry.isIntersecting);
+  }, { threshold: 0 }).observe(sentinel);
+})();
+
+// ---- The still that becomes the talk --------------------------------------
+// The play control is a real link to YouTube, so with no script it still takes
+// a reader to the talk. With one, the click is taken here and the player is
+// put in the still's place instead — which is also why nothing is requested
+// from YouTube until someone actually asks: no player, no cookie, no request
+// on a page that is mostly read by people who will never press it.
+(() => {
+  for (const figure of document.querySelectorAll('[data-video]')) {
+    const play = figure.querySelector('.video-play');
+    if (!play) continue;
+
+    play.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+
+      const frame = document.createElement('iframe');
+      frame.className = 'video-frame';
+      frame.src = `https://www.youtube-nocookie.com/embed/${figure.dataset.video}`
+        + '?autoplay=1&rel=0';
+      frame.title = figure.dataset.videoTitle || 'Video';
+      frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+
+      figure.replaceChildren(frame);
+      figure.classList.remove('is-video');
+      // The click came from a control that no longer exists, so focus would be
+      // dropped back on the body. Hand it to the player instead.
+      frame.focus({ preventScroll: true });
+    });
+  }
+})();
+
 // ---- The reveals ----------------------------------------------------------
 (() => {
   const still = !('IntersectionObserver' in window)

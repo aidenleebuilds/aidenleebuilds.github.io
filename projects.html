@@ -35,6 +35,8 @@
       <h1 class="place-title">Projects</h1>
       <p class="place-lead">Three things I built, and what each one actually did.</p>
 
+      <div class="picks-sentinel" aria-hidden="true"></div>
+      <div class="picks-bar">
       <nav class="picks" aria-label="Projects">
         <a class="pick" href="#spoka" id="pick-spoka" style="--n:0">
           <span class="pick-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 8h36v23H24l-9 9v-9H6z"/><path d="M16 16v7M22 13v13M28 17v5M34 15v9"/></svg></span>
@@ -52,6 +54,7 @@
           <span class="pick-note">25k+ views</span>
         </a>
       </nav>
+      </div>
 
       <div class="panels">
         <article class="panel" id="spoka" aria-labelledby="h-spoka">
@@ -72,13 +75,16 @@
 
             </figure>
           </div>
-            <img class="panel-media" src="assets/spoka-v1.png" alt="Spoka v1 on a phone: a practice card reading “A bird hid in the bush.” with a “Hear it again” button, and below it a self-rating prompt — “How did that go?” — offering Got it, Close, and Not yet." width="720" height="1288" loading="lazy" decoding="async">
+            <figure class="panel-media">
+              <img class="media-img" src="assets/spoka-v1.png" alt="Spoka v1 on a phone: a practice card reading “A bird hid in the bush.” with a “Hear it again” button, and below it a self-rating prompt — “How did that go?” — offering Got it, Close, and Not yet." width="720" height="1288" loading="lazy" decoding="async">
+            </figure>
         </article>
         <article class="panel" id="tedx" aria-labelledby="h-tedx">
           <div class="panel-say-col">
+            <img class="panel-mark" src="assets/mark-tedx.png" alt="TEDx" width="300" height="88" loading="lazy" decoding="async">
             <h2 class="panel-title" id="h-tedx">“Dishonest Honesty is Honestly Dishonest”</h2>
             <p class="panel-meta"><span>TEDx Moreau Catholic High School</span><span>Mar. 2026</span></p>
-            <p class="panel-say">A talk on how often we tell fabricated truths — half-truths, exaggerated ones, outright false ones — without recognizing any of it as dishonesty.</p>
+            <p class="panel-say">A talk on how often we tell fabricated truths without recognizing any of it as dishonesty.</p>
             <div class="panel-fig">
             <figure class="fig" data-figure="350+">
               <span class="fig-value">350+</span>
@@ -88,9 +94,32 @@
               </figcaption>
             </figure>
             </div>
-            <a class="panel-link" href="https://www.youtube.com/watch?v=mfNchIhXreM" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">Watch the talk</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <figure class="trio">
+              <figcaption class="trio-head">The three I took apart</figcaption>
+              <div class="trio-row">
+                <div class="trio-cell">
+                  <span class="trio-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="7" y="10" width="34" height="28"/><path d="M24 10v28"/><rect x="7" y="10" width="17" height="28" fill="currentColor" stroke="none"/></svg></span>
+                  <span class="trio-label">Half-truths</span>
+                </div>
+                <div class="trio-cell">
+                  <span class="trio-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="5" y="17" width="12" height="14"/><path d="M21 24h20"/><path d="M34 17l7 7-7 7"/></svg></span>
+                  <span class="trio-label">Exaggerated ones</span>
+                </div>
+                <div class="trio-cell">
+                  <span class="trio-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17"/><path d="M16 16l16 16M32 16L16 32"/></svg></span>
+                  <span class="trio-label">Outright false ones</span>
+                </div>
+              </div>
+            </figure>
+            <a class="panel-link" href="https://www.youtube.com/watch?v=mfNchIhXreM" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">Watch on YouTube</span><span class="sr-only"> (opens in a new tab)</span></a>
           </div>
-            <img class="panel-media" src="assets/tedx-still.jpg" alt="Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”." width="700" height="521" loading="lazy" decoding="async">
+            <figure class="panel-media is-video" data-video="mfNchIhXreM" data-video-title="“Dishonest Honesty is Honestly Dishonest” — TEDx Moreau Catholic High School">
+              <img class="media-img" src="assets/tedx-still.jpg" alt="Aiden Lee on the TEDx stage, hands open mid-sentence, in front of a graffiti-painted board tagged with “integrity”, “transform”, “understand” and “Honest”." width="700" height="521" loading="lazy" decoding="async">
+              <a class="video-play" href="https://www.youtube.com/watch?v=mfNchIhXreM" target="_blank" rel="noopener noreferrer">
+                <span class="video-play-mark" aria-hidden="true"></span>
+                <span class="video-play-label">Play the talk</span>
+              </a>
+            </figure>
         </article>
         <article class="panel" id="mr-moneys" aria-labelledby="h-mr-moneys">
           <div class="panel-say-col">
@@ -106,9 +135,32 @@
               </figcaption>
             </figure>
             </div>
+            <figure class="trio">
+              <figcaption class="trio-head">What the episodes cover</figcaption>
+              <div class="trio-row">
+                <a class="trio-cell is-link" href="https://www.youtube.com/watch?v=MR_bEnEioso" target="_blank" rel="noopener noreferrer">
+                  <span class="trio-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 5h20l18 18-20 20L5 25z"/><circle cx="15" cy="15" r="3.5"/></svg></span>
+                  <span class="trio-label">Brand</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+                <a class="trio-cell is-link" href="https://www.youtube.com/watch?v=j5_Iy_xqUKU" target="_blank" rel="noopener noreferrer">
+                  <span class="trio-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M5 18h9l17-9v30l-17-9H5z"/><path d="M13 27v11h8v-7"/><path d="M37 19a9 9 0 0 1 0 10"/></svg></span>
+                  <span class="trio-label">Marketing</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+                <a class="trio-cell is-link" href="https://www.youtube.com/watch?v=zgHiqqAtR6c" target="_blank" rel="noopener noreferrer">
+                  <span class="trio-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17"/><path d="M24 12v24"/><path d="M30 18.5c0-2.6-2.7-4.2-6-4.2s-6 1.6-6 4.2 2.7 3.7 6 4.6 6 2 6 4.6-2.7 4.2-6 4.2-6-1.6-6-4.2"/></svg></span>
+                  <span class="trio-label">Finance</span>
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </div>
+            </figure>
             <a class="panel-link" href="https://www.youtube.com/@Mr.MoneysBusinessAcademy" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">Watch the channel</span><span class="sr-only"> (opens in a new tab)</span></a>
           </div>
-            <img class="panel-media is-cutout" src="assets/mr-money.png" alt="Mr. Money, the series’ mascot: a smiling gold coin wearing a navy baseball cap with a yellow M." width="600" height="622" loading="lazy" decoding="async">
+            <figure class="panel-media is-cutout has-hover" style="--face: 600 / 622">
+              <img class="media-img" src="assets/mr-money.png" alt="Mr. Money, the series’ mascot: a smiling gold coin wearing a navy baseball cap with a yellow M." width="600" height="622" loading="lazy" decoding="async">
+              <img class="face-hover" src="assets/mr-money-glasses.png" alt="" aria-hidden="true" width="600" height="665" loading="lazy" decoding="async">
+            </figure>
         </article>
       </div>
     </div>

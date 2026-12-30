@@ -49,6 +49,18 @@ const ICONS = {
   drop: '<path d="M24 5l11 16a13 13 0 1 1-22 0z"/>',
   book: '<path d="M5 9h13a6 6 0 0 1 6 6v26a6 6 0 0 0-6-6H5z"/><path d="M43 9H30a6 6 0 0 0-6 6v26a6 6 0 0 1 6-6h13z"/>',
   people: '<circle cx="18" cy="16" r="8"/><path d="M4 42v-3a14 14 0 0 1 28 0v3"/><circle cx="36" cy="20" r="5"/><path d="M36 30a9 9 0 0 1 8 9"/>',
+  // The three kinds of dishonesty the TEDx talk took apart. A half-truth is
+  // the site's own counted square with half of it inked — the one piece of
+  // vocabulary this page already has for "some of a whole". The other two are
+  // what happens to a true thing: it gets pulled out of shape, or it is simply
+  // struck out.
+  half: '<rect x="7" y="10" width="34" height="28"/><path d="M24 10v28"/><rect x="7" y="10" width="17" height="28" fill="currentColor" stroke="none"/>',
+  stretch: '<rect x="5" y="17" width="12" height="14"/><path d="M21 24h20"/><path d="M34 17l7 7-7 7"/>',
+  cross: '<circle cx="24" cy="24" r="17"/><path d="M16 16l16 16M32 16L16 32"/>',
+  // What Mr. Money's episodes are about.
+  tag: '<path d="M5 5h20l18 18-20 20L5 25z"/><circle cx="15" cy="15" r="3.5"/>',
+  megaphone: '<path d="M5 18h9l17-9v30l-17-9H5z"/><path d="M13 27v11h8v-7"/><path d="M37 19a9 9 0 0 1 0 10"/>',
+  coin: '<circle cx="24" cy="24" r="17"/><path d="M24 12v24"/><path d="M30 18.5c0-2.6-2.7-4.2-6-4.2s-6 1.6-6 4.2 2.7 3.7 6 4.6 6 2 6 4.6-2.7 4.2-6 4.2-6-1.6-6-4.2"/>',
   // Hobbies
   trend: '<path d="M6 6v36h36"/><path d="M12 33l9-9 7 6 13-15"/><path d="M32 15h9v9"/>',
   dumbbell: '<path d="M7 18v12M13 13v22M35 13v22M41 18v12"/><path d="M13 24h22"/>',
@@ -365,6 +377,37 @@ ${c.moved ? `
             </figure>`;
 }
 
+/** Three named things, each with the icon for what it is.
+
+    The shape is borrowed from the pivot above it — a heading, then cells with
+    the same hairline border — because it is doing the pivot's job for a fact
+    that has three parts instead of two: it says what a talk or a channel was
+    actually about, in the space a sentence listing them would have taken, and
+    it stops the two rooms being nothing but a figure and a paragraph.
+
+    A cell with an `href` is a link out; one without is just a label. Both are
+    rendered as the same box so a row never reads as half-interactive. */
+function trioChart(c) {
+  const cells = c.items.map((it) => {
+    const inner = `
+                  <span class="trio-icon">${icon(it.icon)}</span>
+                  <span class="trio-label">${esc(it.label)}</span>`;
+    return it.href ? `
+                <a class="trio-cell is-link" href="${esc(it.href)}" target="_blank" rel="noopener noreferrer">${inner}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>` : `
+                <div class="trio-cell">${inner}
+                </div>`;
+  }).join('');
+
+  return `
+            <figure class="trio">
+              <figcaption class="trio-head">${esc(c.title)}</figcaption>
+              <div class="trio-row">${cells}
+              </div>
+            </figure>`;
+}
+
 /** Two bars, the second as many times the first as the fact says. */
 function multipleChart(c) {
   const bars = [{ w: 100 / c.times, label: c.before }, { w: 100, label: c.after }];
@@ -380,18 +423,28 @@ function multipleChart(c) {
                   <span class="mult-track"><span class="mult-bar" style="width:${b.w}%"></span></span>
                 </div>`).join('')}
               </div>
-              <p class="mult-note">${field(c.note)}</p>
+              <p class="mult-note">
+                <span class="mult-x">${esc(c.value)}</span>
+                <span class="mult-span">${esc(c.span)}</span>
+              </p>
             </figure>`;
 }
 
-const chart = (c) => {
-  if (!c) return '';
+const chartOne = (c) => {
   if (c.kind === 'pivot') return pivotChart(c);
   if (c.kind === 'multiple') return multipleChart(c);
+  if (c.kind === 'trio') return trioChart(c);
   if (c.kind === 'figure') return `
             <div class="panel-fig">${plate(c.proof)}
             </div>`;
   throw new Error(`sync: no chart of kind “${c.kind}”`);
+};
+
+/** A panel may draw more than one thing: Mr. Money's carries both the figure
+    its views add up to and the row of what the episodes are about. */
+const chart = (c) => {
+  if (!c) return '';
+  return (Array.isArray(c) ? c : [c]).map(chartOne).join('');
 };
 
 // ---------------------------------------------------------------------------
@@ -401,21 +454,103 @@ const chart = (c) => {
 // thing. With JS the panels take turns; without it they are simply all there,
 // which is why nothing is rendered hidden.
 // ---------------------------------------------------------------------------
+/** The index of a room, and — since 2026-12-29 — the thing that stays with you
+    down it.
+
+    It used to scroll away with everything else, which made the mark it carries
+    useless: the row was already gone by the time the second panel was being
+    read, so the last state a reader ever saw was the first pick lit. The row
+    is sticky now, so the mark is visible for the whole room and the jump to
+    any other panel is always one click away.
+
+    The sentinel above it is how the bar knows it is stuck: there is no CSS
+    selector for that state, so site.js watches this empty line leave the top
+    of the screen and marks the bar, which then tightens up and lays a ground
+    under itself so the panels do not run through it. With no JS the row is
+    still sticky and still works — it simply never tightens. */
 function picks(items, label) {
   return `
+      <div class="picks-sentinel" aria-hidden="true"></div>
+      <div class="picks-bar">
       <nav class="picks" aria-label="${esc(label)}">${items.map((it, i) => `
         <a class="pick" href="#${esc(it.id)}" id="pick-${esc(it.id)}" style="--n:${i}">
           <span class="pick-icon">${icon(it.icon)}</span>
           <span class="pick-name">${esc(it.name)}</span>${it.note ? `
           <span class="pick-note">${esc(it.note)}</span>` : ''}
         </a>`).join('')}
-      </nav>`;
+      </nav>
+      </div>`;
 }
 
-function media(m) {
+/** The blue mark of whoever a panel is about: TEDx, 180 Degrees, the Red
+    Cross, ACSI. Keyed to one colour by tools/logo.mjs, because four brand
+    palettes dropped into this room would be four arguments with its own.
+    It sits above the title the way a letterhead does, and it is `alt`-ed with
+    the organisation's name — so with images off the row still reads. */
+function panelMark(m) {
   if (!m) return '';
   return `
-            <img class="panel-media${m.cutout ? ' is-cutout' : ''}" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
+            <img class="panel-mark" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
+}
+
+/** Everything that can hang in a panel's second column.
+
+    Five shapes, all of them a `<figure class="panel-media">` so the grid rule
+    that gives a panel its second column only has to know one class:
+      • `shots`  — slides from one deck, overlapped rather than listed
+      • `video`  — a still that becomes the player on click (site.js)
+      • `hover`  — a drawn mascot with a second expression under the pointer
+      • `href`   — a screenshot of something real, linked to the real thing
+      • `caption`— an image that has to say what it is */
+function media(m) {
+  if (!m) return '';
+  const cls = `panel-media${m.cutout ? ' is-cutout' : ''}`;
+
+  if (m.kind === 'stack') {
+    // The alt describes both slides, so it rides on the first and the second
+    // is marked decorative: two images, one fact, one description.
+    return `
+            <figure class="${cls} is-stack">${m.shots.map((s, i) => `
+              <img class="stack-shot" style="--i:${i}" src="${esc(s.src)}" alt="${i === 0 ? esc(m.alt) : ''}" width="${s.width}" height="${s.height}" loading="lazy" decoding="async">`).join('')}
+            </figure>`;
+  }
+
+  const img = `<img class="media-img" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
+
+  if (m.video) {
+    // The control is a real link to YouTube, so it works with no JS at all;
+    // site.js intercepts the click and puts the player here instead. Nothing
+    // is fetched from YouTube until someone asks for it.
+    const watch = `https://www.youtube.com/watch?v=${m.video.id}`;
+    return `
+            <figure class="${cls} is-video" data-video="${esc(m.video.id)}" data-video-title="${esc(m.video.title)}">
+              ${img}
+              <a class="video-play" href="${esc(watch)}" target="_blank" rel="noopener noreferrer">
+                <span class="video-play-mark" aria-hidden="true"></span>
+                <span class="video-play-label">${esc(m.video.label)}</span>
+              </a>
+            </figure>`;
+  }
+
+  if (m.hover) {
+    // The second face is decoration: the alt above already describes the
+    // mascot, and a reader who cannot see the swap has lost nothing.
+    return `
+            <figure class="${cls} has-hover" style="--face: ${m.width} / ${m.height}">
+              ${img}
+              <img class="face-hover" src="${esc(m.hover.src)}" alt="" aria-hidden="true" width="${m.hover.width}" height="${m.hover.height}" loading="lazy" decoding="async">
+            </figure>`;
+  }
+
+  const inner = m.href
+    ? `<a class="media-link" href="${esc(m.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.hrefLabel)}">${img}<span class="sr-only"> (opens in a new tab)</span></a>`
+    : img;
+
+  return `
+            <figure class="${cls}">
+              ${inner}${m.caption ? `
+              <figcaption class="media-note">${field(m.caption)}</figcaption>` : ''}
+            </figure>`;
 }
 
 function renderProjects(c = content) {
@@ -430,7 +565,7 @@ ${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, name: w.shortTitle ?? w.tit
 
       <div class="panels">${c.work.map((w) => `
         <article class="panel" id="${esc(w.id)}" aria-labelledby="h-${esc(w.id)}">
-          <div class="panel-say-col">
+          <div class="panel-say-col">${panelMark(w.mark)}
             <h2 class="panel-title" id="h-${esc(w.id)}">${esc(w.title)}</h2>
             <p class="panel-meta"><span>${esc(w.context)}</span><span>${esc(w.dates)}</span></p>
             <p class="panel-say">${field(w.short)}</p>${chart(w.chart)}${w.link ? `
@@ -460,14 +595,15 @@ function renderExperience(c = content) {
       <h1 class="place-title">${esc(page.title)}</h1>
       <p class="place-lead">${field(page.lead)}</p>
 
-${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.org === e.role ? e.role : e.org })), 'Roles')}
+${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.shortOrg ?? (e.org === e.role ? e.role : e.org) })), 'Roles')}
 
       <div class="panels">${c.experience.map((e) => `
         <article class="panel" id="${esc(e.id)}" aria-labelledby="h-${esc(e.id)}">
-          <div class="panel-say-col">
+          <div class="panel-say-col">${panelMark(e.mark)}
             <h2 class="panel-title" id="h-${esc(e.id)}">${esc(e.role === e.org ? e.org : `${e.role}, ${e.org}`)}</h2>
-            <p class="panel-meta"><span>${esc(e.dates)}</span></p>
-            <p class="panel-say">${field(e.detail)}</p>${chart(e.chart)}
+            <p class="panel-meta"><span>${esc(e.dates)}</span>${e.tag ? `<span class="panel-tag">${field(e.tag)}</span>` : ''}</p>
+            <p class="panel-say">${field(e.detail)}</p>${chart(e.chart)}${e.link ? `
+            <a class="panel-link" href="${esc(e.link.href)}" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">${esc(e.link.label)}</span><span class="sr-only"> (opens in a new tab)</span></a>` : ''}
           </div>${media(e.media)}
         </article>`).join('')}
       </div>
@@ -504,8 +640,8 @@ function renderAbout(c = content) {
       <div class="panels">
         <article class="panel is-about" id="who">
           <div class="panel-say-col">
-            <p class="about-say">${field(about.paragraph)}</p>
-            <p class="about-closing">${field(about.closing)}</p>
+            <p class="about-say">${field(about.paragraph)}</p>${about.closing ? `
+            <p class="about-closing">${field(about.closing)}</p>` : ''}
             <p class="about-edu">${esc(meta.education.school)}, ${esc(meta.education.degree)}, class of ${esc(meta.education.classOf)}</p>${meta.resume ? `
             <a class="panel-link" href="${esc(meta.resume.src)}" download="${esc(meta.resume.as)}"><span class="panel-link-label">${esc(meta.resume.label)}</span><span class="resume-note">${esc(meta.resume.note)}</span></a>` : ''}
           </div>
@@ -552,8 +688,10 @@ function hobbiesBlock(c) {
               <p class="panel-say">${field(h.say)}</p>${h.list ? `
               <ul class="panel-list">${h.list.map((item) => `
                 <li><span class="list-name">${esc(item.name)}</span><span class="list-by">${esc(item.by)}</span></li>`).join('')}
-              </ul>` : ''}
-            </div>
+              </ul>` : ''}${h.file ? `
+              <a class="panel-link" href="${esc(h.file.src)}" download="${esc(h.file.as)}"><span class="panel-link-label">${esc(h.file.label)}</span><span class="resume-note">${esc(h.file.note)}</span></a>` : ''}
+            </div>${h.mark ? `
+            <img class="hobby-mark" src="${esc(h.mark.src)}" alt="${esc(h.mark.alt)}" width="${h.mark.width}" height="${h.mark.height}" loading="lazy" decoding="async">` : ''}
           </article>`).join('')}
         </div>
       </section>`;

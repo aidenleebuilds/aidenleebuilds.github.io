@@ -759,14 +759,84 @@ body.has-floats {
    content it indexes is right there underneath it. Every panel below is open:
    a pick is a jump down to one, and with JS the row marks the panel being
    read. Without JS they are the same anchors, unmarked. */
+/* The row stays with you down the room. It used to scroll away, which made its
+   mark pointless — by the second panel the row was gone, so the last state a
+   reader ever saw was the first pick lit, and it looked stuck there forever.
+   Sticky, it is an index that works for the whole scroll.
+
+   Nothing about the row changes size when it sticks. A bar that shrinks on
+   stick has to change its own height, and a sticky box still takes its space
+   in the flow, so every panel below it would jump at the moment it caught.
+   It gains a ground and a hairline and nothing else. */
+.picks-sentinel { height: 1px; margin-bottom: -1px; }
+.picks-bar {
+  position: sticky; top: 0; z-index: 30;
+  margin-top: clamp(1.5rem, 3.5vh, 2.25rem);
+}
+/* The ground runs the full width of the screen, not the width of the column:
+   a panel sliding under a bar that only covers the middle of the page would
+   show through on both sides. */
+.picks-bar::before {
+  content: '';
+  position: absolute; inset: -0.5rem 0;
+  left: 50%; width: 100vw; transform: translateX(-50%);
+  background: var(--board);
+  box-shadow: inset 0 -1px 0 0 var(--rule);
+  opacity: 0;
+  transition: opacity 180ms var(--ease);
+  z-index: -1;
+}
+.picks-bar.is-stuck::before { opacity: 1; }
+
 .picks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   gap: clamp(0.5rem, 1.4vw, 0.8rem);
-  margin-top: clamp(1.5rem, 3.5vh, 2.25rem);
+}
+
+/* A phone cannot hold five picks at their desktop width, and auto-fit would
+   wrap them into three rows — a sticky bar a third of the screen tall, which
+   is worse than no bar at all. One row of equal columns instead, however many
+   there are, with the notes dropped: it is an index, and the panel it points
+   at repeats every note anyway. The names are the short ones (`shortOrg`),
+   which is what makes a row of five fit 320px without scrolling it sideways. */
+@media (max-width: 48rem) {
+  .picks {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+  .pick { padding-inline: 0.15rem; }
+  .pick-note { display: none; }
+  .pick-name {
+    /* A column is about 62px wide on a 390px screen. At 0.6875rem the longest
+       short name — TUTORING — misses it by a hair and breaks mid-word. */
+    font-size: 0.625rem; letter-spacing: 0.02em;
+    /* At 200% text a column is about 70px and "Degrees" is wider than that.
+       A word that cannot fit has to break, or it pushes the whole page
+       sideways — which is the one thing a phone must never do.
+       break-word, not anywhere: `anywhere` also counts the break opportunity
+       when the browser works out how wide the box wants to be, which shrinks
+       it to one character and breaks names that would have fitted perfectly
+       well. This breaks a word only once it has actually run out of line —
+       which it only ever does if the box is stopped from growing to fit it,
+       hence the max-width: the pick is a centred grid item, and without a
+       ceiling it would simply widen past its own cell instead of wrapping. */
+    overflow-wrap: break-word;
+    /* A name that still will not fit breaks with a hyphen rather than mid-word
+       with nothing: "Wild-/life" reads as one word, "Wild/life" reads as two. */
+    hyphens: auto;
+    max-width: 100%;
+  }
 }
 .pick {
-  display: grid; justify-items: center; align-content: start; gap: 0.4rem;
+  /* minmax(0, 1fr) rather than the implicit auto track: an auto track is
+     max-content, so a name wider than the pick would stretch the track and
+     spill out of it rather than wrap, and nothing inside could cap itself
+     against a box that keeps growing. */
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  justify-items: center; align-content: start; gap: 0.4rem;
   padding: clamp(0.6rem, 1.6vw, 0.8rem) 0.6rem clamp(0.55rem, 1.4vw, 0.7rem);
   color: var(--ink); text-decoration: none;
   border: 1px solid var(--rule);
@@ -803,10 +873,17 @@ body.has-floats {
   padding-top: clamp(2.75rem, 7vh, 4.5rem);
   border-top: 1px solid var(--rule);
 }
-/* A jump from the picks lands the title clear of the top edge, not against it. */
-.panel { scroll-margin-top: clamp(1.25rem, 4vh, 2.5rem); }
+/* A jump from the picks lands the title clear of the top edge, not against it —
+   and, since the picks row became sticky, clear of the row as well, or every
+   jump would park the panel's own title underneath the bar that sent you
+   there. --picks-h is measured and set by site.js; with no script the row is
+   still sticky, so the fallback leaves room for it rather than none. */
+.panel { scroll-margin-top: calc(var(--picks-h, 5.5rem) + clamp(1.25rem, 4vh, 2.5rem)); }
 @media (min-width: 60rem) {
   .panel:has(.panel-media) { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); }
+  /* Consulting slides are dense: in the 19rem column they are a picture of a
+     slide rather than a slide. They take the full width under the text. */
+  .panel:has(.is-stack) { grid-template-columns: minmax(0, 1fr); }
 }
 .panel-title {
   margin: 0;
@@ -833,10 +910,128 @@ body.has-floats {
    on the page. The note says what lands in your Downloads folder before you
    ask for it. */
 .resume-note { margin-left: 0.6rem; color: var(--mute); font-size: 0.85rem; }
-.panel-media { border: 1px solid var(--rule); justify-self: start; }
+/* ---- The mark of whoever the panel is about -----------------------------
+   TEDx, 180 Degrees, the Red Cross, ACSI — all keyed to the one blue by
+   tools/logo.mjs, because four brand palettes dropped into this room would be
+   four arguments with the room's own. Sized by width with a ceiling on height,
+   so a wide wordmark and a stacked lockup both land at the same weight rather
+   than the same number of pixels. */
+.panel-mark {
+  width: clamp(5.5rem, 11vw, 7.5rem);
+  max-height: 4.5rem;
+  object-fit: contain; object-position: left center;
+  margin-bottom: clamp(0.75rem, 1.6vw, 1rem);
+}
+
+/* Work that has not announced itself yet. */
+.panel-tag {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: 0.6875rem; letter-spacing: 0.08em;
+  color: var(--blue); border: 1px solid var(--blue);
+  padding: 0.15em 0.5em; line-height: 1.3;
+}
+
+.panel-media { margin: 0; border: 1px solid var(--rule); justify-self: start; }
+/* No width here on purpose. The figure is shrink-to-fit (justify-self: start),
+   and a percentage width on its content contributes nothing to intrinsic
+   sizing — so `width: 100%` on this image collapses the whole figure to zero.
+   The global `img { max-width: 100% }` already keeps it inside its column. */
+.media-link { display: block; }
+.media-link:focus-visible { outline-offset: 3px; }
+/* An image that has to say what it is — a render of something not yet built. */
+.media-note {
+  padding: 0.5rem 0.7rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem; line-height: 1.35; color: var(--mute);
+}
 /* A real cutout, keyed by tools/cutout.mjs — no frame, nothing behind it. */
 .panel-media.is-cutout { border: 0; }
 .panel-fig { margin-top: clamp(1.5rem, 3vw, 2rem); }
+
+/* ---- The still that becomes the talk -------------------------------------
+   The control is a real link to YouTube until site.js takes the click, so with
+   no script it still goes somewhere. The overlay is dark enough to hold white
+   type over a photograph and lifts under the pointer, because the photograph
+   is the thing being offered. */
+.is-video { position: relative; }
+.video-play {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; justify-items: center; gap: 0.7rem;
+  color: var(--ink); text-decoration: none;
+  background: rgba(10, 11, 13, 0.42);
+  transition: background-color 220ms var(--ease);
+}
+.video-play:hover { background: rgba(10, 11, 13, 0.18); }
+.video-play-mark {
+  width: 3.25rem; height: 3.25rem;
+  border: 2px solid var(--ink);
+  display: grid; place-content: center;
+  transition: border-color 220ms var(--ease), transform 260ms var(--ease);
+}
+.video-play-mark::before {
+  content: '';
+  border-left: 0.9rem solid var(--ink);
+  border-block: 0.56rem solid transparent;
+  margin-left: 0.28rem;
+  transition: border-left-color 220ms var(--ease);
+}
+.video-play:hover .video-play-mark { border-color: var(--blue); transform: scale(1.06); }
+.video-play:hover .video-play-mark::before { border-left-color: var(--blue); }
+.video-play-label {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: 0.9375rem; letter-spacing: 0.07em;
+  text-shadow: 0 1px 10px rgba(10, 11, 13, 0.9);
+}
+/* What site.js puts in the figure's place once the still is clicked. */
+.video-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
+/* ---- A mascot with a second face ----------------------------------------
+   Mr. Money is drawn, not photographed, and the channel has several of him.
+   One swaps in under the pointer and leaves the moment it does. The box is
+   fixed to the resting face's own proportions so the swap cannot resize the
+   column; both faces are `contain`ed inside it. */
+/* An explicit width, because the two faces inside are positioned out of flow
+   and a shrink-to-fit figure around them would measure zero. */
+.has-hover { position: relative; aspect-ratio: var(--face); width: 100%; }
+.has-hover .media-img,
+.has-hover .face-hover {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: contain;
+  transition: opacity 170ms var(--ease);
+}
+.has-hover .face-hover { opacity: 0; }
+@media (hover: hover) {
+  .has-hover:hover .media-img { opacity: 0; }
+  .has-hover:hover .face-hover { opacity: 1; }
+}
+
+/* ---- Two slides from one deck -------------------------------------------
+   They are one piece of work and they make one point, so they overlap rather
+   than queue: the second sits over the first from the right and a little
+   lower, the way two printed pages land on a desk. Laid out side by side they
+   would cost the room twice the height to say the same thing. */
+.is-stack {
+  border: 0;
+  display: flex; align-items: flex-start;
+  width: 100%; max-width: 54rem; justify-self: stretch;
+}
+.stack-shot {
+  width: 56%;
+  border: 1px solid var(--rule);
+  background: var(--board);
+}
+.stack-shot:nth-child(2) {
+  position: relative; z-index: 1;
+  margin-left: -12%; margin-top: 7%;
+  box-shadow: -14px -10px 34px rgba(10, 11, 13, 0.75);
+}
+/* Side by side on a phone each slide is about 190px wide, which is not a
+   slide any more. They stack and overlap the other way instead. */
+@media (max-width: 48rem) {
+  .is-stack { flex-direction: column; align-items: stretch; }
+  .stack-shot { width: 86%; }
+  .stack-shot:nth-child(2) { margin-left: 14%; margin-top: -5%; }
+}
 
 /* ---- The pivot: the one bold moment -------------------------------------- */
 .pivot {
@@ -901,7 +1096,62 @@ body.has-floats {
   font-size: 0.8125rem; line-height: 1.25; color: var(--mute);
   max-width: 9rem; text-align: right; text-wrap: balance;
 }
-.mult-note { margin: 0.7rem 0 0; font-size: 0.875rem; color: var(--mute); }
+/* The multiple is the fact, so it is set as a figure rather than buried in a
+   sentence. "2×" carries at a glance; the span it happened over is pitched
+   between that and the prose, because four months is what makes the doubling
+   worth anything. */
+.mult-note {
+  margin: 0.9rem 0 0;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.1rem 0.6rem;
+}
+.mult-x {
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(2.75rem, 6.5vw, 4rem); line-height: 0.85;
+  letter-spacing: -0.02em; color: var(--ink);
+}
+.mult-span {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1rem, 1.9vw, 1.25rem); letter-spacing: 0.04em;
+  line-height: 1.2; color: var(--mute);
+}
+
+/* ---- The trio: a fact with three parts ----------------------------------
+   The pivot's shape, for the two rooms where the thing being described has
+   three named pieces — what a talk took apart, what a channel covers. Same
+   hairline cells, same heading above them. A cell with a link fills under the
+   pointer the way every other link on this site does; one without is the same
+   box, so a row never reads as half-interactive. */
+.trio { margin: clamp(1.5rem, 3vw, 2rem) 0 0; }
+.trio-head {
+  display: block; margin-bottom: 0.7rem;
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: 0.8125rem; letter-spacing: 0.09em; color: var(--mute);
+}
+.trio-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.4rem, 1.2vw, 0.7rem);
+}
+.trio-cell {
+  display: grid; justify-items: center; align-content: start; gap: 0.5rem;
+  padding: clamp(0.7rem, 1.6vw, 0.9rem) 0.5rem;
+  border: 1px solid var(--rule);
+  color: var(--ink); text-decoration: none;
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.trio-icon {
+  width: clamp(1.25rem, 2.2vw, 1.5rem); color: var(--blue);
+  transition: color 200ms var(--ease), transform 260ms var(--ease);
+}
+.trio-label {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(0.75rem, 1vw, 0.875rem); line-height: 1.1;
+  letter-spacing: 0.03em; text-align: center; text-wrap: balance;
+}
+.trio-cell.is-link:hover {
+  border-color: var(--blue); background-color: var(--blue); color: var(--board);
+}
+.trio-cell.is-link:hover .trio-icon { color: var(--board); transform: translateY(-2px); }
+.trio-cell.is-link:focus-visible { border-color: var(--blue); }
 
 /* ---- Figures and also ---------------------------------------------------- */
 .figures, .also, .words-block, .hobbies-block { margin-top: clamp(2.5rem, 6vh, 4rem); }
@@ -965,6 +1215,14 @@ body.has-floats {
 }
 .hobby-icon { width: clamp(1.25rem, 2.4vw, 1.5rem); flex: none; color: var(--blue); }
 .panel.is-hobby .panel-list { margin-top: 1rem; }
+/* The body that gave the award, beside the sentence that claims it. */
+.hobby-mark { width: clamp(6.5rem, 15vw, 9rem); height: auto; }
+@media (min-width: 48rem) {
+  .panel.is-hobby:has(.hobby-mark) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
 
 /* ---- Lists inside a panel ------------------------------------------------
    For the things that really are a list — four books, three kinds of music —
@@ -1055,4 +1313,15 @@ body.has-floats {
     transform: none !important;
     pointer-events: auto !important;
   }
+  /* The swaps still happen — a reader who asked for less motion still gets the
+     second face and the lit play button — they just happen at once instead of
+     fading, and nothing scales under the pointer. */
+  .has-hover .media-img,
+  .has-hover .face-hover,
+  .video-play,
+  .video-play-mark,
+  .video-play-mark::before,
+  .picks-bar::before { transition: none; }
+  .video-play:hover .video-play-mark { transform: none; }
+  .trio-cell.is-link:hover .trio-icon { transform: none; }
 }

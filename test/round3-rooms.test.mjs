@@ -287,10 +287,22 @@ test('every picture carries real alt text and stays inside its budget', async ()
   for (const page of ['projects.html', 'about.html']) {
     const { value } = await room(page, {
       script: `(() => [...document.images].map((i) => ({
-        src: new URL(i.src).pathname.slice(1), alt: i.alt })))()`,
+        src: new URL(i.src).pathname.slice(1), alt: i.alt,
+        // A brand mark is the one picture whose alt is SHORTER than a
+        // sentence and still right: "TEDx" is what it says, and padding that
+        // out to twenty characters would be describing a logo to someone who
+        // only needs to know whose it is.
+        mark: i.classList.contains('panel-mark') || i.classList.contains('hobby-mark'),
+        // A second drawing of something the page has already described —
+        // Mr. Money's hover face — is decoration, and the contract for
+        // decoration is an empty alt AND aria-hidden, together. Describing it
+        // again would make a screen reader announce the same mascot twice.
+        decorative: i.alt === '' && i.getAttribute('aria-hidden') === 'true' })))()`,
     });
     for (const img of value) {
-      assert.ok(img.alt && img.alt.length > 20, `${img.src} has no real alt text`);
+      if (img.decorative) continue;
+      const floor = img.mark ? 3 : 20;
+      assert.ok(img.alt && img.alt.length > floor, `${img.src} has no real alt text`);
       const { size } = await stat(join(ROOT, img.src));
       assert.ok(size <= 300 * 1024, `${img.src} is ${Math.round(size / 1024)}KB, over the 300KB budget`);
     }
