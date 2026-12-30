@@ -847,7 +847,8 @@ body.has-floats {
   color: var(--mute);
   transition: color 200ms var(--ease), transform 260ms var(--ease);
 }
-/* A real organisation's mark, standing where the hand-drawn icon stands.
+/* A real organisation's mark, standing where a hand-drawn icon stands — in a
+   pick inside a room, and in a counted figure on the front page.
 
    It is a MASK filled with currentColor, not an image. A pick speaks in three
    colours — mute at rest, blue on the panel being read, the board's own black
@@ -856,17 +857,27 @@ body.has-floats {
    icons beside it do, so the row reads as one row rather than as icons with
    a couple of brands dropped in.
 
-   Height matched to the icons, width from the logo's own ratio, capped at the
-   pick: TEDx is three and a half times as wide as it is tall and would
-   otherwise push a phone's column apart. */
-.pick-logo {
+   The height matches the icons and the width comes from the logo's own ratio,
+   but a wide wordmark is then held back by max-width. Matched on height
+   alone, TEDx is three and a half times as wide as anything next to it and
+   reads as the loudest thing in the row — so the cap is what actually sets a
+   wide mark's size, and it is set by eye against the drawn icons rather than
+   by arithmetic. A square mark like the Red Cross never reaches it. */
+.pick-icon.is-logo,
+.chip-icon.is-logo {
   width: auto;
-  height: clamp(1.375rem, 2.4vw, 1.625rem);
-  max-width: 100%;
   background-color: currentColor;
   -webkit-mask: var(--logo) center / contain no-repeat;
   mask: var(--logo) center / contain no-repeat;
+}
+.pick-icon.is-logo {
+  height: clamp(1.375rem, 2.4vw, 1.625rem);
+  max-width: min(100%, 3.5rem);
   transition: background-color 200ms var(--ease), transform 260ms var(--ease);
+}
+.chip-icon.is-logo {
+  height: clamp(1.5rem, 2.6vw, 1.875rem);
+  max-width: min(100%, 4rem);
 }
 
 .pick-name {

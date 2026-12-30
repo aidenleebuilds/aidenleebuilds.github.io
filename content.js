@@ -190,8 +190,12 @@ export const content = {
   // scanning the strip is actually trying to work out.
   proof: [
     { id: 'views', value: '25k+', chip: '25k+ views', icon: 'play', label: 'total views on Mr. Money’s Business Academy', note: '90+ subscribers' },
-    { id: 'audience', value: '350+', chip: '350+ in the audience', icon: 'mic', label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
-    { id: 'blood', value: '21', chip: '21 units of blood', icon: 'drop', label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
+    // These two counted facts belong to organisations a stranger already
+    // recognises, so the front page shows the real mark rather than a drawn
+    // stand-in — Aiden's steer on 2026-12-29. `icon` stays as the fallback
+    // for anywhere a logo cannot be drawn.
+    { id: 'audience', value: '350+', chip: '350+ in the audience', icon: 'mic', logo: { src: 'assets/mark-tedx.png', width: 300, height: 88 }, label: 'people in the audience at my TEDx talk', note: '100+ views on the official TEDx account' },
+    { id: 'blood', value: '21', chip: '21 units of blood', icon: 'drop', logo: { src: 'assets/mark-redcross.png', width: 220, height: 220 }, label: 'units of blood collected at a drive I organized', note: '4 units from LatinX donors, 3 from African American donors' },
     { id: 'students', value: '100+', chip: '100+ students trained', icon: 'people', label: 'students trained as Student Ambassador', note: '' },
   ],
 

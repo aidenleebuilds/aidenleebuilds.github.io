@@ -327,7 +327,7 @@ function renderHome(c = content) {
 
       <ul class="front-proof">${c.proof.map((f) => `
         <li class="chip">
-          <span class="chip-icon">${icon(f.icon)}</span>
+          ${mark(f, 'chip-icon')}
           <span class="chip-text">
             <span class="chip-value">${esc(f.value)}</span>
             <span class="chip-what">${esc(unitOf(f))}</span>
@@ -468,20 +468,21 @@ const chart = (c) => {
     of the screen and marks the bar, which then tightens up and lays a ground
     under itself so the panels do not run through it. With no JS the row is
     still sticky and still works — it simply never tightens. */
-/** What a pick wears above its name: the organisation's own mark where there
-    is one, and the hand-drawn icon everywhere else.
+/** What stands for a thing: the organisation's own mark where there is one,
+    and the hand-drawn icon everywhere else. Used by the picks row inside a
+    room and by the counted figures on the front page.
 
-    A logo is drawn as a MASK filled with currentColor, not as an image. The
-    picks already speak in one colour — mute at rest, blue when you are
-    reading that panel, and the board's own black when the pick fills solid
-    under the pointer — and a flat blue PNG would disappear entirely against
-    that last one. Masked, a real logo takes the same three colours as the
-    icons beside it and the row stays one row.
+    A logo is drawn as a MASK filled with currentColor, never as an image.
+    Both places speak in one colour at a time — a pick is mute at rest, blue
+    on the panel being read, and the board's own black when it fills solid
+    under the pointer; a chip is blue — and a flat blue PNG would disappear
+    entirely against that third one. Masked, a real logo takes whatever colour
+    the drawn icons beside it are taking, so a row stays one row.
 
-    `aria-hidden`, like the icons: the pick's name is right underneath it. */
-function pickMark(it) {
-  if (!it.logo) return `<span class="pick-icon">${icon(it.icon)}</span>`;
-  return `<span class="pick-icon pick-logo" aria-hidden="true"`
+    `aria-hidden`, like the icons: the name or the figure is right there. */
+function mark(it, cls) {
+  if (!it.logo) return `<span class="${cls}">${icon(it.icon)}</span>`;
+  return `<span class="${cls} is-logo" aria-hidden="true"`
     + ` style="--logo:url('${esc(it.logo.src)}');aspect-ratio:${it.logo.width}/${it.logo.height}"></span>`;
 }
 
@@ -491,7 +492,7 @@ function picks(items, label) {
       <div class="picks-bar">
       <nav class="picks" aria-label="${esc(label)}">${items.map((it, i) => `
         <a class="pick" href="#${esc(it.id)}" id="pick-${esc(it.id)}" style="--n:${i}">
-          ${pickMark(it)}
+          ${mark(it, 'pick-icon')}
           <span class="pick-name">${esc(it.name)}</span>${it.note ? `
           <span class="pick-note">${esc(it.note)}</span>` : ''}
         </a>`).join('')}

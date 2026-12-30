@@ -30,7 +30,7 @@ test('projects: one icon per project, named, with a real mark', async () => {
       href: a.getAttribute('href'),
       // Either the hand-drawn icon or, where the organisation has one, its
       // own mark — which is a masked element rather than an inline svg.
-      icon: !!a.querySelector('svg, .pick-logo'),
+      icon: !!a.querySelector('svg, .is-logo'),
       tag: a.tagName,
     })))()`,
   });
