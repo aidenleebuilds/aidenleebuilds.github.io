@@ -28,7 +28,9 @@ test('projects: one icon per project, named, with a real mark', async () => {
     script: `(() => [...document.querySelectorAll('.pick')].map((a) => ({
       name: a.querySelector('.pick-name').textContent.trim(),
       href: a.getAttribute('href'),
-      icon: !!a.querySelector('svg'),
+      // Either the hand-drawn icon or, where the organisation has one, its
+      // own mark — which is a masked element rather than an inline svg.
+      icon: !!a.querySelector('svg, .pick-logo'),
       tag: a.tagName,
     })))()`,
   });
@@ -292,7 +294,7 @@ test('every picture carries real alt text and stays inside its budget', async ()
         // sentence and still right: "TEDx" is what it says, and padding that
         // out to twenty characters would be describing a logo to someone who
         // only needs to know whose it is.
-        mark: i.classList.contains('panel-mark') || i.classList.contains('hobby-mark'),
+        mark: i.classList.contains('hobby-mark'),
         // A second drawing of something the page has already described —
         // Mr. Money's hover face — is decoration, and the contract for
         // decoration is an empty alt AND aria-hidden, together. Describing it

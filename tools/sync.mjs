@@ -468,29 +468,35 @@ const chart = (c) => {
     of the screen and marks the bar, which then tightens up and lays a ground
     under itself so the panels do not run through it. With no JS the row is
     still sticky and still works — it simply never tightens. */
+/** What a pick wears above its name: the organisation's own mark where there
+    is one, and the hand-drawn icon everywhere else.
+
+    A logo is drawn as a MASK filled with currentColor, not as an image. The
+    picks already speak in one colour — mute at rest, blue when you are
+    reading that panel, and the board's own black when the pick fills solid
+    under the pointer — and a flat blue PNG would disappear entirely against
+    that last one. Masked, a real logo takes the same three colours as the
+    icons beside it and the row stays one row.
+
+    `aria-hidden`, like the icons: the pick's name is right underneath it. */
+function pickMark(it) {
+  if (!it.logo) return `<span class="pick-icon">${icon(it.icon)}</span>`;
+  return `<span class="pick-icon pick-logo" aria-hidden="true"`
+    + ` style="--logo:url('${esc(it.logo.src)}');aspect-ratio:${it.logo.width}/${it.logo.height}"></span>`;
+}
+
 function picks(items, label) {
   return `
       <div class="picks-sentinel" aria-hidden="true"></div>
       <div class="picks-bar">
       <nav class="picks" aria-label="${esc(label)}">${items.map((it, i) => `
         <a class="pick" href="#${esc(it.id)}" id="pick-${esc(it.id)}" style="--n:${i}">
-          <span class="pick-icon">${icon(it.icon)}</span>
+          ${pickMark(it)}
           <span class="pick-name">${esc(it.name)}</span>${it.note ? `
           <span class="pick-note">${esc(it.note)}</span>` : ''}
         </a>`).join('')}
       </nav>
       </div>`;
-}
-
-/** The blue mark of whoever a panel is about: TEDx, 180 Degrees, the Red
-    Cross, ACSI. Keyed to one colour by tools/logo.mjs, because four brand
-    palettes dropped into this room would be four arguments with its own.
-    It sits above the title the way a letterhead does, and it is `alt`-ed with
-    the organisation's name — so with images off the row still reads. */
-function panelMark(m) {
-  if (!m) return '';
-  return `
-            <img class="panel-mark" src="${esc(m.src)}" alt="${esc(m.alt)}" width="${m.width}" height="${m.height}" loading="lazy" decoding="async">`;
 }
 
 /** Everything that can hang in a panel's second column.
@@ -561,11 +567,11 @@ function renderProjects(c = content) {
     <div class="wrap">
       <h1 class="place-title">${esc(page.title)}</h1>
       <p class="place-lead">${field(page.lead)}</p>
-${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, name: w.shortTitle ?? w.title, note: w.status })), 'Projects')}
+${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, logo: w.logo, name: w.shortTitle ?? w.title, note: w.status })), 'Projects')}
 
       <div class="panels">${c.work.map((w) => `
         <article class="panel" id="${esc(w.id)}" aria-labelledby="h-${esc(w.id)}">
-          <div class="panel-say-col">${panelMark(w.mark)}
+          <div class="panel-say-col">
             <h2 class="panel-title" id="h-${esc(w.id)}">${esc(w.title)}</h2>
             <p class="panel-meta"><span>${esc(w.context)}</span><span>${esc(w.dates)}</span></p>
             <p class="panel-say">${field(w.short)}</p>${chart(w.chart)}${w.link ? `
@@ -595,11 +601,11 @@ function renderExperience(c = content) {
       <h1 class="place-title">${esc(page.title)}</h1>
       <p class="place-lead">${field(page.lead)}</p>
 
-${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, name: e.shortOrg ?? (e.org === e.role ? e.role : e.org) })), 'Roles')}
+${picks(c.experience.map((e) => ({ id: e.id, icon: e.icon, logo: e.logo, name: e.shortOrg ?? (e.org === e.role ? e.role : e.org) })), 'Roles')}
 
       <div class="panels">${c.experience.map((e) => `
         <article class="panel" id="${esc(e.id)}" aria-labelledby="h-${esc(e.id)}">
-          <div class="panel-say-col">${panelMark(e.mark)}
+          <div class="panel-say-col">
             <h2 class="panel-title" id="h-${esc(e.id)}">${esc(e.role === e.org ? e.org : `${e.role}, ${e.org}`)}</h2>
             <p class="panel-meta"><span>${esc(e.dates)}</span>${e.tag ? `<span class="panel-tag">${field(e.tag)}</span>` : ''}</p>
             <p class="panel-say">${field(e.detail)}</p>${chart(e.chart)}${e.link ? `

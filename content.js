@@ -250,9 +250,12 @@ export const content = {
       // naming them here as well would say the same thing twice on one screen.
       short:
         'A talk on how often we tell fabricated truths without recognizing any of it as dishonesty.',
-      mark: {
+      // The real TEDx mark, standing in for the hand-drawn microphone on the
+      // picks row. Aiden's steer on 2026-12-29: a logo belongs in the index,
+      // where it is doing identification work, not over the panel's own title
+      // — which already says TEDx twice, in the context line and the heading.
+      logo: {
         src: 'assets/mark-tedx.png',
-        alt: 'TEDx',
         width: 300,
         height: 88,
       },
@@ -361,9 +364,8 @@ export const content = {
       dates: 'Oct. 2026 – present',
       icon: 'deck',
       detail: 'Mock consulting strategy for Duolingo to improve its math section.',
-      mark: {
+      logo: {
         src: 'assets/mark-180.png',
-        alt: '180 Degrees Consulting',
         width: 220,
         height: 153,
       },
@@ -412,9 +414,8 @@ export const content = {
       dates: 'Sep. 20, 2025',
       icon: 'drop',
       detail: 'A blood drive promoted by the Hayward City government.',
-      mark: {
+      logo: {
         src: 'assets/mark-redcross.png',
-        alt: 'American Red Cross',
         width: 220,
         height: 220,
       },
