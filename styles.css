@@ -1020,63 +1020,6 @@ body.has-floats {
   margin-top: 1.25rem; color: var(--ink); text-decoration: none;
 }
 .panel-link-label { border-bottom: 2px solid var(--blue); padding-bottom: 2px; }
-
-/* ---- The case behind a project ------------------------------------------
-   BRIEF.md has asked since round 1 for each project to be written the way a
-   consultant writes one, and PRODUCT.md calls that reasoning the whole
-   differentiator. All of it has been in content.js with nowhere to go, because
-   round 3's steer was that nothing may ask to be read before the page can be
-   used. Both hold here: folded, it is one line a reader in a hurry passes; open,
-   it is the entire case. A <details> and nothing else — it works with no script,
-   it is already a keyboard control, and it needs no height animation, which is
-   the thing that would have made it feel slow. */
-.reason {
-  margin-top: 1.5rem;
-  /* The mark and the gap beside it are named once, because the case below has
-     to hang from the same two numbers: its rule drops from the mark's own left
-     edge and its text starts where the summary's label starts. Guessed at
-     separately they were 12px out of step. */
-  --mark: 1.125rem;
-  --mark-gap: 0.6rem;
-}
-.reason-open {
-  display: inline-flex; align-items: center; gap: var(--mark-gap);
-  min-height: 44px;                      /* a real control on a phone */
-  color: var(--ink); cursor: pointer;
-  list-style: none;                      /* the UA triangle, in both dialects */
-  width: fit-content;
-}
-.reason-open::-webkit-details-marker { display: none; }
-.reason-mark {
-  width: var(--mark); flex: none; color: var(--blue);
-  transition: color 200ms var(--ease);
-}
-/* The upright goes and the same mark is a minus. */
-.reason[open] .reason-mark .mark-upright { opacity: 0; }
-.reason-open-label {
-  border-bottom: 2px solid var(--blue); padding-bottom: 2px;
-  font-size: 1.0625rem;
-}
-.reason-open:hover { color: var(--blue); }
-.reason-open:focus-visible {
-  outline: 2px solid var(--blue); outline-offset: 4px;
-}
-
-.reason-body {
-  display: grid; gap: 1.5rem;
-  margin-top: 1.25rem;
-  /* The case hangs off one rule, the way a quoted passage does, so an open
-     fold is visibly a layer under the panel rather than more of the panel —
-     and the rule drops from under the mark that opened it. */
-  padding-left: calc(var(--mark) + var(--mark-gap));
-  border-left: 1px solid var(--rule);
-}
-.reason-head {
-  margin: 0 0 0.4rem;
-  font-family: var(--display); font-weight: 800; text-transform: uppercase;
-  font-size: 0.8125rem; letter-spacing: 0.1em; color: var(--mute);
-}
-.reason-say { margin: 0; font-size: 1rem; line-height: 1.6; max-width: 58ch; }
 .panel-link:hover { color: var(--blue); }
 /* The resume sits under the education line as a secondary link, in the same
    underlined form as "Watch the channel" — email stays the one filled action

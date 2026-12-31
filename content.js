@@ -194,29 +194,6 @@ export const content = {
   headings: {
     also: 'Also building',
     hobbies: 'Hobbies',
-    // The case behind a project, folded away until it is asked for.
-    //
-    // BRIEF.md asks each project to be written consultant style — answer
-    // first, then the problem, the approach, how he thought about it, and the
-    // impact — and PRODUCT.md calls that reasoning the differentiator. All
-    // five have been in this file since round 1 with nowhere on the page to
-    // go. Round 3's steer was that nothing may ask to be read before the page
-    // can be used, which is why this is folded: a reader in a hurry passes one
-    // line, and a reader who wants the case gets the whole thing.
-    //
-    // `answer` is deliberately not among the parts. The panel already is the
-    // answer — the short line and the counted figure say it before anything
-    // else on the screen — and repeating it inside the fold would only make
-    // the second telling sound unsure.
-    reason: {
-      open: 'The thinking behind it',
-      parts: [
-        { key: 'problem', title: 'The problem' },
-        { key: 'approach', title: 'The approach' },
-        { key: 'thinking', title: 'How I thought about it' },
-        { key: 'impact', title: 'The impact' },
-      ],
-    },
   },
 
   // Four counted figures. `chip` is the short form the front page reads out,

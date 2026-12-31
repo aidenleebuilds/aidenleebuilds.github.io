@@ -112,39 +112,20 @@ test('projects: with JS off every panel is simply there', async () => {
 });
 
 test('the prose is one or two sentences per thing, not a wall', async () => {
-  // This guard is the dad's steer of 2026-12-26 made falsifiable: a panel may
-  // not ask to be read before it can be used.
-  //
-  // On 2026-12-30 it was narrowed, deliberately, from "the text a panel
-  // contains" to "the text a panel shows". A case folded into a shut <details>
-  // is one line of summary until a reader asks for it, so it is not the wall
-  // this exists to prevent. The narrowing is not a loophole: the exemption is
-  // conditional on the fold being shut, which is asserted here, and the limit
-  // on everything else is unchanged at 520 characters. A fold that shipped
-  // open would fail this test, not escape it.
   for (const page of ['projects.html', 'experience.html', 'about.html']) {
     const { value } = await room(page, {
-      script: `(() => [...document.querySelectorAll('.panel')].map((p) => {
-        const shown = p.cloneNode(true);
-        shown.querySelectorAll('details:not([open]) .reason-body')
-          .forEach((b) => b.remove());
-        return {
-          id: p.id,
-          say: (p.querySelector('.panel-say')?.textContent ?? '').trim(),
-          shown: shown.textContent.replace(/\\s+/g, ' ').trim().length,
-          openFolds: p.querySelectorAll('details[open]').length,
-          folds: p.querySelectorAll('details').length,
-        };
-      }))()`,
+      script: `(() => [...document.querySelectorAll('.panel')].map((p) => ({
+        id: p.id,
+        say: (p.querySelector('.panel-say')?.textContent ?? '').trim(),
+        all: p.textContent.replace(/\\s+/g, ' ').trim().length,
+      })))()`,
     });
     assert.ok(value.length > 0, `${page} has no panels`);
     for (const p of value) {
       assert.ok(sentences(p.say) <= 2,
         `${page} “${p.id}” says ${sentences(p.say)} sentences: ${p.say}`);
-      assert.equal(p.openFolds, 0,
-        `${page} “${p.id}” ships a fold already open, so its case is part of the wall`);
-      assert.ok(p.shown <= 520,
-        `${page} “${p.id}” shows ${p.shown} characters at rest — that is a wall again`);
+      assert.ok(p.all <= 520,
+        `${page} “${p.id}” carries ${p.all} characters — that is a wall again`);
     }
   }
 });

@@ -61,10 +61,6 @@ const ICONS = {
   tag: '<path d="M5 5h20l18 18-20 20L5 25z"/><circle cx="15" cy="15" r="3.5"/>',
   megaphone: '<path d="M5 18h9l17-9v30l-17-9H5z"/><path d="M13 27v11h8v-7"/><path d="M37 19a9 9 0 0 1 0 10"/>',
   coin: '<circle cx="24" cy="24" r="17"/><path d="M24 12v24"/><path d="M30 18.5c0-2.6-2.7-4.2-6-4.2s-6 1.6-6 4.2 2.7 3.7 6 4.6 6 2 6 4.6-2.7 4.2-6 4.2-6-1.6-6-4.2"/>',
-  // The fold on a project. Drawn as a plus whose upright is its own path, so
-  // the open state simply drops the upright and the same mark is a minus —
-  // one icon, two states, no second drawing to keep in step with the first.
-  plus: '<path d="M10 24h28"/><path class="mark-upright" d="M24 10v28"/>',
   // Hobbies
   trend: '<path d="M6 6v36h36"/><path d="M12 33l9-9 7 6 13-15"/><path d="M32 15h9v9"/>',
   dumbbell: '<path d="M7 18v12M13 13v22M35 13v22M41 18v12"/><path d="M13 24h22"/>',
@@ -486,34 +482,6 @@ function mark(it, cls) {
     + ` style="--logo:url('${esc(it.logo.src)}');aspect-ratio:${it.logo.width}/${it.logo.height}"></span>`;
 }
 
-/** The case behind a project, folded away until it is asked for.
-
-    This is the consultant-style writing BRIEF.md has asked for since round 1 —
-    the problem, the approach, how he thought about it, the impact — which has
-    been sitting in content.js with nowhere on the page to go. It is a <details>
-    and nothing else: it opens with no script, it is a real control for a
-    keyboard, and a reader in a hurry passes a single line without being asked
-    to read anything. The parts render in the order content.js lists them, and
-    a part with nothing written for it is simply not drawn. */
-function reason(item) {
-  const spec = content.headings.reason;
-  const parts = spec.parts.filter((p) => item[p.key]);
-  if (!parts.length) return '';
-  return `
-            <details class="reason">
-              <summary class="reason-open">
-                <span class="reason-mark" aria-hidden="true">${icon('plus')}</span>
-                <span class="reason-open-label">${esc(spec.open)}</span>
-              </summary>
-              <div class="reason-body">${parts.map((p) => `
-                <div class="reason-part">
-                  <h3 class="reason-head">${esc(p.title)}</h3>
-                  <p class="reason-say">${field(item[p.key])}</p>
-                </div>`).join('')}
-              </div>
-            </details>`;
-}
-
 /** One door on the hub. Written once because the front page and the 404 both
     lay out the same three, and a note that appeared on only one of them would
     be a difference nobody meant. `href` differs between the two: the 404 is
@@ -617,7 +585,7 @@ ${picks(c.work.map((w) => ({ id: w.id, icon: w.icon, logo: w.logo, name: w.short
           <div class="panel-say-col">
             <h2 class="panel-title" id="h-${esc(w.id)}">${esc(w.title)}</h2>
             <p class="panel-meta"><span>${esc(w.context)}</span><span>${esc(w.dates)}</span></p>
-            <p class="panel-say">${field(w.short)}</p>${chart(w.chart)}${reason(w)}${w.link ? `
+            <p class="panel-say">${field(w.short)}</p>${chart(w.chart)}${w.link ? `
             <a class="panel-link" href="${esc(w.link.href)}" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">${esc(w.link.label)}</span><span class="sr-only"> (opens in a new tab)</span></a>` : ''}
           </div>${media(w.media)}
         </article>`).join('')}
