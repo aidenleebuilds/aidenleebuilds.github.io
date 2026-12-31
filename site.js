@@ -118,6 +118,84 @@
   }
 })();
 
+// ---- The address, taken in one click --------------------------------------
+// content.js has said since round 3 why the address is printed under the
+// button: "a mailto: on a machine with no mail client set up does nothing at
+// all, silently — a reader on a locked-down work laptop has to be able to copy
+// it instead." That reader still had to drag-select it by hand. One press now
+// takes the whole thing.
+//
+// The control is built here rather than written into the page, so a reader
+// with no script is never handed a button that cannot do anything — they get
+// the same `user-select: all` paragraph they always did. And if the clipboard
+// is refused, which on a locked-down laptop is exactly the reader this is for,
+// it selects the address instead of claiming a copy that did not happen.
+(() => {
+  for (const note of document.querySelectorAll('.cta-note')) {
+    const address = note.textContent.trim();
+    if (!address) continue;
+
+    const text = document.createElement('span');
+    text.className = 'cta-copy-text';
+    text.textContent = address;
+
+    // The confirmation, drawn rather than written — in the same 48-unit
+    // geometry, 2.5-unit stroke and square ends as every other mark here. It
+    // carries no text, so the no-script page and this one still say exactly
+    // the same words, which is a rule the whole site is held to.
+    const tick = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    tick.setAttribute('class', 'icon cta-copy-tick');
+    tick.setAttribute('viewBox', '0 0 48 48');
+    tick.setAttribute('fill', 'none');
+    tick.setAttribute('stroke', 'currentColor');
+    tick.setAttribute('stroke-width', '2.5');
+    tick.setAttribute('stroke-linecap', 'square');
+    tick.setAttribute('stroke-linejoin', 'miter');
+    tick.setAttribute('aria-hidden', 'true');
+    tick.setAttribute('focusable', 'false');
+    const stroke = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    stroke.setAttribute('d', 'M8 25l11 11L40 15');
+    tick.append(stroke);
+
+    const copy = document.createElement('button');
+    copy.type = 'button';                 // never submit a form it may land in
+    copy.className = 'cta-copy';
+    copy.setAttribute('aria-label', `Copy email address ${address}`);
+    copy.append(tick, text);
+
+    const said = document.createElement('span');
+    said.className = 'cta-copy-said';
+    said.setAttribute('aria-live', 'polite');
+
+    note.replaceChildren(copy, said);
+
+    let timer;
+    copy.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        // Throws synchronously where navigator.clipboard does not exist at
+        // all, and rejects where it exists and is denied. Both land here.
+        await navigator.clipboard.writeText(address);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return;
+      }
+      copy.classList.add('is-copied');
+      said.textContent = 'Copied';
+      // Then hand the address back. A control stuck on "Copied" tells the next
+      // reader nothing, and announces nothing the next time it is pressed.
+      timer = setTimeout(() => {
+        copy.classList.remove('is-copied');
+        said.textContent = '';
+      }, 2000);
+    });
+  }
+})();
+
 // ---- The reveals ----------------------------------------------------------
 (() => {
   const still = !('IntersectionObserver' in window)

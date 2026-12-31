@@ -465,6 +465,13 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .door {
   display: grid;
   justify-items: center;
+  /* The three doors stretch to the tallest of them, and a note that takes two
+     lines on one phone-width door makes it the tallest. Without this the
+     surplus is shared out between every row, and the icons and labels of the
+     three doors drift onto different lines — the row reads as three slightly
+     different doors rather than three of the same. Hold the rows at their own
+     height and let the spare sit at the foot. */
+  align-content: start;
   gap: 0.9rem;
   padding: clamp(1.1rem, 3vw, 1.75rem) 0.5rem clamp(1rem, 2.5vw, 1.4rem);
   color: var(--ink);
@@ -489,12 +496,33 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   box-shadow: inset 0 -2px 0 0 transparent;
   transition: box-shadow 200ms var(--ease);
 }
+/* What is behind the door, in the same voice the picks inside a room use for
+   theirs. It carries no colour of its own and never moves: the label is what
+   a reader aims at, and a second line that competed with it would cost the
+   four seconds it was added to save. */
+.door-note {
+  font-size: clamp(0.6875rem, 0.95vw, 0.8125rem);
+  line-height: 1.25;
+  color: var(--mute);
+  text-align: center;
+  text-wrap: balance;
+  /* Exactly the label's own padding-bottom, taken back, so the note sits as
+     close to the label as the label sits to the icon. Without it the gap
+     below the label is the wider of the two and the note reads as a third
+     thing rather than part of the label. */
+  margin-top: -0.35rem;
+  transition: color 200ms var(--ease);
+}
+
 /* A door fills solid under the pointer. It used to tint to 7% blue, which on
    black is a change you have to look for — and a reader who is not sure a
    thing is a button does not press it. */
 .door:hover { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
 .door:hover .door-icon { color: var(--board); transform: translateY(-3px); }
 .door:hover .door-label { box-shadow: inset 0 -2px 0 0 var(--board); }
+/* --mute against black; on a solid blue fill it has to come back up or it
+   reads as a smudge. Same value the picks use, and AA on the fill. */
+.door:hover .door-note { color: rgba(10, 11, 13, 0.78); }
 .door:focus-visible { border-color: var(--blue); }
 
 /* ---- The two shortcuts that follow you down a room --------------------- */
@@ -596,10 +624,65 @@ body.has-floats {
   transform: translateY(-2px);
 }
 /* Not a link. It is here to be read and copied where a mailto: opens nothing,
-   so one click takes the whole address rather than half of it. */
+   so one click takes the whole address rather than half of it. With no script
+   that is literally what this does; with one, site.js puts a copy button in
+   its place and the select-all is the fallback behind it. */
 .cta-note {
   margin: 0; font-size: 0.8125rem; color: var(--mute);
   user-select: all; -webkit-user-select: all;
+}
+
+/* The second way to take the one action, and deliberately the quieter one:
+   the button above is the site's only solid fill, and a second filled control
+   seventy pixels under it would split the thing the whole page is for. This
+   stays the address, set as the address, until it is pressed. */
+.cta-copy {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  margin: 0;
+  /* Room for the tick on the left, and the same again on the right so the
+     address stays optically centred under the button while the tick is away.
+     The padding is measured FROM the tick rather than guessed at: the tick is
+     sized in rem and grows with the reader's text size, so a padding clamped
+     in vw stopped covering it and the tick sat on top of the address at 200%
+     text. One value, derived, and the two cannot drift apart again.
+     44px tall because it is a real control on a phone, and the address itself
+     may break — at 200% on a 390px screen it is most of the width, and this
+     one control would otherwise be what pushes the page sideways. */
+  --tick: 1.05rem;
+  padding: 0.3rem calc(var(--tick) + 0.55rem);
+  min-height: 44px;
+  max-width: 100%;
+  flex-wrap: wrap;
+  background: none; border: 0;
+  font: inherit; color: var(--mute); letter-spacing: inherit;
+  cursor: pointer;
+  user-select: text; -webkit-user-select: text;   /* the refused-clipboard path */
+  transition: color 200ms var(--ease);
+}
+.cta-copy-text { overflow-wrap: anywhere; }
+.cta-copy:hover { color: var(--ink); }
+.cta-copy:hover .cta-copy-text { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The confirmation says nothing. A word here would be the only word on the
+   site that exists only once a reader has done something — and the site is
+   drawn, not narrated, so this is the same 48-unit geometry as every other
+   mark. `visibility` rather than opacity: a thing hidden at opacity 0 is a
+   thing left mid-entrance, and under reduced motion that is exactly what it
+   would look like. */
+.cta-copy-tick {
+  position: absolute; left: 0.25rem;
+  width: var(--tick); height: var(--tick);
+  color: var(--blue);
+  visibility: hidden;
+}
+.cta-copy.is-copied { color: var(--blue); }
+.cta-copy.is-copied .cta-copy-tick { visibility: visible; }
+/* Announced, not shown: the visible confirmation is the word above. */
+.cta-copy-said {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
 }
 
 .reach { padding-block: clamp(1.5rem, 4vh, 2.5rem) clamp(1.75rem, 5vh, 3rem); }
@@ -1208,10 +1291,17 @@ body.has-floats {
      unfinished. */
   grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
 }
+/* Aiden, 2026-12-30: "dont make them look clickable (cuz in reality i got
+   nothing to say for those)". Every other bordered cell on this site — a door,
+   a pick, a home shortcut — fills blue and goes somewhere. These five go
+   nowhere, so they stop wearing the box that says they do, and they are given
+   no rule of their own either: a hairline over each one only drew the same
+   five cells in a lighter hand, a stride under the rule the heading already
+   carries. The row under one rule is five qualities. Five boxes were five
+   buttons that did not work. */
 .word {
   display: grid; justify-items: center; gap: 0.75rem;
-  padding: clamp(1rem, 2.5vw, 1.4rem) 0.5rem;
-  border: 1px solid var(--rule);
+  padding: 0 0.5rem;
 }
 .word-icon { width: clamp(1.75rem, 4vw, 2.25rem); color: var(--blue); }
 .word-name {

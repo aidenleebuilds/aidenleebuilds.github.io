@@ -76,10 +76,23 @@ export const content = {
     name: 'Aiden Lee',
     statements: ['Business solutions.', 'Real results.'],
     accent: 'Real results.',
+    // A door says what is behind it. It used to be an icon and a word, which
+    // told a reader nothing until they put a pointer on it — and the QR-code
+    // path PRODUCT.md calls primary has no pointer at all, so on a phone the
+    // hub was three identical rectangles and a guess. The note is the same
+    // second line the picks inside each room already carry, moved to the page
+    // where the choosing actually happens.
+    //
+    // Where a note counts something, the count is checked against the room it
+    // describes (test/round4-doors-and-address.test.mjs), so a fourth project
+    // cannot land while the front page still promises three.
     doors: [
-      { id: 'projects', label: 'Projects', href: 'projects.html', icon: 'stack' },
-      { id: 'experience', label: 'Experience', href: 'experience.html', icon: 'steps' },
-      { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait' },
+      { id: 'projects', label: 'Projects', href: 'projects.html', icon: 'stack',
+        note: 'Three things I built' },
+      { id: 'experience', label: 'Experience', href: 'experience.html', icon: 'steps',
+        note: 'Five roles' },
+      { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait',
+        note: 'Davis, class of 2030' },
     ],
     // PRODUCT.md gives the site one job: the visitor emails him. Until now the
     // only way to do it was an unlabelled envelope at the foot of the page, so

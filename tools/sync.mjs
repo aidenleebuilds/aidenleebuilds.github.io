@@ -311,11 +311,7 @@ function renderHome(c = content) {
           <span class="h1-line${accent}">${esc(line)}</span>`;
   }).join('');
 
-  const doors = home.doors.map((d, i) => `
-        <a class="door" href="${esc(d.href)}" style="--n:${i}">
-          <span class="door-icon">${icon(d.icon)}</span>
-          <span class="door-label">${esc(d.label)}</span>
-        </a>`).join('');
+  const doors = home.doors.map((d, i) => door(d, i, d.href)).join('');
 
   const body = `  <main id="main" class="front">
     <div class="wrap front-wrap">
@@ -484,6 +480,20 @@ function mark(it, cls) {
   if (!it.logo) return `<span class="${cls}">${icon(it.icon)}</span>`;
   return `<span class="${cls} is-logo" aria-hidden="true"`
     + ` style="--logo:url('${esc(it.logo.src)}');aspect-ratio:${it.logo.width}/${it.logo.height}"></span>`;
+}
+
+/** One door on the hub. Written once because the front page and the 404 both
+    lay out the same three, and a note that appeared on only one of them would
+    be a difference nobody meant. `href` differs between the two: the 404 is
+    served at paths that never existed, so it asks for everything from the
+    root. */
+function door(d, i, href) {
+  return `
+        <a class="door" href="${esc(href)}" style="--n:${i}">
+          <span class="door-icon">${icon(d.icon)}</span>
+          <span class="door-label">${esc(d.label)}</span>${d.note ? `
+          <span class="door-note">${esc(d.note)}</span>` : ''}
+        </a>`;
 }
 
 function picks(items, label) {
@@ -737,11 +747,7 @@ function renderHobbiesRedirect(c = content) {
     same one action, so a dead end costs a reader a glance instead of a visit. */
 function render404(c = content) {
   const nf = c.notFound;
-  const doors = c.home.doors.map((d, i) => `
-        <a class="door" href="/${esc(d.href)}" style="--n:${i}">
-          <span class="door-icon">${icon(d.icon)}</span>
-          <span class="door-label">${esc(d.label)}</span>
-        </a>`).join('');
+  const doors = c.home.doors.map((d, i) => door(d, i, `/${d.href}`)).join('');
 
   const body = `  <header class="topbar">
     <div class="wrap">
