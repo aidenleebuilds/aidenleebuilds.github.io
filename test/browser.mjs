@@ -96,7 +96,7 @@ async function launch() {
 export async function render(url, opts = {}) {
   const { js = true, width = 1440, height = 900, screenshot, fullPage = true,
           media = [], script, deviceScaleFactor = 1, fontSize, tab = 0,
-          probe, format = 'png', quality } = opts;
+          probe, format = 'png', quality, touch = false } = opts;
   const chrome = await launch();
   try {
     const browser = await open(chrome.wsUrl);
@@ -106,7 +106,17 @@ export async function render(url, opts = {}) {
     await page.send('Page.enable');
     await page.send('DOM.enable');
     await page.send('Emulation.setDeviceMetricsOverride',
-      { width, height, deviceScaleFactor, mobile: width < 600 });
+      { width, height, deviceScaleFactor, mobile: touch || width < 600 });
+    // A phone is not just a narrow window. Without this the page still reports
+    // a fine pointer that hovers, and anything gated on touch cannot be tested
+    // at all — `(hover: hover) and (pointer: fine)` is not a media feature the
+    // emulated-media call can override.
+    if (touch) {
+      await page.send('Emulation.setTouchEmulationEnabled',
+        { enabled: true, maxTouchPoints: 5 });
+      await page.send('Emulation.setEmitTouchEventsForMouse',
+        { enabled: true, configuration: 'mobile' }).catch(() => {});
+    }
     if (media.length) {
       await page.send('Emulation.setEmulatedMedia', { features: media });
     }

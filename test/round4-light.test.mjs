@@ -300,3 +300,34 @@ test('the light lies behind what it lights, and reaches the whole board', async 
   assert.ok(Math.abs(value.lampY - value.ctaMid) < 60,
     `the light stopped at ${value.lampY} with the pointer at ${value.ctaMid}`);
 });
+
+test('a phone gets none of it, and downloads none of it', async () => {
+  // The guard is `(hover: hover) and (pointer: fine)`, which is not something
+  // the emulated-media call can override — a narrow window still reports a
+  // mouse. This needs real touch emulation, so the harness takes `touch`.
+  const { value } = await render(`${server.origin}/index.html`, {
+    width: 390, height: 844, touch: true,
+    script: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      return {
+        hoverFine: matchMedia('(hover: hover) and (pointer: fine)').matches,
+        light: document.querySelectorAll('.lamp-field, .lamp-dust').length,
+        peek: document.querySelectorAll('.peek').length,
+        images: document.querySelectorAll('img').length,
+        lit: [...document.querySelectorAll('.front-name .ch')]
+          .filter((c) => Number(c.style.getPropertyValue('--lit') || 0) > 0).length,
+        doors: document.querySelectorAll('.door').length,
+        lampX: getComputedStyle(document.documentElement).getPropertyValue('--lamp-x'),
+      };
+    })()`,
+  });
+
+  assert.equal(value.hoverFine, false, 'the emulated phone still reports a mouse');
+  assert.equal(value.light, 0, 'a phone built the light it can never use');
+  assert.equal(value.peek, 0, 'a phone built the peek it can never open');
+  assert.equal(value.images, 0,
+    'a phone is downloading a picture for an effect it will never see');
+  assert.equal(value.lit, 0, 'the letters are lit on a phone');
+  assert.equal(value.lampX, '', 'a phone is running the light loop');
+  assert.equal(value.doors, 3, 'the phone lost its doors');
+});
