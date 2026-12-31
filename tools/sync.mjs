@@ -71,6 +71,22 @@ const ICONS = {
   pen: '<path d="M33 5l10 10L17 41 5 43l2-12z"/><path d="M27 11l10 10"/><path d="M7 31l10 10"/>',
 };
 
+// The size a door's peek is cut and shipped at. Twice the 270px it is drawn at,
+// so it stays sharp on a retina screen; tools/crop.mjs cuts to this.
+export const PEEK = { width: 540, height: 280, quality: 72 };
+
+/** A name split so each letter can answer the light on its own.
+
+    Split here rather than in site.js on purpose: this site is held to a test
+    that says script adds no words to a page, and letters spliced in by script
+    read as new ones against the no-script copy. Emitted with no whitespace
+    between the spans, so the element's text is still exactly the name. */
+function letters(text) {
+  return [...text].map((ch) => (ch === ' '
+    ? '<span class="ch-gap"> </span>'
+    : `<span class="ch">${esc(ch)}</span>`)).join('');
+}
+
 function icon(name, cls = 'icon') {
   const body = ICONS[name];
   if (!body) throw new Error(`sync: no icon named “${name}”`);
@@ -319,7 +335,7 @@ function renderHome(c = content) {
   const body = `  <main id="main" class="front">
     <div class="wrap front-wrap">
       <h1 class="front-h1">
-        <span class="front-name">${esc(home.name)}</span>
+        <span class="front-name">${letters(home.name)}</span>
         <span class="front-says">${says}
         </span>
       </h1>
@@ -490,9 +506,10 @@ function mark(it, cls) {
     be a difference nobody meant. `href` differs between the two: the 404 is
     served at paths that never existed, so it asks for everything from the
     root. */
-function door(d, i, href) {
+function door(d, i, href, { peek: showPeek = true } = {}) {
   return `
-        <a class="door" href="${esc(href)}" data-door="${esc(d.id)}" style="--n:${i}">
+        <a class="door" href="${esc(href)}" data-door="${esc(d.id)}" style="--n:${i}"${
+          showPeek && d.shot ? ` data-peek="${esc(d.shot.src)}" data-peek-alt="${esc(d.shot.alt)}"` : ''}>
           <span class="door-icon">${icon(d.icon)}</span>
           <span class="door-label">${esc(d.label)}</span>${d.note ? `
           <span class="door-note">${esc(d.note)}</span>` : ''}
@@ -750,7 +767,7 @@ function renderHobbiesRedirect(c = content) {
     same one action, so a dead end costs a reader a glance instead of a visit. */
 function render404(c = content) {
   const nf = c.notFound;
-  const doors = c.home.doors.map((d, i) => door(d, i, `/${d.href}`)).join('');
+  const doors = c.home.doors.map((d, i) => door(d, i, `/${d.href}`, { peek: false })).join('');
 
   const body = `  <header class="topbar">
     <div class="wrap">

@@ -196,6 +196,146 @@
   }
 })();
 
+// ---- The light on the board -----------------------------------------------
+// One light, and everything on the hub answers to the same one: the ground
+// shows its grain where it falls, the chalk of his name warms and glows, a
+// door's edge catches it on the side nearest the hand, and reaching for a door
+// lifts the room behind it.
+//
+// Three gates, all of them hard: a script, a fine pointer, and a reader who has
+// not asked for less motion. Nothing here is written into the page, so a phone
+// downloads none of it, a no-script reader gets the page untouched, and there
+// is nothing left at opacity 0 for anyone to find. The peek's picture is not
+// requested until a pointer or a focus ring actually arrives.
+(() => {
+  const stage = document.querySelector('.front');
+  if (!stage) return;                       // the hub only; a room is for reading
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const root = document.documentElement;
+  const doors = [...stage.querySelectorAll('.door')];
+  const chars = [...stage.querySelectorAll('.front-name .ch')];
+
+  // One field, clipped to the board, holding both layers of the light.
+  const field = document.createElement('div');
+  field.className = 'lamp-field';
+  const dust = document.createElement('div');
+  dust.className = 'lamp-dust';
+  field.append(dust);
+  stage.append(field);
+
+  // The peek. One element, reused by whichever door is being reached for — and
+  // built only where there is something to show. The 404 draws the same three
+  // doors but asks for no pictures (it is served at paths that never existed,
+  // so a relative one would point at a folder nobody has visited), and an <img>
+  // standing ready with no src is simply a broken image.
+  const peekable = doors.some((d) => d.dataset.peek);
+  let peek = null, shot = null;
+  if (peekable) {
+    peek = document.createElement('div');
+    peek.className = 'peek';
+    shot = document.createElement('img');
+    shot.decoding = 'async';
+    peek.append(shot);
+    stage.append(peek);
+  }
+
+  let open = null;
+  const place = () => {
+    if (!open || !peek) return;
+    const d = open.getBoundingClientRect();
+    const s = stage.getBoundingClientRect();
+    peek.style.left = `${d.left - s.left + d.width / 2}px`;
+    peek.style.top = `${d.top - s.top - 14}px`;
+  };
+  const show = (door) => {
+    if (!peek || !door.dataset.peek) return;
+    open = door;
+    if (shot.getAttribute('src') !== door.dataset.peek) {
+      shot.src = door.dataset.peek;                 // fetched on the first reach
+      shot.alt = door.dataset.peekAlt || '';
+    }
+    place();
+    peek.classList.add('is-on');
+  };
+  const hide = () => { peek?.classList.remove('is-on'); open = null; };
+
+  for (const door of doors) {
+    door.addEventListener('pointerenter', () => show(door));
+    door.addEventListener('pointerleave', hide);
+  }
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
+
+  // The lamp comes on over the middle of the board, then follows the hand.
+  const first = stage.getBoundingClientRect();
+  let mx = first.left + first.width / 2;
+  let my = first.top + Math.min(320, first.height / 3);
+  let gx = mx, gy = my, moved = false, radius = 150;
+
+  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; moved = true; },
+                   { passive: true });
+
+  // A keyboard reader gets the same page, not a stripped one: the light goes
+  // where focus goes, and the peek opens for it.
+  addEventListener('focusin', (e) => {
+    const el = e.target.closest('.door, .cta');
+    if (!el || !stage.contains(el)) return;
+    const b = el.getBoundingClientRect();
+    mx = b.left + b.width / 2;
+    my = b.top + b.height / 2;
+    if (el.classList.contains('door')) show(el);
+  });
+  addEventListener('focusout', (e) => { if (e.target.closest('.door')) hide(); });
+
+  const near = (x, y, b) => Math.hypot(x - (b.left + b.width / 2), y - (b.top + b.height / 2));
+
+  const frame = () => {
+    gx += (mx - gx) * 0.14;
+    gy += (my - gy) * 0.14;
+    const s = stage.getBoundingClientRect();
+    const lx = gx - s.left, ly = gy - s.top;
+
+    root.style.setProperty('--lamp-x', `${lx}px`);
+    root.style.setProperty('--lamp-y', `${ly}px`);
+    // the lamp opens over the first second, then holds
+    if (radius < 420) {
+      radius = Math.min(420, radius + (420 - radius) * 0.045 + 1.2);
+      root.style.setProperty('--lamp-r', `${radius.toFixed(1)}px`);
+    }
+
+    for (const c of chars) {
+      const b = c.getBoundingClientRect();
+      const d = near(gx, gy, b);
+      c.style.setProperty('--lit', d < 300 ? ((1 - d / 300) ** 1.6).toFixed(3) : '0');
+      // and the letters part as the hand passes under them
+      if (moved) {
+        const dx = mx - (b.left + b.width / 2);
+        const dy = my - (b.top + b.height / 2);
+        const dist = Math.hypot(dx, dy);
+        const lift = dist < 190 ? (1 - dist / 190) ** 2 : 0;
+        c.style.transform = lift
+          ? `translate3d(${(-dx / 190) * 7 * lift}px,${-14 * lift}px,0)` : '';
+      }
+    }
+
+    for (const door of doors) {
+      const b = door.getBoundingClientRect();
+      const d = near(gx, gy, b);
+      door.style.setProperty('--rim', d < 420 ? (1 - d / 420).toFixed(3) : '0');
+      door.style.setProperty('--rim-x', `${gx - b.left}px`);
+      door.style.setProperty('--rim-y', `${gy - b.top}px`);
+    }
+
+    requestAnimationFrame(frame);
+  };
+
+  root.classList.add('lamp-in');
+  requestAnimationFrame(frame);
+  setTimeout(() => root.classList.remove('lamp-in'), 1400);
+})();
+
 // ---- The reveals ----------------------------------------------------------
 (() => {
   const still = !('IntersectionObserver' in window)

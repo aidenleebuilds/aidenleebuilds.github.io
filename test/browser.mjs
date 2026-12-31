@@ -96,7 +96,7 @@ async function launch() {
 export async function render(url, opts = {}) {
   const { js = true, width = 1440, height = 900, screenshot, fullPage = true,
           media = [], script, deviceScaleFactor = 1, fontSize, tab = 0,
-          probe } = opts;
+          probe, format = 'png', quality } = opts;
   const chrome = await launch();
   try {
     const browser = await open(chrome.wsUrl);
@@ -158,8 +158,11 @@ export async function render(url, opts = {}) {
 
     let shot;
     if (screenshot) {
+      // webp for the shipped crops: the hub carries no pictures of its own, so
+      // the ones it gains have to be small enough not to be felt.
       const { data } = await page.send('Page.captureScreenshot',
-        { format: 'png', captureBeyondViewport: fullPage });
+        { format, captureBeyondViewport: fullPage,
+          ...(quality === undefined ? {} : { quality }) });
       const { writeFile } = await import('node:fs/promises');
       await writeFile(screenshot, Buffer.from(data, 'base64'));
       shot = screenshot;

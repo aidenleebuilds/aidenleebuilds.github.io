@@ -86,13 +86,33 @@ export const content = {
     // Where a note counts something, the count is checked against the room it
     // describes (test/round4-doors-and-address.test.mjs), so a fourth project
     // cannot land while the front page still promises three.
+    // `shot` is the peek: reaching for a door lifts a crop of the room behind it
+    // and pins it above the door until you leave. It was tried as a permanent
+    // picture inside each door on 2026-12-30 and taken out again — three bright
+    // rectangles on black read as a card grid and fought the type. Shown only
+    // to a reader who reaches, the same picture is a reward rather than clutter,
+    // and the hub stays exactly as quiet as Aiden's dad set it.
+    //
+    // `from` is the picture its room already ships, `src` the small crop cut
+    // from it by tools/crop.mjs, and `focus` the object-position that aims the
+    // cut. The crop is never requested until a pointer or a focus ring actually
+    // arrives, so the hub's own weight does not move.
     doors: [
       { id: 'projects', label: 'Projects', href: 'projects.html', icon: 'stack',
-        note: 'Three things I built' },
+        note: 'Three things I built',
+        shot: { from: 'assets/spoka-v1.png', src: 'assets/peek-projects.webp',
+                focus: 'center 34%',
+                alt: 'A practice word in Spoka: “A bird hid in the bush.”' } },
       { id: 'experience', label: 'Experience', href: 'experience.html', icon: 'steps',
-        note: 'Five roles' },
+        note: 'Five roles',
+        shot: { from: 'assets/duolingo1.png', src: 'assets/peek-experience.webp',
+                focus: 'center 22%',
+                alt: 'A slide from the Duolingo consulting deck.' } },
       { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait',
-        note: 'Davis, class of 2030' },
+        note: 'Davis, class of 2030',
+        shot: { from: 'assets/aiden-tedx.jpg', src: 'assets/peek-about.webp',
+                focus: 'center 14%',
+                alt: 'Aiden Lee mid-sentence on the TEDx stage.' } },
     ],
     // PRODUCT.md gives the site one job: the visitor emails him. Until now the
     // only way to do it was an unlabelled envelope at the foot of the page, so

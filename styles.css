@@ -383,6 +383,60 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .h1-line { display: block; }
 .h1-line.accent, .accent { color: var(--blue); }
 
+/* The board is what the light, and the peek above a door, are measured
+   against. Without this they resolve against the viewport instead, and the
+   peek lands wherever the page happens to start. */
+.front { position: relative; }
+
+/* ---- The light on the board ----------------------------------------------
+   The board had no light. Everything sat on one flat plane of #0A0B0D, which
+   is why it read austere rather than lit, and why the whole page felt the same
+   distance away. There is one light now and everything answers to the same
+   one: the ground shows its grain where the light falls, the chalk of his name
+   warms toward the blue and glows, and a door's edge catches it on the side
+   nearest the hand.
+
+   None of it exists without a script, a fine pointer and a reader who has not
+   asked for less motion — site.js builds the two layers only when all three
+   are true, so there is nothing to strand, nothing to hide and nothing for a
+   phone to download. Aiden picked it from a live prototype on 2026-12-30. */
+/* The light is painted on the field itself rather than carried by a big round
+   element inside it. An 820px circle hung half its own width off the side of a
+   390px board, and a clipped box still reports its geometry — the overflow
+   guard reads boxes, and it was right to. One element, no box to run off. */
+.lamp-field {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle var(--lamp-r, 420px) at var(--lamp-x, -999px) var(--lamp-y, -999px),
+    rgba(92, 140, 255, 0.17) 0%, rgba(92, 140, 255, 0.07) 36%, transparent 72%);
+}
+.lamp-dust {
+  position: absolute; pointer-events: none;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 150px 150px;
+  mix-blend-mode: screen;
+  /* the grain is only there where the light is */
+  -webkit-mask-image: radial-gradient(circle calc(var(--lamp-r, 420px) * 0.9) at var(--lamp-x, -999px) var(--lamp-y, -999px), #000 0%, transparent 72%);
+          mask-image: radial-gradient(circle calc(var(--lamp-r, 420px) * 0.9) at var(--lamp-x, -999px) var(--lamp-y, -999px), #000 0%, transparent 72%);
+}
+/* The lamp comes on once, on arrival: site.js opens --lamp-r over the first
+   second while this fades the field up, and then it is the reader's. */
+.lamp-in .lamp-field { animation: lamp-on 1100ms var(--ease) both; }
+@keyframes lamp-on { from { opacity: 0; } 55% { opacity: 1; } to { opacity: 1; } }
+
+/* The chalk catches it. --lit is set per letter by site.js. */
+.front-name .ch {
+  display: inline-block;
+  color: var(--ink);           /* never mixed down: chalk keeps its contrast */
+  text-shadow: 0 0 calc(var(--lit, 0) * 40px) rgba(92, 140, 255, calc(var(--lit, 0) * 0.6)),
+               0 0 calc(var(--lit, 0) * 14px) rgba(242, 244, 241, calc(var(--lit, 0) * 0.35));
+  transition: text-shadow 260ms var(--ease);
+  will-change: transform;
+}
+/* The space between his names is not a letter and must never be one: it keeps
+   the word break that a reader and a screen reader both rely on. */
+.front-name .ch-gap { display: inline; }
+
 /* ---- The four doors ------------------------------------------------------ */
 /* One quiet line of proof, so a reader who opens no door still leaves with the
    numbers. The drawings of these four live inside the rooms. */
@@ -463,6 +517,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 }
 
 .door {
+  position: relative;          /* the rim of light is drawn against this */
+  isolation: isolate;
   display: grid;
   justify-items: center;
   /* The three doors stretch to the tallest of them, and a note that takes two
@@ -513,6 +569,20 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   margin-top: -0.35rem;
   transition: color 200ms var(--ease);
 }
+
+/* A rim of light on the edge nearest the hand. It goes the moment the door
+   fills: a rim drawn over a solid blue face is mud, not light. */
+.door::before {
+  content: ''; position: absolute; inset: -1px; pointer-events: none; z-index: -1;
+  opacity: var(--rim, 0); transition: opacity 260ms var(--ease);
+  background: radial-gradient(260px circle at var(--rim-x, 50%) var(--rim-y, 50%),
+    rgba(92, 140, 255, 0.85) 0%, rgba(92, 140, 255, 0.25) 40%, transparent 72%);
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.door:is(:hover, :focus-visible)::before { opacity: 0; }
 
 /* A door fills solid under the pointer. It used to tint to 7% blue, which on
    black is a change you have to look for — and a reader who is not sure a
@@ -575,6 +645,31 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    reads as a smudge. Same value the picks use, and AA on the fill. */
 .door:is(:hover, :focus-visible) .door-note { color: rgba(10, 11, 13, 0.78); }
 .door:focus-visible { border-color: var(--blue); }
+
+/* ---- The peek: the room behind a door, while you reach for it -------------
+   Pinned above its own door. It does not follow the pointer and it does not
+   tilt — Aiden's steer on 2026-12-30, after a version that chased the cursor.
+   Built by site.js and never requested until a pointer or a focus ring
+   actually arrives, so the hub's own weight does not move. */
+.peek {
+  position: absolute; z-index: 40; pointer-events: none;
+  /* Centred until a door is actually reached for. Left at 0 it sat half its
+     own width off the side of the page and the board scrolled sideways. */
+  left: 50%; top: 0;
+  width: min(270px, calc(100vw - 2.5rem));
+  opacity: 0; transform: translate(-50%, -100%) scale(0.97);
+  transition: opacity 200ms var(--ease), transform 260ms var(--ease);
+  border: 1px solid var(--rule); background: var(--board);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+}
+.peek.is-on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+.peek img { display: block; width: 100%; height: auto; }
+.peek::after {
+  content: ''; position: absolute; left: 50%; bottom: -7px;
+  width: 12px; height: 12px; translate: -50% 0; rotate: 45deg;
+  background: var(--board);
+  border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+}
 
 /* ---- The two shortcuts that follow you down a room --------------------- */
 /* A room is one long scroll: the topbar leaves at the first screen and the one
@@ -1509,6 +1604,11 @@ body.has-floats {
   /* The doors keep their fill and their underline — the part that says "this
      is a door" — and drop the part that only moves. */
   .door-icon :is(rect, circle, path) { transform: none !important; }
+  /* The light is never built under reduced motion; these hold if it ever is. */
+  .lamp-field, .lamp-dust, .peek { display: none !important; }
+  .front-name .ch { color: var(--ink) !important; text-shadow: none !important;
+                    transform: none !important; }
+  .door::before { display: none; }
   :is(.door, .pick, .cta, .float, .home-link, .trio-cell.is-link, .reach-mark,
       .panel-link, .media-link, .video-play, .cta-copy, .intro-skip):active { transform: none; }
 }
