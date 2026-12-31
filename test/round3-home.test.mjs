@@ -236,10 +236,7 @@ test('three doors, labelled Aiden’s way, each one a real page', async () => {
     script: `(() => [...document.querySelectorAll('.door')].map((a) => ({
       label: a.querySelector('.door-label').textContent.trim(),
       href: a.getAttribute('href'),
-      // A door identifies its room at a glance. It was a drawn icon until
-      // 2026-12-30, when each door became a window onto the room's own work;
-      // either counts, nothing does not.
-      icon: !!a.querySelector('svg, img'),
+      icon: !!a.querySelector('svg'),
       tag: a.tagName,
       box: a.getBoundingClientRect().width,
     })))()`,
@@ -254,7 +251,7 @@ test('three doors, labelled Aiden’s way, each one a real page', async () => {
   for (const d of value) {
     assert.equal(d.tag, 'A', `“${d.label}” is a ${d.tag}, not a link`);
     assert.match(d.href, /\.html$/, `“${d.label}” points at ${d.href}, not a page`);
-    assert.ok(d.icon, `“${d.label}” shows neither a drawing nor a picture of its room`);
+    assert.ok(d.icon, `“${d.label}” has no icon`);
     assert.ok(d.box >= 44, `“${d.label}” is only ${Math.round(d.box)}px wide`);
   }
 });

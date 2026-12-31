@@ -28,27 +28,17 @@ after(() => server?.close());
 
 // Tab 1 is the skip link; the three doors follow it in order.
 const DOOR_TAB = { projects: 2, experience: 3, about: 4 };
-// The hub's doors became windows onto their rooms on 2026-12-30, so the drawn
-// icons — and the motion each one makes — now live on the 404, which is served
-// at paths that never existed and therefore keeps asking for nothing but the
-// stylesheet. The motion is the same rule; this is where it still has a door.
-const ICON_PAGE = '404.html';
-// The 404 carries a Home shortcut before its doors, so its walk is one longer.
-const ICON_TAB = { projects: 3, experience: 4, about: 5 };
 
-/** Every transform on the focused door's icon parts, in document order.
-    `fill` is read from the foot where there is one: a door with a window keeps
-    its picture uncovered and fills the strip the words sit on instead. */
+/** Every transform on the focused door's icon parts, in document order. */
 const ICON_PARTS = `(() => {
   const door = document.activeElement;
   if (!door || !door.classList.contains('door')) return { wrong: door?.className };
-  const filled = door.querySelector('.door-foot') ?? door;
   return {
     door: door.dataset.door,
     parts: [...door.querySelectorAll('.door-icon svg > *')]
       .map((el) => ({ tag: el.tagName, t: getComputedStyle(el).transform })),
     note: getComputedStyle(door.querySelector('.door-note')).color,
-    fill: getComputedStyle(filled).backgroundColor,
+    fill: getComputedStyle(door).backgroundColor,
   };
 })()`;
 
@@ -73,10 +63,12 @@ const over = (fg, bg) => {
 
 test('each door moves its own drawing, and no two move the same way', async () => {
   const seen = {};
-  for (const [name, tab] of Object.entries(ICON_TAB)) {
-    const { value } = await render(`${server.origin}/${ICON_PAGE}`, {
+  for (const [name, tab] of Object.entries(DOOR_TAB)) {
+    const { value } = await render(`${server.origin}/index.html`, {
       tab,
       script: `(async () => {
+        document.querySelector('.intro')?.remove();
+        document.documentElement.classList.remove('js-intro');
         await document.fonts.ready;
         await new Promise((r) => setTimeout(r, 420));   // let the move finish
         return ${ICON_PARTS};
@@ -183,85 +175,4 @@ test('a reader who asked for less motion gets the fill and none of the movement'
   assert.ok(lum(rgb(value.fill)) > 0.15,
     'under reduced motion the focused door stopped filling as well as moving');
   assert.equal(value.running, 0, 'something is still animating under reduced motion');
-});
-
-// ---- A door is a window onto its room -------------------------------------
-
-test('every door on the hub shows a picture of the room behind it', async () => {
-  const { value } = await render(`${server.origin}/index.html`, {
-    script: `(async () => {
-      await document.fonts.ready;
-      await Promise.all([...document.images].filter((i) => !i.complete)
-        .map((i) => i.decode().catch(() => {})));
-      return [...document.querySelectorAll('.door')].map((d) => {
-        const img = d.querySelector('.door-shot');
-        const foot = d.querySelector('.door-foot');
-        const w = d.querySelector('.door-window');
-        return {
-          door: d.dataset.door,
-          src: img?.getAttribute('src') ?? null,
-          alt: img?.getAttribute('alt') ?? null,
-          loaded: img ? img.naturalWidth > 0 : false,
-          natural: img ? [img.naturalWidth, img.naturalHeight] : null,
-          // The words must never be read off the photograph.
-          overlaps: !!(img && foot)
-            && w.getBoundingClientRect().bottom > foot.getBoundingClientRect().top + 1,
-          sized: img ? [img.getAttribute('width'), img.getAttribute('height')] : null,
-        };
-      });
-    })()`,
-  });
-
-  assert.equal(value.length, 3, `${value.length} doors on the hub`);
-  const alts = new Set();
-  for (const d of value) {
-    assert.ok(d.src, `the ${d.door} door shows no picture of its room`);
-    assert.ok(d.loaded,
-      `the ${d.door} door's picture (${d.src}) never loaded — the crop is missing or broken`);
-    assert.deepEqual(d.natural, [424, 220],
-      `${d.src} is ${d.natural?.join('x')}, not the shipped crop size`);
-    assert.ok(d.sized[0] && d.sized[1],
-      `${d.src} has no width/height on the tag, so the row jumps while it loads`);
-    assert.ok(d.alt && d.alt.length > 20,
-      `${d.src} has no real alt text — a screen reader gets nothing from the window`);
-    assert.ok(!d.overlaps,
-      `on the ${d.door} door the label sits over the photograph`);
-    alts.add(d.alt);
-  }
-  assert.equal(alts.size, 3, 'two doors describe the same picture');
-});
-
-test('the windows are small enough that a hub which had no pictures can carry three', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const { content } = await import('../content.js');
-  let total = 0;
-  for (const door of content.home.doors) {
-    if (!door.shot) continue;
-    const bytes = (await readFile(join(ROOT, door.shot.src))).byteLength;
-    total += bytes;
-    assert.ok(bytes < 24_000,
-      `${door.shot.src} is ${(bytes / 1024).toFixed(1)} KB — too heavy for a door`);
-  }
-  assert.ok(total < 48_000,
-    `the three windows come to ${(total / 1024).toFixed(1)} KB on the one page that `
-    + 'has to land in four seconds');
-});
-
-test('the 404 keeps its drawn doors, because it cannot count on reaching assets', async () => {
-  // GitHub Pages serves the 404 body at any path that never existed, so every
-  // relative URL on it is relative to a folder nobody has ever visited.
-  const { value } = await render(`${server.origin}/${ICON_PAGE}`, {
-    script: `(() => [...document.querySelectorAll('.door')].map((d) => ({
-      door: d.dataset.door,
-      icon: !!d.querySelector('.door-icon svg'),
-      shot: !!d.querySelector('.door-shot'),
-      href: d.getAttribute('href'),
-    })))()`,
-  });
-  assert.equal(value.length, 3, 'the 404 lost its doors');
-  for (const d of value) {
-    assert.ok(d.icon, `the 404's ${d.door} door has no drawing to fall back on`);
-    assert.ok(!d.shot, `the 404's ${d.door} door asks for a picture by a path it cannot resolve`);
-    assert.ok(d.href.startsWith('/'), `the 404's ${d.door} door links to ${d.href}, not the root`);
-  }
 });

@@ -456,58 +456,11 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    a third wider to fill a width chosen for one more of them. */
 .doors {
   margin: clamp(2rem, 5vh, 3.5rem) auto 0;
-  /* 44rem while a door was an icon and two words. A window needs room to be
-     read as a picture rather than a thumbnail, and the row now sits about as
-     wide as the proof strip above it instead of narrower than it. */
-  max-width: 60rem;
+  max-width: 44rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(1rem, 3vw, 2rem);
 }
-
-/* ---- A door is a window onto its room --------------------------------------
-   The hub carried no pictures at all: three bordered rectangles with a line
-   icon each, on a site whose rooms are full of real work. Each door shows a
-   crop of that work now — Spoka's own screen, a slide from the Duolingo deck,
-   him on the TEDx stage. No words were added; the plainest thing on the site
-   became the one that shows the most.
-   The picture sits above the label rather than behind it, so nothing is ever
-   read off a photograph, and the fill that says "this is a door" moves to the
-   foot where the words are instead of covering the picture it came for. */
-.door.has-window {
-  grid-template-rows: auto 1fr;
-  padding: 0;
-  gap: 0;
-  overflow: hidden;         /* the picture takes the door's own corners */
-  align-content: stretch;
-}
-.door-window {
-  display: block; width: 100%;
-  aspect-ratio: 424 / 220;
-  background: var(--sq-off);   /* something to look at before the crop lands */
-  overflow: hidden;
-}
-.door-shot {
-  display: block; width: 100%; height: 100%; object-fit: cover;
-  /* Quiet at rest so the chalk type still leads the page, and fully itself the
-     moment a door is wanted. Dimmed with a filter rather than opacity: the
-     picture is not half-arrived, it is turned down, and a resting opacity
-     below 1 is indistinguishable from an entrance that never finished — which
-     is exactly what the reduced-motion guard looks for, and rightly. */
-  filter: brightness(0.82) saturate(0.92);
-  transition: filter 240ms var(--ease), transform 420ms var(--ease);
-}
-.door:is(:hover, :focus-visible) .door-shot {
-  filter: none; transform: scale(1.03);
-}
-.door-foot {
-  display: grid; justify-items: center; align-content: start; gap: 0.5rem;
-  padding: clamp(0.8rem, 2vw, 1.05rem) 0.5rem clamp(0.75rem, 1.8vw, 1rem);
-  width: 100%;
-  transition: background-color 200ms var(--ease);
-}
-.door.has-window:is(:hover, :focus-visible) { background-color: transparent; }
-.door.has-window:is(:hover, :focus-visible) .door-foot { background-color: var(--blue); }
 
 .door {
   display: grid;
@@ -1556,9 +1509,6 @@ body.has-floats {
   /* The doors keep their fill and their underline — the part that says "this
      is a door" — and drop the part that only moves. */
   .door-icon :is(rect, circle, path) { transform: none !important; }
-  /* The picture still brightens — that is colour, not movement — but it does
-     not drift under the pointer. */
-  .door:is(:hover, :focus-visible) .door-shot { transform: none; }
   :is(.door, .pick, .cta, .float, .home-link, .trio-cell.is-link, .reach-mark,
       .panel-link, .media-link, .video-play, .cta-copy, .intro-skip):active { transform: none; }
 }

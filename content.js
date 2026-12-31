@@ -86,29 +86,13 @@ export const content = {
     // Where a note counts something, the count is checked against the room it
     // describes (test/round4-doors-and-address.test.mjs), so a fourth project
     // cannot land while the front page still promises three.
-    // Each door also shows a window onto the room behind it. The hub carried no
-    // images at all — three bordered rectangles with a line icon each, which is
-    // the plainest thing on the site and the one a recruiter looks at longest,
-    // while every room behind them was full of real work. `from` is the picture
-    // the room already ships, `src` the small crop cut from it by
-    // tools/crop.mjs, and `focus` the object-position that aims the cut.
-    // `icon` stays: it is what the 404 and any future fallback draw.
     doors: [
       { id: 'projects', label: 'Projects', href: 'projects.html', icon: 'stack',
-        note: 'Three things I built',
-        shot: { from: 'assets/spoka-v1.png', src: 'assets/door-projects.webp',
-                focus: 'center 34%',
-                alt: 'A practice word in Spoka, the speech tool: “A bird hid in the bush.”' } },
+        note: 'Three things I built' },
       { id: 'experience', label: 'Experience', href: 'experience.html', icon: 'steps',
-        note: 'Five roles',
-        shot: { from: 'assets/duolingo1.png', src: 'assets/door-experience.webp',
-                focus: 'center 22%',
-                alt: 'A slide from the Duolingo consulting deck, headed Situation, Finding, Recommendation.' } },
+        note: 'Five roles' },
       { id: 'about', label: 'About me', href: 'about.html', icon: 'portrait',
-        note: 'Davis, class of 2030',
-        shot: { from: 'assets/aiden-tedx.jpg', src: 'assets/door-about.webp',
-                focus: 'center 14%',
-                alt: 'Aiden Lee mid-sentence on the TEDx stage.' } },
+        note: 'Davis, class of 2030' },
     ],
     // PRODUCT.md gives the site one job: the visitor emails him. Until now the
     // only way to do it was an unlabelled envelope at the foot of the page, so

@@ -71,11 +71,6 @@ const ICONS = {
   pen: '<path d="M33 5l10 10L17 41 5 43l2-12z"/><path d="M27 11l10 10"/><path d="M7 31l10 10"/>',
 };
 
-// The size the door windows are cut and shipped at: twice the 212px a door is
-// drawn at on a 1440 screen, so it stays sharp on a retina phone without
-// carrying a photograph's worth of bytes. tools/crop.mjs cuts to this.
-export const CROP = { width: 424, height: 220, quality: 72 };
-
 function icon(name, cls = 'icon') {
   const body = ICONS[name];
   if (!body) throw new Error(`sync: no icon named “${name}”`);
@@ -495,21 +490,12 @@ function mark(it, cls) {
     be a difference nobody meant. `href` differs between the two: the 404 is
     served at paths that never existed, so it asks for everything from the
     root. */
-function door(d, i, href, { window: showWindow = true } = {}) {
-  // A door shows the room behind it. The crop is a real picture of real work
-  // (tools/crop.mjs), and it replaces the line icon rather than joining it —
-  // two identifiers on one door is one too many. Where there is no crop, or
-  // where the page cannot reach assets/ (the 404 is served at paths that never
-  // existed), the icon is still what gets drawn.
-  const shot = showWindow && d.shot;
+function door(d, i, href) {
   return `
-        <a class="door${shot ? ' has-window' : ''}" href="${esc(href)}" data-door="${esc(d.id)}" style="--n:${i}">${shot ? `
-          <span class="door-window"><img class="door-shot" src="${esc(d.shot.src)}" alt="${esc(d.shot.alt)}" width="${CROP.width}" height="${CROP.height}" decoding="async"></span>` : `
-          <span class="door-icon">${icon(d.icon)}</span>`}
-          <span class="door-foot">
-            <span class="door-label">${esc(d.label)}</span>${d.note ? `
-            <span class="door-note">${esc(d.note)}</span>` : ''}
-          </span>
+        <a class="door" href="${esc(href)}" data-door="${esc(d.id)}" style="--n:${i}">
+          <span class="door-icon">${icon(d.icon)}</span>
+          <span class="door-label">${esc(d.label)}</span>${d.note ? `
+          <span class="door-note">${esc(d.note)}</span>` : ''}
         </a>`;
 }
 
@@ -764,7 +750,7 @@ function renderHobbiesRedirect(c = content) {
     same one action, so a dead end costs a reader a glance instead of a visit. */
 function render404(c = content) {
   const nf = c.notFound;
-  const doors = c.home.doors.map((d, i) => door(d, i, `/${d.href}`, { window: false })).join('');
+  const doors = c.home.doors.map((d, i) => door(d, i, `/${d.href}`)).join('');
 
   const body = `  <header class="topbar">
     <div class="wrap">
