@@ -517,12 +517,63 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 /* A door fills solid under the pointer. It used to tint to 7% blue, which on
    black is a change you have to look for — and a reader who is not sure a
    thing is a button does not press it. */
-.door:hover { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
-.door:hover .door-icon { color: var(--board); transform: translateY(-3px); }
-.door:hover .door-label { box-shadow: inset 0 -2px 0 0 var(--board); }
+.door:hover, .door:focus-visible { border-color: var(--blue); background-color: var(--blue); color: var(--board); }
+.door:hover .door-icon, .door:focus-visible .door-icon { color: var(--board); }
+.door:hover .door-label, .door:focus-visible .door-label { box-shadow: inset 0 -2px 0 0 var(--board); }
+
+/* ---- A door answers in its own voice ------------------------------------
+   All three used to lift the same 3px, which is a thing that happens to a
+   door rather than something the door does. Each one moves its own drawing
+   instead: the two sheets of Projects fan apart, the three bars of Experience
+   step up in order, and the head on About lifts. Two pixels, 240ms, and the
+   same under a pointer or a focus ring, so a keyboard gets the reward too.
+   Nothing here is load-bearing: the label and the fill already say everything,
+   and this is only for the reader who happens to be looking. */
+.door-icon :is(rect, circle, path) { transition: transform 240ms var(--ease); }
+.door-icon rect:nth-of-type(2) { --d: 1; }
+.door-icon rect:nth-of-type(3) { --d: 2; }
+/* The stagger is on the way in only. Left on the rule above it staggered the
+   way out too, so the last bar sat 110ms before it started back and the icon
+   felt slow to let go of. */
+.door:is(:hover, :focus-visible) .door-icon :is(rect, circle, path) {
+  transition-delay: calc(var(--d, 0) * 55ms);
+}
+
+/* Projects: two sheets, drawn overlapping, pulled apart. */
+.door[data-door="projects"]:is(:hover, :focus-visible) .door-icon rect:nth-of-type(1) {
+  transform: translate(-2px, -2px);
+}
+.door[data-door="projects"]:is(:hover, :focus-visible) .door-icon rect:nth-of-type(2) {
+  transform: translate(2px, 2px);
+}
+/* Experience: a bar chart, so the bars grow — each from its own foot, in the
+   order they are read, which is the only motion this icon could honestly make. */
+.door[data-door="experience"] .door-icon rect {
+  transform-box: fill-box; transform-origin: bottom;
+}
+.door[data-door="experience"]:is(:hover, :focus-visible) .door-icon rect {
+  transform: scaleY(1.14);
+}
+/* About: the head comes up. */
+.door[data-door="about"]:is(:hover, :focus-visible) .door-icon circle {
+  transform: translateY(-2px);
+}
+
+/* ---- Everything presses ---------------------------------------------------
+   The site had exactly one :active rule. Every control answered a pointer
+   hovering over it and nothing answered the pointer actually going down, so
+   every click landed on something that felt painted on. A control settles by
+   a pixel under the press and comes back up — the smallest honest amount,
+   and the one piece of feedback a touch screen gets too, since it has no
+   hover to give. */
+:is(.door, .pick, .cta, .float, .home-link, .trio-cell.is-link, .reach-mark,
+    .panel-link, .media-link, .video-play, .cta-copy, .intro-skip):active {
+  transform: translateY(1px);
+}
+
 /* --mute against black; on a solid blue fill it has to come back up or it
    reads as a smudge. Same value the picks use, and AA on the fill. */
-.door:hover .door-note { color: rgba(10, 11, 13, 0.78); }
+.door:is(:hover, :focus-visible) .door-note { color: rgba(10, 11, 13, 0.78); }
 .door:focus-visible { border-color: var(--blue); }
 
 /* ---- The two shortcuts that follow you down a room --------------------- */
@@ -1455,4 +1506,9 @@ body.has-floats {
   .picks-bar::before { transition: none; }
   .video-play:hover .video-play-mark { transform: none; }
   .trio-cell.is-link:hover .trio-icon { transform: none; }
+  /* The doors keep their fill and their underline — the part that says "this
+     is a door" — and drop the part that only moves. */
+  .door-icon :is(rect, circle, path) { transform: none !important; }
+  :is(.door, .pick, .cta, .float, .home-link, .trio-cell.is-link, .reach-mark,
+      .panel-link, .media-link, .video-play, .cta-copy, .intro-skip):active { transform: none; }
 }

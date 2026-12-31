@@ -111,10 +111,14 @@ test('a note is readable on the door at rest and on the blue fill under the poin
                      size: parseFloat(getComputedStyle(note).fontSize) };
       // There is no way to force :hover from script, so read the authored rule
       // instead: whatever the sheet promises the note under a pointer.
+      // Match on what the rule is FOR, not on how it is spelled: the selector
+      // grew :focus-visible on 2026-12-30 and a literal match went stale.
       let hoverFg = null;
       for (const sheet of document.styleSheets) {
         for (const rule of sheet.cssRules ?? []) {
-          if (rule.selectorText && /\\.door:hover\\s+\\.door-note/.test(rule.selectorText)) {
+          const sel = rule.selectorText;
+          if (sel && sel.includes('.door-note') && sel.includes(':hover')
+              && rule.style.color) {
             hoverFg = rule.style.color;
           }
         }

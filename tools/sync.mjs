@@ -28,6 +28,9 @@ const field = (value) => isDraft(value)
 // ---------------------------------------------------------------------------
 const ICONS = {
   // Front page
+  // The three doors carry their parts in document order so each door can move
+  // its own way under a pointer: two sheets that fan, three bars that step up,
+  // a head that lifts. See "A door answers in its own voice" in styles.css.
   stack: '<rect x="6" y="6" width="27" height="27"/><rect x="15" y="15" width="27" height="27"/>',
   steps: '<path d="M4 43H44"/><rect x="7" y="31" width="9" height="10"/><rect x="20" y="22" width="9" height="19"/><rect x="33" y="11" width="9" height="30"/>',
   portrait: '<circle cx="24" cy="16" r="9"/><path d="M8 43l6-13h20l6 13"/>',
@@ -489,7 +492,7 @@ function mark(it, cls) {
     root. */
 function door(d, i, href) {
   return `
-        <a class="door" href="${esc(href)}" style="--n:${i}">
+        <a class="door" href="${esc(href)}" data-door="${esc(d.id)}" style="--n:${i}">
           <span class="door-icon">${icon(d.icon)}</span>
           <span class="door-label">${esc(d.label)}</span>${d.note ? `
           <span class="door-note">${esc(d.note)}</span>` : ''}
