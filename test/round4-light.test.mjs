@@ -262,3 +262,41 @@ test('the 404 draws the same doors and asks for no pictures', async () => {
   assert.equal(value.peek, 0, 'the 404 built a peek with nothing to put in it');
   assert.equal(value.broken, 0, 'the 404 has a broken image');
 });
+
+test('the light lies behind what it lights, and reaches the whole board', async () => {
+  // It shipped painting over the type: a positioned layer paints above the
+  // in-flow content beside it, so the grain and the glow lay on his name and
+  // the chalk went foggy grey exactly where the light was meant to make it
+  // shine. And clipped to <main> it cut off in a hard line above the button.
+  const { value } = await render(`${server.origin}/index.html`, {
+    script: `(async () => { ${SETTLE}
+      const field = document.querySelector('.lamp-field');
+      const cs = getComputedStyle(field);
+      const f = field.getBoundingClientRect();
+      const raised = ['.front-wrap', '.closer', '.reach'].map((sel) => {
+        const el = document.querySelector(sel);
+        const s = getComputedStyle(el);
+        return { sel, z: Number(s.zIndex), pos: s.position };
+      });
+      // the light must still be under the pointer when it is over the button
+      const cta = document.querySelector('.cta').getBoundingClientRect();
+      ${POINT('cta.left + cta.width / 2', 'cta.top + cta.height / 2')}
+      const y = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--lamp-y'));
+      return { position: cs.position, fieldZ: Number(cs.zIndex), raised,
+               covers: f.height >= innerHeight - 1 && f.width >= innerWidth - 1,
+               lampY: y, ctaMid: cta.top + cta.height / 2 };
+    })()`,
+  });
+
+  assert.equal(value.position, 'fixed',
+    'the light is tied to <main> again, so it dies below it');
+  assert.ok(value.covers, 'the light does not cover the board');
+  for (const r of value.raised) {
+    assert.equal(r.pos, 'relative', `${r.sel} is not positioned, so the light paints over it`);
+    assert.ok(r.z > value.fieldZ,
+      `${r.sel} sits at z ${r.z} against the light at ${value.fieldZ} — the chalk is under the grain`);
+  }
+  assert.ok(Math.abs(value.lampY - value.ctaMid) < 60,
+    `the light stopped at ${value.lampY} with the pointer at ${value.ctaMid}`);
+});

@@ -383,10 +383,15 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
 .h1-line { display: block; }
 .h1-line.accent, .accent { color: var(--blue); }
 
-/* The board is what the light, and the peek above a door, are measured
-   against. Without this they resolve against the viewport instead, and the
-   peek lands wherever the page happens to start. */
+/* The board is what the peek above a door is measured against. Without this it
+   resolves against the viewport instead and lands wherever the page starts. */
 .front { position: relative; }
+
+/* Everything on the hub stands above the light. A positioned layer paints over
+   the in-flow content beside it, so without this the grain and the glow lay
+   over his name instead of behind it — the chalk went foggy and grey exactly
+   where the light was supposed to be making it shine. */
+.page-home :is(.front-wrap, .closer, .reach) { position: relative; z-index: 1; }
 
 /* ---- The light on the board ----------------------------------------------
    The board had no light. Everything sat on one flat plane of #0A0B0D, which
@@ -405,7 +410,10 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    390px board, and a clipped box still reports its geometry — the overflow
    guard reads boxes, and it was right to. One element, no box to run off. */
 .lamp-field {
-  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  /* Fixed to the screen, not to <main>: the light belongs to the whole board,
+     and clipped to <main> it cut off in a hard line above the button and died
+     whenever the pointer went below it. */
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(circle var(--lamp-r, 420px) at var(--lamp-x, -999px) var(--lamp-y, -999px),
     rgba(92, 140, 255, 0.17) 0%, rgba(92, 140, 255, 0.07) 36%, transparent 72%);
 }

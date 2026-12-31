@@ -223,7 +223,7 @@
   const dust = document.createElement('div');
   dust.className = 'lamp-dust';
   field.append(dust);
-  stage.append(field);
+  document.body.append(field);     // the light is the screen's, not <main>'s
 
   // The peek. One element, reused by whichever door is being reached for — and
   // built only where there is something to show. The 404 draws the same three
@@ -294,11 +294,9 @@
   const frame = () => {
     gx += (mx - gx) * 0.14;
     gy += (my - gy) * 0.14;
-    const s = stage.getBoundingClientRect();
-    const lx = gx - s.left, ly = gy - s.top;
-
-    root.style.setProperty('--lamp-x', `${lx}px`);
-    root.style.setProperty('--lamp-y', `${ly}px`);
+    // the field is fixed to the screen, so these are plain client coordinates
+    root.style.setProperty('--lamp-x', `${gx}px`);
+    root.style.setProperty('--lamp-y', `${gy}px`);
     // the lamp opens over the first second, then holds
     if (radius < 420) {
       radius = Math.min(420, radius + (420 - radius) * 0.045 + 1.2);
