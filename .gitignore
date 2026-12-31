@@ -5,3 +5,4 @@ assets/source/
 .comps/
 # Impeccable working material: craft-bar references downloaded per session.
 .impeccable/reference/
+.crop-frame.html
