@@ -1250,6 +1250,17 @@ body.has-floats {
   font-size: clamp(0.75rem, 1vw, 0.875rem); line-height: 1.1;
   letter-spacing: 0.03em; text-align: center; text-wrap: balance;
 }
+/* Same rule as the guiding words, and for the same reason Aiden gave on
+   2026-12-30: the box is a promise that the thing goes somewhere. Projects
+   carries two of these rows that looked identical — "The three I took apart"
+   goes nowhere, "What the episodes cover" is three real episodes — so a
+   reader who met the first row first learned that the boxes do nothing and
+   had no reason to try the second. Only a cell that goes somewhere is drawn
+   as one now — and that is the whole signal, no underline added on top: a
+   door on the front page and a pick at the top of a room are both a box with
+   an icon and a label and nothing else, so a box here has to mean the same
+   thing rather than a second, louder thing. */
+.trio-cell:not(.is-link) { border: 0; padding-inline: 0; }
 .trio-cell.is-link:hover {
   border-color: var(--blue); background-color: var(--blue); color: var(--board);
 }
@@ -1376,12 +1387,22 @@ body.has-floats {
 }
 .pick  { animation: pick-in 520ms var(--ease) both calc(200ms + var(--n) * 70ms); }
 
-/* A bar grows from its own start, left to right. */
-.js-reveal [data-reveal] .mult-bar { transform: scaleX(0); }
-.js-reveal [data-reveal].is-in .mult-bar {
+/* A bar grows from its own start, left to right — which is the whole argument
+   the Bodit panel is making, so it has to be watched rather than found already
+   finished.
+   This was written when every panel sat inside a [data-reveal] section. On
+   2026-12-26 a room stopped being one panel at a time and the panels became
+   the revealed things themselves, so the selector stopped matching anything
+   and the bars have been painted flat ever since. Both are named now. */
+.js-reveal :is([data-reveal], .panel) .mult-bar { transform: scaleX(0); }
+.js-reveal :is([data-reveal], .panel).is-in .mult-bar {
   transform: none;
-  transition: transform 720ms var(--ease) calc(80ms + var(--i, 0) * 60ms);
+  transition: transform 720ms var(--ease) calc(80ms + var(--row, 0) * 160ms);
 }
+/* The second bar starts after the first has drawn: the panel says the number
+   doubled, and two bars growing together say nothing about which came after
+   which. */
+.mult-rows > .mult-row:nth-child(2) .mult-bar { --row: 1; }
 
 /* Sections below the fold ink in as they are reached. */
 .js-reveal [data-reveal] {
@@ -1417,7 +1438,7 @@ body.has-floats {
 @media (prefers-reduced-motion: reduce) {
   .js-reveal [data-reveal],
   .js-reveal [data-reveal] [data-stagger] > *,
-  .js-reveal [data-reveal] .mult-bar,
+  .js-reveal :is([data-reveal], .panel) .mult-bar,
   .js-reveal [data-reveal] .plate-mark .sq {
     opacity: 1 !important;
     transform: none !important;
