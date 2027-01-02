@@ -216,6 +216,17 @@ export const content = {
     hobbies: 'Hobbies',
   },
 
+  // The motion switch. Its words are here rather than in site.js because a
+  // test holds this site to "script adds no words to the page" — the button
+  // ships in the markup, hidden, and site.js only reveals and wires it.
+  // `on` is what it says while motion is running, `off` once it is down.
+  motion: {
+    on: 'Reduce motion',
+    off: 'Motion off',
+    labelOn: 'Reduce motion on this site',
+    labelOff: 'Motion reduced. Turn motion back on',
+  },
+
   // Four counted figures. `chip` is the short form the front page reads out,
   // and it is always the value followed by its unit, so the strip can split it
   // and set the number large without a second copy of the words to keep in

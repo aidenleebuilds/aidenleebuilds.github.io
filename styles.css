@@ -26,13 +26,17 @@
 }
 
 :root {
-  --board:  #0A0B0D;   /* the board with the lights off */
+  --board:  #17294A;   /* the board, lit and cool — not a black page */
+  /* The hook opens on black and hands off to the blue. It kept following
+     --board when the board turned, which put four words on a lit ground
+     before there was anything lit to be on. */
+  --hook:   #0A0B0D;
   --ink:    #F2F4F1;   /* chalk — now the type, not the ground */
   --blue:   #5C8CFF;   /* the one structural colour, lifted to carry on black */
   --blue-d: #1E3A8A;   /* the same blue with the lights off, for quiet fills */
-  --mute:   #969DA8;
-  --rule:   #2F333B;
-  --sq-off: #343840;
+  --mute:   #A3AAB6;
+  --rule:   #36455E;
+  --sq-off: #3E4E68;
 
   --display: 'Big Shoulders Display', 'Arial Narrow', ui-sans-serif, sans-serif;
   --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -41,6 +45,13 @@
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --sq: 10px;
   --sq-gap: 3px;
+
+  /* The tooth of the board. Desaturated on purpose — feTurbulence makes
+     colour noise, and colour noise on a black ground reads as a broken JPEG
+     rather than as a surface. The opacity is baked into the rect so the grain
+     can ride in a background layer and needs no element of its own. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.055'/%3E%3C/svg%3E");
+
 
   /* The hook. The ring turns a quarter per step and never stops dead: it
      creeps while a word is up and whips between, so a step is one word's
@@ -116,7 +127,42 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--board);
+  /* ---- The board's surface and its light -------------------------------
+     The board used to exist only on the front page. The grain that makes it
+     read as a surface rather than a colour was masked to the inside of a lamp
+     that followed the pointer, and that lamp was built on the hub alone —
+     behind every door it was flat #0A0B0D for three thousand pixels of
+     reading. Aiden took the moving lamp out on 2027-01-01 ("stupid and
+     distracting") and kept this: one standing light, every page.
+
+     Both layers are painted into the ground itself rather than carried by an
+     element, so there is nothing for a script to build, nothing to strand,
+     nothing for a phone to skip, and it is the same board under reduced
+     motion and with no script at all.
+
+     The light is pinned to the screen, so it is still there at the bottom of a
+     long room instead of having scrolled away: a board is lit, it is not lit
+     once on arrival. The grain tiles and scrolls with the document instead —
+     the tooth belongs to the board and should travel with it, and a second
+     fixed layer would cost a repaint per frame on mobile Safari.
+
+     Every stop is the same blue at a falling alpha, never the `transparent`
+     keyword: `transparent` is transparent BLACK, so a gradient running into it
+     interpolates through black and lays a dark band across the page exactly
+     where the light is supposed to be dying out. */
+  background-color: var(--board);
+  background-image:
+    /* the lamp overhead */
+    radial-gradient(ellipse 120% 100% at 50% 0,
+      rgba(143, 192, 255, 0.20) 0%, rgba(143, 192, 255, 0.08) 38%,
+      rgba(143, 192, 255, 0.025) 64%, rgba(143, 192, 255, 0) 100%),
+    var(--grain);
+  background-size: 100% 52rem, 150px 150px;
+  background-position: 50% 0, 0 0;
+  background-repeat: no-repeat, repeat;
+  /* The lamp and the waves belong to the room and hold still against the
+     screen. The tooth belongs to the board, so it travels with the page. */
+  background-attachment: fixed, scroll;
   color: var(--ink);
   font-family: var(--sans);
   font-size: 1rem;
@@ -184,7 +230,7 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   inset: 0;
   z-index: 50;
   place-items: center;
-  background: var(--board);
+  background: var(--hook);
   overflow: hidden;           /* the ring is clipped at the edges, not scrolled */
   /* Close enough that the ring reads as a solid turning thing rather than as
      four cards on a flat plane. */
@@ -393,52 +439,16 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    where the light was supposed to be making it shine. */
 .page-home :is(.front-wrap, .closer, .reach) { position: relative; z-index: 1; }
 
-/* ---- The light on the board ----------------------------------------------
-   The board had no light. Everything sat on one flat plane of #0A0B0D, which
-   is why it read austere rather than lit, and why the whole page felt the same
-   distance away. There is one light now and everything answers to the same
-   one: the ground shows its grain where the light falls, the chalk of his name
-   warms toward the blue and glows, and a door's edge catches it on the side
-   nearest the hand.
-
-   None of it exists without a script, a fine pointer and a reader who has not
-   asked for less motion — site.js builds the two layers only when all three
-   are true, so there is nothing to strand, nothing to hide and nothing for a
-   phone to download. Aiden picked it from a live prototype on 2026-12-30. */
-/* The light is painted on the field itself rather than carried by a big round
-   element inside it. An 820px circle hung half its own width off the side of a
-   390px board, and a clipped box still reports its geometry — the overflow
-   guard reads boxes, and it was right to. One element, no box to run off. */
-.lamp-field {
-  /* Fixed to the screen, not to <main>: the light belongs to the whole board,
-     and clipped to <main> it cut off in a hard line above the button and died
-     whenever the pointer went below it. */
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(circle var(--lamp-r, 420px) at var(--lamp-x, -999px) var(--lamp-y, -999px),
-    rgba(92, 140, 255, 0.17) 0%, rgba(92, 140, 255, 0.07) 36%, transparent 72%);
-}
-.lamp-dust {
-  position: absolute; pointer-events: none;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 150px 150px;
-  mix-blend-mode: screen;
-  /* the grain is only there where the light is */
-  -webkit-mask-image: radial-gradient(circle calc(var(--lamp-r, 420px) * 0.9) at var(--lamp-x, -999px) var(--lamp-y, -999px), #000 0%, transparent 72%);
-          mask-image: radial-gradient(circle calc(var(--lamp-r, 420px) * 0.9) at var(--lamp-x, -999px) var(--lamp-y, -999px), #000 0%, transparent 72%);
-}
-/* The lamp comes on once, on arrival: site.js opens --lamp-r over the first
-   second while this fades the field up, and then it is the reader's. */
-.lamp-in .lamp-field { animation: lamp-on 1100ms var(--ease) both; }
-@keyframes lamp-on { from { opacity: 0; } 55% { opacity: 1; } to { opacity: 1; } }
-
-/* The chalk catches it. --lit is set per letter by site.js. */
+/* ---- The chalk ----------------------------------------------------------
+   The board used to carry a lamp that followed the pointer: the ground showed
+   its grain where the light fell, the name glowed, and a door's edge caught it
+   on the side nearest the hand. Aiden took it out on 2027-01-01 — "the moving
+   light is stupid and distracting" — and kept the standing light instead, on
+   the body, on every page, pinned to the screen. A board is lit; it does not
+   follow you around the room. */
 .front-name .ch {
   display: inline-block;
   color: var(--ink);           /* never mixed down: chalk keeps its contrast */
-  text-shadow: 0 0 calc(var(--lit, 0) * 40px) rgba(92, 140, 255, calc(var(--lit, 0) * 0.6)),
-               0 0 calc(var(--lit, 0) * 14px) rgba(242, 244, 241, calc(var(--lit, 0) * 0.35));
-  transition: text-shadow 260ms var(--ease);
   will-change: transform;
 }
 /* The space between his names is not a letter and must never be one: it keeps
@@ -578,19 +588,6 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
   transition: color 200ms var(--ease);
 }
 
-/* A rim of light on the edge nearest the hand. It goes the moment the door
-   fills: a rim drawn over a solid blue face is mud, not light. */
-.door::before {
-  content: ''; position: absolute; inset: -1px; pointer-events: none; z-index: -1;
-  opacity: var(--rim, 0); transition: opacity 260ms var(--ease);
-  background: radial-gradient(260px circle at var(--rim-x, 50%) var(--rim-y, 50%),
-    rgba(92, 140, 255, 0.85) 0%, rgba(92, 140, 255, 0.25) 40%, transparent 72%);
-  padding: 1px;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-}
-.door:is(:hover, :focus-visible)::before { opacity: 0; }
 
 /* A door fills solid under the pointer. It used to tint to 7% blue, which on
    black is a change you have to look for — and a reader who is not sure a
@@ -645,7 +642,8 @@ html { caret-color: var(--blue); accent-color: var(--blue); }
    and the one piece of feedback a touch screen gets too, since it has no
    hover to give. */
 :is(.door, .pick, .cta, .float, .home-link, .trio-cell.is-link, .reach-mark,
-    .panel-link, .media-link, .video-play, .cta-copy, .intro-skip):active {
+    .panel-link, .media-link, .video-play, .cta-copy, .intro-skip,
+    .motion-toggle):active {
   transform: translateY(1px);
 }
 
@@ -888,6 +886,7 @@ body.has-floats {
   font-family: var(--display); font-weight: 800; text-transform: uppercase;
   font-size: min(clamp(2.5rem, 7.5vw, 5.5rem), 15vw);
   line-height: 0.9; letter-spacing: -0.005em;
+  text-wrap: balance;
   padding-bottom: clamp(0.6rem, 1.5vw, 1rem);
   border-bottom: 4px solid var(--blue);
 }
@@ -1154,11 +1153,23 @@ body.has-floats {
   /* Consulting slides are dense: in the 19rem column they are a picture of a
      slide rather than a slide. They take the full width under the text. */
   .panel:has(.is-stack) { grid-template-columns: minmax(0, 1fr); }
+  /* A portrait picture at the full 19rem outruns the text beside it by
+     hundreds of pixels and leaves the panel ending on empty board. A narrower
+     track brings the two columns down together. `is-tall` is set in
+     tools/sync.mjs from the image's own ratio, so this needs no list of
+     filenames to keep up to date. */
+  .panel:has(.panel-media.is-tall) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13.5rem);
+  }
 }
 .panel-title {
   margin: 0;
   font-family: var(--display); font-weight: 800; text-transform: uppercase;
   font-size: clamp(1.5rem, 3.2vw, 2.25rem); line-height: 1; letter-spacing: -0.005em;
+  /* A long role ran the full measure and dropped two words onto a second line
+     on their own — "…BLOOD DRIVE FOR / MINORITIES". Balanced, the break falls
+     where the title actually divides. */
+  text-wrap: balance;
 }
 .panel-meta {
   margin: 0.5rem 0 0; color: var(--mute); font-size: 0.9rem;
@@ -1612,11 +1623,176 @@ body.has-floats {
   /* The doors keep their fill and their underline — the part that says "this
      is a door" — and drop the part that only moves. */
   .door-icon :is(rect, circle, path) { transform: none !important; }
-  /* The light is never built under reduced motion; these hold if it ever is. */
-  .lamp-field, .lamp-dust, .peek { display: none !important; }
-  .front-name .ch { color: var(--ink) !important; text-shadow: none !important;
-                    transform: none !important; }
-  .door::before { display: none; }
+  /* The standing light does not move, so it stays. The peek is never built
+     under reduced motion; this holds if it ever is. */
+  .peek { display: none !important; }
+  .front-name .ch { color: var(--ink) !important; transform: none !important; }
   :is(.door, .pick, .cta, .float, .home-link, .trio-cell.is-link, .reach-mark,
-      .panel-link, .media-link, .video-play, .cta-copy, .intro-skip):active { transform: none; }
+      .panel-link, .media-link, .video-play, .cta-copy, .intro-skip,
+      .motion-toggle):active { transform: none; }
 }
+
+
+/* ---- Turning the motion down --------------------------------------------
+   The site already gives a reader who has set prefers-reduced-motion a still
+   page. This is the same thing for a reader who has not set it at the OS
+   level but wants it here — one button, remembered, on every page.
+
+   It is a blunt instrument on purpose: rather than restate every animation in
+   a second place (where one would eventually be forgotten), it stops anything
+   that moves, and site.js stops the loops that are not CSS. */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion .peek { display: none !important; }
+html.reduce-motion .front-name .ch { transform: none !important; }
+
+/* The button itself wears the shape the two room shortcuts already use, and
+   sits with them: on a room it is the third float, to the left of TOP; on the
+   hub it is alone in the corner. */
+.motion-toggle {
+  position: fixed;
+  inset-block-end: var(--float-pad, clamp(0.75rem, 2.5vw, 1.25rem));
+  inset-inline-end: var(--float-pad, clamp(0.75rem, 2.5vw, 1.25rem));
+  z-index: 45;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  /* 44 both ways: narrow, the words go and only the mark is left, and a
+     32px square is not a touch target. */
+  min-height: 44px; min-width: 44px; padding: 0 0.85rem;
+  background: var(--board); color: var(--mute);
+  border: 1px solid var(--rule);
+  font: inherit; font-size: 0.8125rem; line-height: 1;
+  cursor: pointer;
+  transition: color 200ms var(--ease), border-color 200ms var(--ease);
+}
+/* The mark: a ring, open, the smallest thing that reads as "motion" without
+   being an emoji standing in for an icon. */
+.motion-mark {
+  width: 0.75rem; height: 0.75rem; flex: none;
+  border: 2px dotted currentColor; border-radius: 50%;
+}
+.motion-toggle[aria-pressed="true"] .motion-mark { border-style: solid; }
+.motion-toggle:hover { color: var(--ink); border-color: var(--ink); }
+/* Off is a state you can get stuck in — Aiden did, and spent a while
+   wondering why a page he had turned still was not moving. So it does not
+   whisper: the button fills, the way the one action on the page does. */
+.motion-toggle[aria-pressed="true"] {
+  color: var(--board); background: var(--blue); border-color: var(--blue);
+}
+.motion-toggle[aria-pressed="true"]:hover { color: var(--board); border-color: var(--ink); }
+/* A room already has TOP in that corner, so the button steps in beside it. */
+body.has-floats .motion-toggle {
+  inset-inline-end: calc(var(--float-pad) * 2 + 5.5rem);
+}
+@media (max-width: 30rem) {
+  /* Narrow, three things will not share one line: the button gives up its
+     words and keeps its mark. */
+  .motion-toggle .motion-word { display: none; }
+  .motion-toggle { padding: 0; }
+  body.has-floats .motion-toggle { inset-inline-end: calc(var(--float-pad) * 2 + 4.25rem); }
+}
+
+
+/* ---- The water ------------------------------------------------------------
+   The three wave bands used to ride in the body's own background stack with
+   everything else. They had to come out of it to be filtered: a `filter` on
+   the body would have rippled every word on the page along with them.
+
+   A pseudo-element at z-index -1 is the one place that works without moving
+   anything else. Negative z-index paints a child ABOVE its parent's own
+   background — so the waves still sit over the board colour and the lamp —
+   and BELOW every in-flow descendant, so no text is ever on top of. No new
+   element in the markup, no stacking order for the rest of the site to know
+   about, and with no script at all it is still three gradients on a board.
+
+   Inset past the edges because displacement pushes pixels sideways: clipped
+   at exactly 0 the filter would drag the board's own colour in from outside
+   and leave a pale rim all the way round. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  /* The waves. Three long bands of light rolling through the blue on sine
+     paths of different lengths, so they never line up and the board never
+     repeats a shape you could learn. Each one's width, height and centre
+     are all variables, because the hand moving over them pulls the nearest
+     band out of shape — see site.js. There used to be a separate glow
+     under the pointer as well; a light and a disturbance in the same place
+     were two answers to one gesture, so the light went.
+
+     The first cut of these was two soft round blooms at a tenth of this
+     strength, and Aiden's reply was that he could not see anything at all —
+     he was right, they were invisible. Bands read as waves where blooms
+     read as smudges, so these are wide and shallow (80% across, 14% tall),
+     and they carry enough light to actually arrive. A lap still takes most
+     of a minute: they are unmistakable and still slow enough that nothing
+     on the page asks to be watched. */
+  background-image:
+    radial-gradient(ellipse var(--wa-w, 82%) var(--wa-h, 14%) at var(--wa-x, 30%) var(--wa-y, 60%),
+      rgba(126, 180, 255, 0.36) 0%, rgba(126, 180, 255, 0.13) 45%,
+      rgba(126, 180, 255, 0) 78%),
+    radial-gradient(ellipse var(--wb-w, 96%) var(--wb-h, 11%) at var(--wb-x, 66%) var(--wb-y, 74%),
+      rgba(96, 158, 255, 0.32) 0%, rgba(96, 158, 255, 0.11) 48%,
+      rgba(96, 158, 255, 0) 80%),
+    radial-gradient(ellipse var(--wc-w, 72%) var(--wc-h, 16%) at var(--wc-x, 40%) var(--wc-y, 88%),
+      rgba(150, 196, 255, 0.27) 0%, rgba(150, 196, 255, 0.09) 46%,
+      rgba(150, 196, 255, 0) 78%);
+  background-size: 100% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+  /* The displacement map. Defined inline in every page by tools/sync.mjs,
+     because Safari has never supported a filter referenced out of a separate
+     SVG file. */
+  filter: url(#ripple);
+}
+/* The foot of the screen goes to black, and it has to happen ON TOP of the
+   water — left on the body it was under the waves, and the waves simply lit
+   the bottom of the page back up again. ::after shares ::before's z-index and
+   comes after it, so it paints over the water and under every word. It is not
+   inside the filter, which is deliberate: a displaced fade would give the
+   black a wobbling edge, and the one thing on this page that should not ripple
+   is the line where the board runs out.
+
+   No `transparent` keyword: the stops are the black itself at a rising alpha,
+   or the gradient would fade through black on its way to clear. */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  /* Starting at 34% this was eating the lower of the two waves alive — by
+     the time it sat at 88% of the screen it was most of the way to black, so
+     only ever one crest was really visible. It starts lower and holds off
+     longer now; the foot is still black, it just stops taking the water with
+     it. */
+  background: linear-gradient(to bottom,
+    rgba(10, 11, 13, 0) 46%, rgba(10, 11, 13, 0.34) 78%,
+    rgba(10, 11, 13, 1) 100%);
+}
+
+/* ---- The sea -------------------------------------------------------------
+   A WebGL canvas that replaces the CSS water when the browser can give us a
+   context. It sits exactly where ::before sits — fixed, z-index -1, behind
+   every word — and because it is a real element between the two pseudos in
+   paint order, the black foot on ::after still covers it.
+
+   It is drawn at 60% of the device's pixels and stretched back up. The waves
+   are soft gradients with no edge to lose, so nobody can tell, and it is less
+   than half the fragments to shade. */
+.sea {
+  display: none;
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+html.sea-on .sea { display: block; }
+/* One or the other, never both. */
+html.sea-on body::before { display: none; }
+
+/* The filter's own <svg> carries the definition and draws nothing. */
+.fx { position: absolute; width: 0; height: 0; overflow: hidden; }

@@ -24,6 +24,24 @@
 </head>
 <body class="page-experience has-floats">
   <a class="skip" href="#main">Skip to content</a>
+  <svg class="fx" aria-hidden="true" focusable="false" width="0" height="0">
+    <filter id="ripple" x="-25%" y="-25%" width="150%" height="150%"
+            color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.013" numOctaves="2"
+                    seed="7" result="noise"/>
+      <!-- The noise field slides rather than stretching. Breathing
+           baseFrequency squashed the field in place, and a sine has no speed
+           at its turning points, so the ripple visibly stalled twice a cycle
+           before picking up again. Sliding the field at a constant rate never
+           stops: feTurbulence is infinite, so an offset simply samples
+           further along it and the ripples travel. -->
+      <feOffset in="noise" dx="0" dy="0" result="flow"/>
+      <feDisplacementMap in="SourceGraphic" in2="flow" scale="110"
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <canvas class="sea" aria-hidden="true"></canvas>
+
   <header class="topbar">
     <div class="wrap">
       <a class="home-link" href="index.html"><span class="home-arrow" aria-hidden="true">&#8592;</span><span>Aiden Lee</span></a>
@@ -131,7 +149,7 @@
             </figure>
             <a class="panel-link" href="https://farmershands.io/en" target="_blank" rel="noopener noreferrer"><span class="panel-link-label">See Farmer’s Hands</span><span class="sr-only"> (opens in a new tab)</span></a>
           </div>
-            <figure class="panel-media">
+            <figure class="panel-media is-tall">
               <a class="media-link" href="https://www.linkedin.com/company/bodit-/home/" target="_blank" rel="noopener noreferrer" aria-label="Bodit on LinkedIn"><img class="media-img" src="assets/bodit.png" alt="A Bodit LinkedIn post on the company’s Kenya business trip — meetings with KALRO, government representatives and cooperatives — with a grid of photographs from the trip beneath it." width="556" height="930" loading="lazy" decoding="async"><span class="sr-only"> (opens in a new tab)</span></a>
             </figure>
         </article>
@@ -166,6 +184,12 @@
       <a class="reach-mark" href="https://www.linkedin.com/in/aiden-lee-2b21a9345/" aria-label="Aiden Lee on LinkedIn" target="_blank" rel="noopener noreferrer"><svg class="icon reach-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="5" y="5" width="38" height="38"/><path d="M15 21v13M15 13.5v2.5M24 34V21"/><path d="M24 27a6 6 0 0 1 12 0v7"/></svg><span class="reach-label">Connect on LinkedIn</span></a>
     </div>
   </footer>
+  <button class="motion-toggle" type="button" hidden
+          aria-pressed="false" aria-label="Reduce motion on this site"
+          data-on="Reduce motion" data-off="Motion off"
+          data-label-on="Reduce motion on this site" data-label-off="Motion reduced. Turn motion back on">
+    <span class="motion-mark" aria-hidden="true"></span><span class="motion-word">Reduce motion</span>
+  </button>
   <nav class="floats" aria-label="Page shortcuts">
     <a class="float" href="index.html">
       <span class="float-icon"><svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M6 23L24 7l18 16"/><path d="M11 21v21h26V21"/><path d="M19 42V30h10v12"/></svg></span>

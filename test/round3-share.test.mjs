@@ -20,6 +20,22 @@ import { serve } from '../tools/serve.mjs';
 import { render } from './browser.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** The board's own colour, as the page reports it, in r/g/b. */
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+/** A ground is right when it IS the board, and the board is genuinely dark.
+    This used to assert blackness outright; the board went blue on
+    2027-01-01, and a card that stayed black would have been the drift the
+    check existed to catch. */
+function assertOnTheBoard(value, what) {
+  const got = value.ground.match(/\d+/g).slice(0, 3).map(Number);
+  assert.match(value.board, /^#[0-9a-fA-F]{6}$/, `${what}: no --board token to match`);
+  assert.deepEqual(got, rgbOf(value.board),
+    `${what} is ${value.ground}, but the board is ${value.board}`);
+  assert.ok(got.reduce((a, b) => a + b, 0) / 3 < 90,
+    `${what} is ${value.ground} — too light to be this board`);
+}
+
 let server;
 before(async () => { server = await serve(0, ROOT); });
 after(() => server?.close());
@@ -164,6 +180,9 @@ test('the Projects card draws the figure rather than naming the page', async () 
                cols: getComputedStyle(document.querySelector('.plate-mark'))
                  .gridTemplateColumns.split(' ').length,
                ground: getComputedStyle(document.body).backgroundColor,
+      board: getComputedStyle(document.documentElement).getPropertyValue('--board').trim(),
+               board: getComputedStyle(document.documentElement)
+                 .getPropertyValue('--board').trim(),
                w: document.documentElement.scrollWidth,
                h: document.documentElement.scrollHeight };
     })()`,
@@ -183,8 +202,7 @@ test('the Projects card draws the figure rather than naming the page', async () 
     assert.ok(said.includes(w.title.toLowerCase()), `the card is missing “${w.title}”`);
   }
 
-  const [r, g, b] = value.ground.match(/\d+/g).slice(0, 3).map(Number);
-  assert.ok((r + g + b) / 3 < 40, `the card's ground is ${value.ground}`);
+  assertOnTheBoard(value, "the card's ground");
   assert.equal(value.w, 1200, `the card is ${value.w}px wide`);
   assert.equal(value.h, 630, `the card is ${value.h}px tall`);
 });
@@ -196,6 +214,9 @@ test('the card itself says who he is and what he is asking for', async () => {
       await document.fonts.ready;
       return { text: document.body.innerText.replace(/\\s+/g, ' ').trim(),
                ground: getComputedStyle(document.body).backgroundColor,
+      board: getComputedStyle(document.documentElement).getPropertyValue('--board').trim(),
+               board: getComputedStyle(document.documentElement)
+                 .getPropertyValue('--board').trim(),
                w: document.documentElement.scrollWidth,
                h: document.documentElement.scrollHeight };
     })()`,
@@ -210,8 +231,7 @@ test('the card itself says who he is and what he is asking for', async () => {
   }
   // Black, like everywhere else — a white card from a black site reads as
   // somebody else's link.
-  const [r, g, b] = value.ground.match(/\d+/g).slice(0, 3).map(Number);
-  assert.ok((r + g + b) / 3 < 40, `the card's ground is ${value.ground}`);
+  assertOnTheBoard(value, "the card's ground");
   // Exactly the frame, with nothing hanging off it to be cropped away.
   assert.equal(value.w, 1200, `the card is ${value.w}px wide`);
   assert.equal(value.h, 630, `the card is ${value.h}px tall`);
@@ -227,15 +247,14 @@ test('a wrong URL still lands in his world, with a way out of it', async () => {
     width: 1440, height: 900,
     script: `(() => ({
       ground: getComputedStyle(document.body).backgroundColor,
+      board: getComputedStyle(document.documentElement).getPropertyValue('--board').trim(),
       text: document.body.innerText.replace(/\\s+/g, ' ').trim(),
       links: [...document.querySelectorAll('a')].map((a) => a.getAttribute('href')),
       styled: getComputedStyle(document.querySelector('h1') ?? document.body).fontFamily,
     }))()`,
   });
 
-  const [r, g, b] = value.ground.match(/\d+/g).slice(0, 3).map(Number);
-  assert.ok((r + g + b) / 3 < 40,
-    `the 404 is ${value.ground} — the stylesheet did not reach it`);
+  assertOnTheBoard(value, 'the 404 (the stylesheet did not reach it)');
   assert.ok(value.text.toLowerCase().includes(content.meta.name.toLowerCase()),
     'the 404 does not say whose site it is');
 
@@ -268,13 +287,12 @@ test('the 404 survives being served at a path that never existed', async () => {
     width: 1440, height: 900,
     script: `(() => ({
       ground: getComputedStyle(document.body).backgroundColor,
+      board: getComputedStyle(document.documentElement).getPropertyValue('--board').trim(),
       sheets: document.styleSheets.length,
       broken: [...document.querySelectorAll('img')].filter((i) => !i.complete || i.naturalWidth === 0).length,
     }))()`,
   });
-  const [r, g, b] = value.ground.match(/\d+/g).slice(0, 3).map(Number);
-  assert.ok((r + g + b) / 3 < 40,
-    `served four deep the 404 is ${value.ground} — its stylesheet resolved against the wrong folder`);
+  assertOnTheBoard(value, 'served four deep the 404 (stylesheet resolved to the wrong folder)');
   assert.ok(value.sheets > 0, 'served four deep the 404 loaded no stylesheet at all');
   assert.equal(value.broken, 0, 'served four deep the 404 has a broken image');
 });

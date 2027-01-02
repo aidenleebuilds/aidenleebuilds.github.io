@@ -261,7 +261,9 @@ function shell({ slug, file, title, description, body, intro = false, preload = 
   <script src="${base}site.js" defer></script>
 </head>
 <body class="page-${esc(slug)}${shortcuts ? ' has-floats' : ''}">
-  <a class="skip" href="#main">Skip to content</a>${intro ? introMarkup() : ''}
+  <a class="skip" href="#main">Skip to content</a>
+${rippleFilter()}  <canvas class="sea" aria-hidden="true"></canvas>
+${intro ? introMarkup() : ''}
 ${body}
 ${closer()}
   <footer class="reach">
@@ -269,7 +271,7 @@ ${closer()}
       <a class="reach-mark" href="${esc(r.href)}" aria-label="${esc(r.label)}"${r.kind === 'linkedin' ? ' target="_blank" rel="noopener noreferrer"' : ''}>${icon(r.icon, 'icon reach-icon')}${r.text ? `<span class="reach-label">${esc(r.text)}</span>` : ''}</a>`).join('')}
     </div>
   </footer>
-${shortcuts ? floats(shortcuts) : ''}</body>
+${motionToggle()}${shortcuts ? floats(shortcuts) : ''}</body>
 </html>
 `;
 }
@@ -296,6 +298,66 @@ function closer() {
     no script at all; site.js upgrades it to a scroll to the true top so the
     URL keeps no #main behind it. `home` is a parameter because 404.html is
     served at any path and has to ask from the root. */
+/** The filter that makes the waves behave like water.
+
+    feTurbulence draws a field of smooth noise; feDisplacementMap then pushes
+    every pixel of the wave layer sideways and up by however much that noise
+    says, which turns three smooth ellipses into three rippled, broken-edged
+    swells. Nothing else on the page is touched — it is applied to one
+    pseudo-element in styles.css, never to the text.
+
+    It has to be inline in each page rather than in a file: a CSS
+    `filter: url(...)` pointing at an external SVG is a long-standing hole in
+    Safari, and this site is read on phones. It costs about 400 bytes and
+    fetches nothing. site.js breathes the frequency; with no script it simply
+    holds one shape, which still looks like water. */
+function rippleFilter() {
+  return `  <svg class="fx" aria-hidden="true" focusable="false" width="0" height="0">
+    <filter id="ripple" x="-25%" y="-25%" width="150%" height="150%"
+            color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.005 0.013" numOctaves="2"
+                    seed="7" result="noise"/>
+      <!-- The noise field slides rather than stretching. Breathing
+           baseFrequency squashed the field in place, and a sine has no speed
+           at its turning points, so the ripple visibly stalled twice a cycle
+           before picking up again. Sliding the field at a constant rate never
+           stops: feTurbulence is infinite, so an offset simply samples
+           further along it and the ripples travel. -->
+      <feOffset in="noise" dx="0" dy="0" result="flow"/>
+      <feDisplacementMap in="SourceGraphic" in2="flow" scale="110"
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+`;
+}
+
+/** The sea.
+
+    Empty and invisible until site.js gets a WebGL context out of it and adds
+    `sea-on` to the root; until then — no script, no WebGL, reduced motion —
+    the CSS water in styles.css is what draws, and this canvas is a 40-byte
+    element that never paints. Both paths are real and both are kept working.
+
+    In the markup rather than built by script so the fallback can be decided
+    in CSS alone, with no flash of one treatment before the other. */
+
+/** The motion switch, in the markup and hidden.
+
+    It cannot work without a script, so it must not be offered without one —
+    but its words have to be in the HTML all the same, because `hidden` keeps
+    it out of the page a reader sees while leaving it in the page the
+    no-script test reads. site.js drops the attribute and wires the click. */
+function motionToggle() {
+  const m = content.motion;
+  return `  <button class="motion-toggle" type="button" hidden
+          aria-pressed="false" aria-label="${esc(m.labelOn)}"
+          data-on="${esc(m.on)}" data-off="${esc(m.off)}"
+          data-label-on="${esc(m.labelOn)}" data-label-off="${esc(m.labelOff)}">
+    <span class="motion-mark" aria-hidden="true"></span><span class="motion-word">${esc(m.on)}</span>
+  </button>
+`;
+}
+
 function floats(home = 'index.html') {
   return `  <nav class="floats" aria-label="Page shortcuts">
     <a class="float" href="${esc(home)}">
@@ -541,7 +603,14 @@ function picks(items, label) {
       • `caption`— an image that has to say what it is */
 function media(m) {
   if (!m) return '';
-  const cls = `panel-media${m.cutout ? ' is-cutout' : ''}`;
+  // A portrait picture in the full-width media column runs far past the end of
+  // the few sentences beside it — Spoka's phone stood 542px against 302px of
+  // words — and the panel finishes on a column of black with nothing in it.
+  // Tall pictures take a narrower track so the two sides land together. Read
+  // off the image's own dimensions rather than named in content.js: the
+  // picture already knows its shape, and a new one gets this for free.
+  const tall = m.width && m.height && m.height / m.width >= 1.4;
+  const cls = `panel-media${m.cutout ? ' is-cutout' : ''}${tall ? ' is-tall' : ''}`;
 
   if (m.kind === 'stack') {
     // The alt describes both slides, so it rides on the first and the second
